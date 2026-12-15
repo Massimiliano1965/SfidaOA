@@ -219,8 +219,8 @@ function livello1() {
   ];
 }
 function arrivaFarmacia() {
-  const letti = mescola(Array.from({ length: 48 }, (_, i) => i + 1)).slice(0, 6).sort((a, b) => a - b);
-  nuovoTask({ tipo: 'farm', titolo: 'Farmacia in atrio', dove: 'atrio', voci: letti.map(l => ({ letto: l, lato: l <= 24 ? 'G' : 'P', scelta: null })), diviso: false, scad: 150, avviso: 'Arrivata la farmacia: da dividere' });
+  const lati = mescola(['G', 'P', rnd(['G', 'P']), rnd(['G', 'P']), rnd(['G', 'P']), rnd(['G', 'P'])]);
+  nuovoTask({ tipo: 'farm', titolo: 'Farmacia in atrio', dove: 'atrio', voci: lati.map((l, i) => ({ n: i + 1, lato: l, scelta: null })), diviso: false, scad: 150, avviso: 'Arrivata la farmacia: da dividere' });
 }
 function prelievo(da, dest) {
   G.badge.prelieviTot++;
@@ -398,10 +398,10 @@ function apriDividi(t) {
   dividiTask = t; const L = $('dList'); L.innerHTML = '';
   t.voci.forEach(v => {
     const d = document.createElement('div'); d.className = 'fr' + (v.scelta ? (v.scelta === v.lato ? ' chiusa' : ' errata') : '');
-    d.innerHTML = '<div class="t">Confezione letto ' + v.letto + '</div>';
+    d.innerHTML = '<div class="t"><span class="et ' + v.lato + '">' + v.lato + '</span>Confezione ' + v.n + '</div>';
     const bb = document.createElement('div'); bb.className = 'bb';
     [['G', 'Gastro'], ['P', 'Pneumo']].forEach(([k, lab]) => {
-      const b = document.createElement('button'); b.textContent = lab;
+      const b = document.createElement('button'); b.textContent = lab; b.className = 'r' + k;
       if (v.scelta) { if (k === v.lato) b.className = 'si'; else if (k === v.scelta) b.className = 'no'; }
       else b.onclick = () => { sceltaDividi(v, k); };
       bb.appendChild(b);
@@ -412,7 +412,7 @@ function apriDividi(t) {
 }
 function sceltaDividi(v, k) {
   const t = dividiTask; v.scelta = k;
-  if (k !== v.lato) errore('Letto ' + v.letto + ': è in ' + (v.lato === 'G' ? 'gastro' : 'pneumo'), null); else Suono.play('dieta');
+  if (k !== v.lato) errore('Confezione ' + v.lato + ': va in ' + (v.lato === 'G' ? 'gastro' : 'pneumo'), null); else Suono.play('dieta');
   if (t.voci.every(x => x.scelta)) {
     t.diviso = true; mostraOv('ovDividi', false); G.pcAperto = false;
     const g = t.voci.filter(x => x.lato === 'G').length;
