@@ -101,6 +101,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 .fr .bb button.si{background:var(--ok)}
 .fr .bb button.no{background:var(--cor)}
 .fr.chiusa .t::after{content:" ✓";color:var(--ok)}
+.fr.errata .t::after{content:" ✗";color:var(--cor)}
 #viaggio canvas{width:100%;height:170px}
 .reg{font-size:15px;line-height:1.5;overflow:auto;max-height:50vh}
 .reg div{border-bottom:1px solid #24505f;padding:3px 0}
@@ -162,6 +163,8 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <div>Tocca un compito in basso per andare subito al posto giusto.</div>
     <div><b style="color:var(--cor)">Rosso</b> = urgente. <b style="color:var(--amb)">Giallo</b> = in ritardo.</div>
     <div>Prelievo: ritira la provetta all'angolare, prenota la destinazione al Computer, poi inviala dall'ATL.</div>
+    <div>Farmacia: in atrio dividi le confezioni tra gastro e pneumo, poi porta le ceste agli angolari.</div>
+    <div>Carrelli in atrio: portali al magazzino, svuotali e riporta il vuoto in atrio.</div>
     <div>Cena: leggi il Foglio variazioni prima di distribuire. Un vassoio a chi è a digiuno è un errore.</div>
     <div>Le gentilezze sono facoltative: danno punti Simpatia.</div>
   </div>
@@ -208,6 +211,13 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <div class="mut" id="fNota" style="font-size:14px"></div>
     <div class="fl" id="fList"></div>
     <button class="btn pri" id="fChiudi">Chiudi</button>
+  </div></div>
+
+  <div class="ov" id="ovDividi"><div class="card">
+    <h2>Dividi farmacia</h2>
+    <div class="mut" style="font-size:14px">Letti 1–24 gastro · Letti 25–48 pneumo</div>
+    <div class="fl" id="dList"></div>
+    <button class="btn alt" id="dChiudi" style="background:transparent">Dopo</button>
   </div></div>
 
   <div class="ov" id="ovPc"><div class="card">
