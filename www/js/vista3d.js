@@ -3,12 +3,12 @@
    Palette ispirata alla divisa: lilla, viola e blu su fondo notte. */
 
 const C3 = {
-  cielo: 0x141b33, terreno: 0x1a2142,
-  corr1: '#3b4272', corr2: '#343a66',
-  pavG: 0x2f4c86, pavP: 0x463c84, muro: 0xe7e2f7, capG: 0x8fa8e8, capP: 0xa998e0,
-  letto: 0xf2f0fa, coperte: [0xb7a6ec, 0x8fa8e8, 0x7d6bd0, 0x5a7fd6],
-  tis: 0x6f5fb8, ang: 0x7e66c8, mag: 0x3a4680, atrio: 0x2b3462, atl: 0x5b4fa0,
-  uffici: 0x262e55, prato: 0x34a847, lilla: '#a998e0', testo: '#3a2e5c'
+  cielo: 0xdde4ea, terreno: 0x7d858e,
+  corr1: '#d5d8dc', corr2: '#cdd1d6',
+  pavG: 0xd9d6cf, pavP: 0xd6d8dc, muro: 0xf3f3f0, capG: 0x8fb4d9, capP: 0xa998e0,
+  letto: 0xffffff, coperte: [0xc9dbea, 0xd8d0f0, 0xc9dbea, 0xe6e9ee],
+  tis: 0xd9dadc, ang: 0xd4d7db, mag: 0xc8ccd2, atrio: 0xbfc5cc, atl: 0xd0d3d8,
+  uffici: 0xeceae4, prato: 0x34a847, lilla: '#a998e0', testo: '#2f3540'
 };
 const T3 = {
   ok: false, fallito: false, renderer: null, scene: null, cam: null, ray: null, ptr: null,
@@ -60,7 +60,7 @@ function sfera(r, col, x, y, z, sy) {
 function rrC(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function etichetta(testo, larg, bordo, colTesto) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d');
-  g.fillStyle = '#f6f3ff'; rrC(g, 6, 6, 244, 84, 22); g.fill();
+  g.fillStyle = '#ffffff'; rrC(g, 6, 6, 244, 84, 22); g.fill();
   g.lineWidth = 7; g.strokeStyle = bordo || C3.lilla; rrC(g, 6, 6, 244, 84, 22); g.stroke();
   g.fillStyle = colTesto || C3.testo; g.font = '800 42px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(testo, 128, 50);
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
@@ -82,7 +82,7 @@ function nuovoPersonaggio(alt) {
   s.center.set(0.5, 0.02); s.scale.set(alt * CW / CH, alt, 1); T3.scene.add(s); return s;
 }
 function ombra(r) {
-  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshBasicMaterial({ color: 0x05070f, transparent: true, opacity: 0.4, depthWrite: false }));
+  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshBasicMaterial({ color: 0x2a2f36, transparent: true, opacity: 0.3, depthWrite: false }));
   m.rotation.x = -Math.PI / 2; m.position.y = 0.03; T3.scene.add(m); return m;
 }
 
@@ -101,8 +101,8 @@ function initTre() {
   T3.scene.fog = new THREE.Fog(C3.cielo, 55, 110);
   T3.cam = new THREE.PerspectiveCamera(40, 1, 0.5, 300);
   T3.ray = new THREE.Raycaster(); T3.ptr = new THREE.Vector2();
-  T3.scene.add(new THREE.HemisphereLight(0xdcd6ff, 0x1a1f3d, 0.75));
-  const sole = new THREE.DirectionalLight(0xf3eeff, 0.7);
+  T3.scene.add(new THREE.HemisphereLight(0xffffff, 0x8c949c, 0.68));
+  const sole = new THREE.DirectionalLight(0xfffaf0, 0.62);
   sole.position.set(-14, 30, 18); sole.castShadow = true;
   sole.shadow.mapSize.set(2048, 2048);
   Object.assign(sole.shadow.camera, { left: -26, right: 26, top: 34, bottom: -34, near: 1, far: 80 });
@@ -123,19 +123,19 @@ function pavimento(w, d, col, x, z, y, mapTex) {
 function texPiastrelle(c1, c2) {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
   g.fillStyle = c1; g.fillRect(0, 0, 64, 64); g.fillStyle = c2; g.fillRect(0, 0, 32, 32); g.fillRect(32, 32, 32, 32);
-  g.strokeStyle = 'rgba(169,152,224,.25)'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, 63, 63);
+  g.strokeStyle = 'rgba(120,128,140,.18)'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, 63, 63);
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 function letto(x, z, ang, colCoperta) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ang;
   const add = m => { m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
-  const tel = add(new THREE.Mesh(geoArr(0.86, 0.32, 1.9, 0.06), mat(0xc9c8de))); tel.position.set(0, 0.16, 0);
-  [-0.38, 0.38].forEach(sx => [-0.85, 0.85].forEach(sz => { const p = add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 8), mat(0x8b8fae))); p.position.set(sx, 0.08, sz); }));
+  const tel = add(new THREE.Mesh(geoArr(0.86, 0.32, 1.9, 0.06), mat(0xb9bec5, { metalness: 0.35, roughness: 0.4 }))); tel.position.set(0, 0.16, 0);
+  [-0.38, 0.38].forEach(sx => [-0.85, 0.85].forEach(sz => { const p = add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 8), mat(0x6b7178))); p.position.set(sx, 0.08, sz); }));
   const m1 = add(new THREE.Mesh(geoArr(0.8, 0.16, 1.82, 0.07), mat(C3.letto))); m1.position.set(0, 0.48, 0);
-  const tes = add(new THREE.Mesh(geoArr(0.9, 0.62, 0.1, 0.05), mat(0xb9b5d6))); tes.position.set(0, 0.18, -0.95);
+  const tes = add(new THREE.Mesh(geoArr(0.9, 0.62, 0.1, 0.05), mat(0xe9e6df))); tes.position.set(0, 0.18, -0.95);
   const cus = add(new THREE.Mesh(geoArr(0.56, 0.12, 0.32, 0.06), mat(0xffffff))); cus.position.set(0, 0.64, -0.68);
   const cop = add(new THREE.Mesh(geoArr(0.84, 0.1, 1.12, 0.05), mat(colCoperta))); cop.position.set(0, 0.6, 0.32);
-  const bor = add(new THREE.Mesh(geoArr(0.86, 0.04, 0.12, 0.02), mat(0x5a7fd6))); bor.position.set(0, 0.68, -0.18);
+  [-0.45, 0.45].forEach(sx => { const sp = add(new THREE.Mesh(geoArr(0.04, 0.16, 0.8, 0.02), mat(0xd3d7dc, { metalness: 0.4, roughness: 0.35 }))); sp.position.set(sx, 0.62, -0.25); });
   T3.scene.add(g); return g;
 }
 function costruisciReparto() {
@@ -147,26 +147,26 @@ function costruisciReparto() {
     const t = tc.clone(); t.needsUpdate = true; t.repeat.set(len / 1.2, 2.5);
     const m = pavimento(len, 3, 0, (ax + bx) / 2, (az + bz) / 2, 0.005, t); m.rotation.z = -Math.atan2(bz - az, bx - ax);
     // strisce guida lilla lungo il corridoio
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(len - 3, 0.06), new THREE.MeshBasicMaterial({ color: 0xa998e0, transparent: true, opacity: 0.55 }));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(len - 3, 0.06), new THREE.MeshBasicMaterial({ color: 0x9a8ad6, transparent: true, opacity: 0.7 }));
     s.rotation.x = -Math.PI / 2; s.rotation.z = m.rotation.z; s.position.set((ax + bx) / 2, 0.012, (az + bz) / 2); sc.add(s);
   });
   { const [x, z] = w3(180, 492), t = tc.clone(); t.needsUpdate = true; t.repeat.set(1.3, 5); pavimento(1.6, 6.4, 0, x, z, 0.008, t); }
   // cortile
   { const [x, z] = w3(180, 296);
     pavimento(6.8, 24, C3.prato, x, z, 0.01);
-    pavimento(1.2, 23, 0x4a4f7a, x, z, 0.02);
-    [-7, 0, 7].forEach(dz => { pezzo(1.5, 0.14, 0.45, 0.06, 0x8a7bc4, x - 1.6, 0.42, z + dz); pezzo(1.5, 0.4, 0.1, 0.04, 0x8a7bc4, x - 1.6, 0.42, z + dz - 0.22); cil(0.04, 0.04, 0.42, 0x4a4f7a, x - 2.2, 0, z + dz); cil(0.04, 0.04, 0.42, 0x4a4f7a, x - 1.0, 0, z + dz); });
+    pavimento(1.2, 23, 0xcfc6b4, x, z, 0.02);
+    [-7, 0, 7].forEach(dz => { pezzo(1.5, 0.14, 0.45, 0.06, 0xa47c55, x - 1.6, 0.42, z + dz); pezzo(1.5, 0.4, 0.1, 0.04, 0xa47c55, x - 1.6, 0.42, z + dz - 0.22); cil(0.04, 0.04, 0.42, 0x5b6168, x - 2.2, 0, z + dz); cil(0.04, 0.04, 0.42, 0x5b6168, x - 1.0, 0, z + dz); });
     [-10, -4, 3.5, 9.5].forEach((dz, i) => { const ax = x + (i % 2 ? 1.9 : 1.6); cil(0.13, 0.18, 1.0, 0x6b5a4a, ax, 0, z + dz); sfera(0.95, C3.prato, ax, 1.75, z + dz, 0.85); });
-    const colF = [0xa998e0, 0xd7ccff, 0x8fa8e8, 0xffffff];
-    for (let i = 0; i < 36; i++) { const f = sfera(0.09, colF[i % 4], x - 3 + Math.random() * 6, 0.1, z - 11.5 + Math.random() * 23); f.castShadow = false; }
-    etichetta('Cortile', 1.5);
+    const colF = [0xf0c419, 0xffffff, 0xd94f70, 0xa998e0];
+    for (let i = 0; i < 24; i++) { const f = sfera(0.09, colF[i % 4], x - 3 + Math.random() * 6, 0.1, z - 11.5 + Math.random() * 23); f.castShadow = false; }
+    etichetta('Cortile', 1.5).position.set(x, 0.6, z);
   }
   // uffici
   [115, 245].forEach(ux => {
     const [x, z] = w3(ux, 296);
     pezzo(4.4, 1.5, 23.6, 0.2, C3.uffici, x, 0, z);
-    pezzo(4.7, 0.2, 23.9, 0.1, ux < 180 ? C3.capG : C3.capP, x, 1.5, z);
-    for (let k = -4; k <= 4; k++) { const fx = ux < 180 ? x + 2.22 : x - 2.22; pezzo(0.06, 0.6, 1.4, 0.03, mat(0xbfd0ff, { emissive: 0x3a4a8a, emissiveIntensity: 0.6 }), fx, 0.55, z + k * 2.6, false); }
+    pezzo(4.7, 0.2, 23.9, 0.1, 0x9aa1a9, x, 1.5, z);
+    for (let k = -4; k <= 4; k++) { const fx = ux < 180 ? x + 2.22 : x - 2.22; pezzo(0.06, 0.6, 1.4, 0.03, mat(0xa9c7dc, { roughness: 0.15, metalness: 0.2 }), fx, 0.55, z + k * 2.6, false); }
     const e = etichetta('Uffici', 1.4); e.position.set(x, 2.3, z);
   });
   // camere e servizi
@@ -185,14 +185,14 @@ function costruisciReparto() {
   g.fillStyle = '#f2b84b'; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.fillStyle = '#5a3d10'; g.fillRect(19, 22, 22, 22); g.strokeStyle = '#5a3d10'; g.lineWidth = 4; g.beginPath(); g.arc(43, 33, 7, -1.4, 1.4); g.stroke();
   T3.tazza = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(ct), depthTest: false, sizeAttenuation: false })); T3.tazza.scale.set(0.05, 0.05, 1); T3.tazza.renderOrder = 6;
   { const [x, z] = w3(180, 120); T3.tazza.position.set(x + 1.2, 2.6, z); } T3.tazza.visible = false; sc.add(T3.tazza);
-  for (let i = 0; i < 3; i++) { const c = carrello(i === 2 ? 0x8fa8e8 : 0xc9c8de); const [x, z] = w3(150 + i * 14, 500); c.position.set(x, 0, z); c.visible = false; T3.carrelliAtrio.push(c); }
+  for (let i = 0; i < 3; i++) { const c = carrello(i === 2 ? 0xd0d5db : 0xe4e7ea); const [x, z] = w3(150 + i * 14, 500); c.position.set(x, 0, z); c.visible = false; T3.carrelliAtrio.push(c); }
 }
 function carrello(col) {
   const g = new THREE.Group();
   const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = true; g.add(m); };
   add(new THREE.Mesh(geoArr(1.0, 1.0, 0.7, 0.08), mat(col, { metalness: 0.4, roughness: 0.35 })), 0, 0.18, 0);
-  [-0.4, 0.4].forEach(x => [-0.28, 0.28].forEach(z => add(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 12), mat(0x1a1f3d)), x, 0.08, z)));
-  add(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 8, 16, Math.PI), mat(0x8b8fae, { metalness: 0.5, roughness: 0.3 })), 0, 1.18, -0.36);
+  [-0.4, 0.4].forEach(x => [-0.28, 0.28].forEach(z => add(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 12), mat(0x2c3036)), x, 0.08, z)));
+  add(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 8, 16, Math.PI), mat(0x9aa1a9, { metalness: 0.5, roughness: 0.3 })), 0, 1.18, -0.36);
   T3.scene.add(g); return g;
 }
 function costruisciCamera(L, cx, cz, W, D) {
@@ -219,7 +219,7 @@ function costruisciCamera(L, cx, cz, W, D) {
   const opp = { N: 'S', S: 'N', E: 'O', O: 'E' }[corr];
   { const o2 = opp === 'N' || opp === 'S', lungo = o2 ? W : D, fw = Math.min(1.2, lungo * 0.5);
     const px = opp === 'E' ? cx + W / 2 : opp === 'O' ? cx - W / 2 : cx, pz = opp === 'S' ? cz + D / 2 : opp === 'N' ? cz - D / 2 : cz;
-    pezzo(o2 ? fw : 0.14, 0.5, o2 ? 0.14 : fw, 0.04, mat(0xbfd0ff, { roughness: 0.15, emissive: 0x3a4a8a, emissiveIntensity: 0.7 }), px, 0.55, pz, false); }
+    pezzo(o2 ? fw : 0.14, 0.5, o2 ? 0.14 : fw, 0.04, mat(0xa9c7dc, { roughness: 0.12, metalness: 0.2 }), px, 0.55, pz, false); }
   const ang = { N: 0, S: Math.PI, E: -Math.PI / 2, O: Math.PI / 2 }[opp];
   const o3 = opp === 'N' || opp === 'S', perp = o3 ? W : D, prof = o3 ? D : W, sp = Math.min(perp / 4, 1.15);
   [-1, 1].forEach((sg, i) => {
@@ -229,7 +229,7 @@ function costruisciCamera(L, cx, cz, W, D) {
     const b = letto(bx, bz, ang, C3.coperte[(L.letti[0] + i) % 4]);
     if (perp < 2.2) b.scale.set(0.92, 1, 1);
   });
-  const e = etichetta(L.corto, 1.45, G_ ? '#8fa8e8' : '#a998e0', G_ ? '#2f4c86' : '#463c84'); e.position.set(cx, 2.0, cz); T3.etichette[L.id] = e;
+  const e = etichetta(L.corto, 1.45, G_ ? '#8fb4d9' : '#a998e0', '#2f3540'); e.position.set(cx, 2.0, cz); T3.etichette[L.id] = e;
 }
 function costruisciServizio(L, cx, cz, W, D) {
   const colori = { tis: C3.tis, angG: C3.ang, angP: C3.ang, mono: C3.mag, bian: C3.mag, atrio: C3.atrio, atl: C3.atl, pc: C3.atl };
@@ -239,38 +239,38 @@ function costruisciServizio(L, cx, cz, W, D) {
   const nome = { angG: 'Ang. gastro', angP: 'Ang. pneumo', atrio: 'Atrio · Ascensori', mono: 'Monouso', bian: 'Biancheria', tis: 'Tisaneria', atl: 'ATL', pc: 'Computer' }[L.id];
   if (L.id === 'tis') {
     pezzo(W - 1.0, 0.9, 0.6, 0.06, C3.muro, cx, 0, cz - D / 2 + 0.5);
-    pezzo(W - 0.9, 0.08, 0.7, 0.04, 0xa998e0, cx, 0.9, cz - D / 2 + 0.5);
-    cil(0.16, 0.2, 0.36, 0xc9c8de, cx - 1.4, 0.98, cz - D / 2 + 0.5); sfera(0.08, 0x1a1f3d, cx - 1.4, 1.38, cz - D / 2 + 0.5);
-    [-0.4, 0, 0.4].forEach((o, i) => cil(0.08, 0.07, 0.16, [0xffffff, 0x8fa8e8, 0xd7ccff][i], cx + 0.6 + o, 0.98, cz - D / 2 + 0.5));
-    pezzo(0.9, 1.8, 0.7, 0.1, 0xe7e2f7, cx + W / 2 - 0.8, 0, cz - D / 2 + 0.5);
+    pezzo(W - 0.9, 0.08, 0.7, 0.04, 0x8b9096, cx, 0.9, cz - D / 2 + 0.5);
+    cil(0.16, 0.2, 0.36, 0xd3d7dc, cx - 1.4, 0.98, cz - D / 2 + 0.5); sfera(0.08, 0x2c3036, cx - 1.4, 1.38, cz - D / 2 + 0.5);
+    [-0.4, 0, 0.4].forEach((o, i) => cil(0.08, 0.07, 0.16, [0xffffff, 0xffffff, 0xe9e6df][i], cx + 0.6 + o, 0.98, cz - D / 2 + 0.5));
+    pezzo(0.9, 1.8, 0.7, 0.1, 0xf4f5f6, cx + W / 2 - 0.8, 0, cz - D / 2 + 0.5);
   } else if (L.id === 'angG' || L.id === 'angP') {
     pezzo(W - 1.2, 0.78, 0.7, 0.08, C3.muro, cx, 0, cz - 0.6);
-    pezzo(W - 1.1, 0.07, 0.8, 0.04, 0xa998e0, cx, 0.78, cz - 0.6);
-    pezzo(0.7, 0.45, 0.06, 0.03, mat(0x1a1f3d, { emissive: 0x3a4a8a, emissiveIntensity: 0.5 }), cx - 0.4, 0.95, cz - 0.8); cil(0.03, 0.03, 0.12, 0x1a1f3d, cx - 0.4, 0.85, cz - 0.78);
-    cil(0.24, 0.24, 0.08, 0x5a7fd6, cx + 0.5, 0.45, cz - 0.05); cil(0.03, 0.03, 0.45, 0x4a4f7a, cx + 0.5, 0, cz - 0.05);
+    pezzo(W - 1.1, 0.07, 0.8, 0.04, 0xc8a77e, cx, 0.78, cz - 0.6);
+    pezzo(0.7, 0.45, 0.06, 0.03, mat(0x2c3036, { emissive: 0x2a4a6a, emissiveIntensity: 0.4 }), cx - 0.4, 0.95, cz - 0.8); cil(0.03, 0.03, 0.12, 0x2c3036, cx - 0.4, 0.85, cz - 0.78);
+    cil(0.24, 0.24, 0.08, 0x3e454d, cx + 0.5, 0.45, cz - 0.05); cil(0.03, 0.03, 0.45, 0x5b6168, cx + 0.5, 0, cz - 0.05);
   } else if (L.id === 'mono' || L.id === 'bian') {
     [-1, 1].forEach(s => {
       const sx = cx + s * (W / 2 - 0.55);
-      pezzo(0.7, 2.0, D - 0.8, 0.04, 0x8b8fae, sx, 0, cz);
-      [0.45, 1.05, 1.65].forEach((y, k) => { for (let i = 0; i < 3; i++) pezzo(0.5, 0.38, 0.9, 0.08, L.id === 'bian' ? [0xffffff, 0xd7ccff, 0xc9d6ff][(i + k) % 3] : [0x8fa8e8, 0xa998e0, 0xe7e2f7][(i + k) % 3], sx, y, cz - 1.2 + i * 1.2); });
+      pezzo(0.7, 2.0, D - 0.8, 0.04, mat(0xaab1b9, { metalness: 0.45, roughness: 0.4 }), sx, 0, cz);
+      [0.45, 1.05, 1.65].forEach((y, k) => { for (let i = 0; i < 3; i++) pezzo(0.5, 0.38, 0.9, 0.08, L.id === 'bian' ? [0xffffff, 0xeef1f4, 0xdfe8f0][(i + k) % 3] : [0xc9a26b, 0xbf955c, 0xd4b07c][(i + k) % 3], sx, y, cz - 1.2 + i * 1.2); });
     });
   } else if (L.id === 'atrio') {
     [-1, 1].forEach(s => {
       const ex = cx - 3.0 + s * 1.3;
-      pezzo(1.15, 2.5, 0.3, 0.05, 0x4a4f7a, ex, 0, cz + D / 2 - 0.35);
+      pezzo(1.15, 2.5, 0.3, 0.05, 0x8b9096, ex, 0, cz + D / 2 - 0.35);
       pezzo(0.52, 2.2, 0.05, 0.02, mat(0xc9c8de, { metalness: 0.6, roughness: 0.25 }), ex - 0.27, 0.1, cz + D / 2 - 0.55, false);
       pezzo(0.52, 2.2, 0.05, 0.02, mat(0xc9c8de, { metalness: 0.6, roughness: 0.25 }), ex + 0.27, 0.1, cz + D / 2 - 0.55, false);
       sfera(0.06, 0xffb000, ex + 0.75, 1.2, cz + D / 2 - 0.5);
     });
-    cil(0.3, 0.38, 0.6, 0xe7e2f7, cx + 3.6, 0, cz + 0.8); sfera(0.55, C3.prato, cx + 3.6, 1.1, cz + 0.8, 1.2);
+    cil(0.3, 0.38, 0.6, 0xf4f5f6, cx + 3.6, 0, cz + 0.8); sfera(0.55, C3.prato, cx + 3.6, 1.1, cz + 0.8, 1.2);
   } else if (L.id === 'atl') {
-    pezzo(0.9, 1.6, 0.6, 0.12, 0x7d6bd0, cx, 0, cz + 0.2);
-    cil(0.12, 0.12, 2.2, mat(0xd7ccff, { transparent: true, opacity: 0.55 }), cx, 1.6, cz + 0.2, 16);
-    pezzo(0.5, 0.25, 0.08, 0.04, 0x1a1f3d, cx, 1.05, cz - 0.12);
+    pezzo(0.9, 1.6, 0.6, 0.12, 0xe9ebee, cx, 0, cz + 0.2);
+    cil(0.12, 0.12, 2.2, mat(0xcfe3ee, { transparent: true, opacity: 0.55 }), cx, 1.6, cz + 0.2, 16);
+    pezzo(0.5, 0.25, 0.08, 0.04, 0x2c3036, cx, 1.05, cz - 0.12);
   } else if (L.id === 'pc') {
-    pezzo(1.6, 0.75, 0.8, 0.08, C3.muro, cx, 0, cz + 0.2);
-    pezzo(0.9, 0.55, 0.06, 0.03, mat(0x1a1f3d, { emissive: 0x3a4a8a, emissiveIntensity: 0.6 }), cx, 0.9, cz + 0.45); cil(0.04, 0.04, 0.15, 0x1a1f3d, cx, 0.75, cz + 0.45);
-    pezzo(0.55, 0.03, 0.2, 0.02, 0xc9c8de, cx, 0.76, cz + 0.05);
+    pezzo(1.6, 0.75, 0.8, 0.08, 0xc8a77e, cx, 0, cz + 0.2);
+    pezzo(0.9, 0.55, 0.06, 0.03, mat(0x2c3036, { emissive: 0x2a4a6a, emissiveIntensity: 0.45 }), cx, 0.9, cz + 0.45); cil(0.04, 0.04, 0.15, 0x2c3036, cx, 0.75, cz + 0.45);
+    pezzo(0.55, 0.03, 0.2, 0.02, 0xd3d7dc, cx, 0.76, cz + 0.05);
   }
   const e = etichetta(nome, L.id === 'atrio' ? 2.2 : 1.7); e.position.set(cx, L.id === 'atrio' ? 3.1 : 2.4, cz); T3.etichette[L.id] = e;
 }
@@ -432,7 +432,7 @@ function disegnaTre() {
   T3.renderer.render(T3.scene, T3.cam);
   disegnaMini3();
 }
-const CORI = [0xa998e0, 0xd7ccff, 0x8fa8e8, 0xffffff, 0xffb000, 0x5a7fd6];
+const CORI = [0xa998e0, 0xffb000, 0x8fb4d9, 0xffffff, 0xf0c419, 0x7d6bd0];
 function coriandoli(x, z) {
   if (!T3.cg) T3.cg = new THREE.PlaneGeometry(0.16, 0.1);
   for (let i = 0; i < 22; i++) {
