@@ -42,6 +42,12 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 .sw{width:64px;height:36px;border-radius:18px;background:#3a5866;position:relative}
 .sw::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#cfdde2}
 .sw.on{background:var(--ok)}.sw.on::after{left:32px}
+.col>*{flex-shrink:0}
+.indietro{align-self:flex-start;height:48px;padding:0 16px 0 10px;border-radius:12px;background:var(--pan2);font-size:17px;font-weight:700}
+.viste{display:flex;gap:8px}
+.vi{flex:1;background:var(--pan);border-radius:14px;padding:6px 6px 8px;border:3px solid transparent;font-size:15px;font-weight:700;text-align:center}
+.vi img{width:100%;aspect-ratio:240/348;border-radius:8px;display:block;margin-bottom:6px;object-fit:cover}
+.vi.sel{border-color:var(--lil)}
 .liv{display:flex;align-items:center;gap:14px;background:var(--pan);border-radius:14px;padding:12px 16px;min-height:72px;text-align:left}
 .liv .n{width:44px;height:44px;border-radius:50%;background:var(--lil2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
 .liv.lock{opacity:.45}
@@ -146,6 +152,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 
 <div id="scelta" class="scr">
   <div class="col">
+    <button class="indietro" data-back>‹ Indietro</button>
     <h2>Scegli il personaggio</h2>
     <div class="pgs" id="pgs"></div>
     <div class="mut" style="font-size:15px">Gli altri due compaiono ogni tanto come colleghi.</div>
@@ -154,22 +161,27 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 </div>
 
 <div id="livelli" class="scr">
-  <div class="col" id="livList"><h2>Livelli</h2></div>
+  <div class="col"><button class="indietro" data-back>‹ Indietro</button><div id="livList" style="display:flex;flex-direction:column;gap:12px"></div></div>
 </div>
 
 <div id="impo" class="scr">
-  <div class="col">
+  <div class="col" style="overflow:auto;max-height:100%">
+    <button class="indietro" data-back>‹ Indietro</button>
     <h2>Impostazioni</h2>
     <div class="riga">Suoni <div class="sw" data-k="suoni"></div></div>
     <div class="riga">Vibrazione per le urgenze <div class="sw" data-k="vibra"></div></div>
-    <button class="riga" id="rVista" style="width:100%;text-align:left">Vista iniziale <b id="rVistaN" style="width:110px;text-align:right;color:var(--lil)">Mappa</b></button>
+    <div style="font-size:18px;font-weight:700;margin-top:6px">Vista di partenza</div>
+    <div class="viste" id="viste"></div>
+    <div class="mut" style="font-size:14px">Durante il gioco la cambi quando vuoi con il tasto in alto.</div>
     <div class="mut" style="font-size:15px;margin-top:10px">Made by Max · trovareparti@gmail.com</div>
   </div>
 </div>
 
 <div id="come" class="scr">
-  <div class="col" style="font-size:17px;line-height:1.5">
+  <div class="col" style="font-size:17px;line-height:1.5;overflow:auto;max-height:100%">
+    <button class="indietro" data-back>‹ Indietro</button>
     <h2>Come si gioca</h2>
+    <div class="viste" id="visteCome"></div>
     <div>Tocca una camera o un servizio: il personaggio ci va da solo. Con il tasto in alto cambi vista quando vuoi: Mappa, Corridoio o Schede. Nel Corridoio tocca una porta o la barra in alto.</div>
     <div>Arrivato, consegna da solo quello che serve. Le altre azioni compaiono come pulsanti grandi.</div>
     <div>Tocca un compito in basso per andare subito al posto giusto.</div>
@@ -268,6 +280,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 </div>
 
 <script src="js/assets.js"></script>
+<script src="js/thumbs.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

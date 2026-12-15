@@ -864,6 +864,7 @@ function vai(id, sostituisci) {
   if (id === 'scelta') costruisciScelta();
   if (id === 'livelli') costruisciLivelli();
   if (id === 'impo') aggiornaSw();
+  if (id === 'come') costruisciViste('visteCome', false);
   if (id === 'gioco') { ridimensiona(); applicaVista(); }
 }
 function indietro() {
@@ -919,8 +920,18 @@ function applicaVista() {
   if (v !== 'schede') ridimensiona(); else posizionaAzioni();
   segnaUI();
 }
+function costruisciViste(boxId, scegli) {
+  const box = $(boxId); box.innerHTML = '';
+  VISTE.forEach(v => {
+    const b = document.createElement('button'); b.className = 'vi' + (scegli && vista() === v ? ' sel' : '');
+    b.innerHTML = '<img src="' + THUMB[v] + '" alt="">' + NOMI_VISTA[v];
+    if (scegli) b.onclick = () => { prefs.vista = v; salvaPrefs(); Suono.sblocca(); Suono.play('tocco'); costruisciViste(boxId, true); };
+    else b.style.pointerEvents = 'none';
+    box.appendChild(b);
+  });
+}
 function aggiornaSw() {
-  $('rVistaN').textContent = NOMI_VISTA[vista()];
+  costruisciViste('viste', true);
   document.querySelectorAll('.sw').forEach(s => { const k = s.dataset.k; s.classList.toggle('on', k === 'suoni' ? !prefs.muto : !!prefs[k]); });
 }
 document.querySelectorAll('.riga').forEach(r => r.querySelector('.sw') && r.addEventListener('click', () => {
@@ -932,7 +943,7 @@ document.querySelectorAll('.riga').forEach(r => r.querySelector('.sw') && r.addE
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { Suono.sblocca(); vai(b.dataset.go); }));
 $('pgOk').onclick = () => { salvaPrefs(); vai('menu'); };
 $('bVista').onclick = () => { prefs.vista = VISTE[(VISTE.indexOf(vista()) + 1) % 3]; salvaPrefs(); applicaVista(); FB.say('Vista: ' + NOMI_VISTA[vista()], null); };
-$('rVista').onclick = () => { prefs.vista = VISTE[(VISTE.indexOf(vista()) + 1) % 3]; salvaPrefs(); aggiornaSw(); Suono.sblocca(); Suono.play('tocco'); };
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { Suono.sblocca(); indietro(); }));
 $('bMuto').onclick = () => { prefs.muto = !prefs.muto; salvaPrefs(); Suono.sblocca(); applicaVista(); };
 $('bPausa').onclick = pausa;
 $('pRiprendi').onclick = riprendi;
