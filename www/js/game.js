@@ -926,7 +926,7 @@ function avviaGioco() { Suono.sblocca(); nuovaPartita(); costruisciSchede(); ['o
 function applicaVista() {
   const v = vista();
   $('schede').classList.toggle('on', v === 'schede'); cv.style.display = (v === 'schede' || v === 'tre') ? 'none' : 'block';
-  ['tre', 'mini3', 'joy3', 'zoom3'].forEach(id => { $(id).style.display = v === 'tre' ? '' : 'none'; });
+  ['tre', 'mini3', 'joy3', 'zoom3', 'centra3'].forEach(id => { $(id).style.display = v === 'tre' ? '' : 'none'; });
   $('bVista').innerHTML = {
     mappa: '<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
     corridoio: '<svg viewBox="0 0 24 24"><path d="M2 20h20"/><rect x="4" y="7" width="5" height="13"/><rect x="15" y="7" width="5" height="13"/><path d="M11 20V11"/></svg>',
