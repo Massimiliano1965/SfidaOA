@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d2530">
+<title>Sfida OA</title>
+<style>
+:root{--bg:#0d2530;--pan:#143644;--pan2:#1b4556;--txt:#e8f1f4;--mut:#9db8c2;--lil:#a998e0;--lil2:#6f5fb8;--cor:#e8735a;--amb:#f2b84b;--ok:#34a847}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.scr{position:absolute;inset:0;display:none;flex-direction:column}
+.scr.on{display:flex}
+.btn{min-height:56px;border-radius:14px;background:var(--pan2);font-size:19px;font-weight:600;padding:0 18px}
+.btn.pri{background:var(--lil2)}
+.btn.ok{background:var(--ok)}
+.btn:active{filter:brightness(1.25)}
+.col{display:flex;flex-direction:column;gap:12px;padding:20px;max-width:460px;width:100%;margin:0 auto}
+h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
+.mut{color:var(--mut)}
+/* splash */
+#splash{align-items:center;justify-content:center;text-align:center;gap:10px}
+#splash .logo{font-size:46px;font-weight:800;letter-spacing:1px}
+#splash .logo b{color:var(--lil)}
+#splash .firma{position:absolute;bottom:34px;left:0;right:0;font-size:15px;color:var(--mut)}
+#splash .firma b{color:var(--txt);font-size:17px;display:block;margin-bottom:2px}
+/* scelta */
+.pgs{display:flex;gap:10px}
+.pg{flex:1;background:var(--pan);border-radius:16px;padding:10px 4px 12px;text-align:center;border:3px solid transparent;font-size:15px;font-weight:600}
+.pg img{width:84px;height:84px;border-radius:50%;display:block;margin:0 auto 8px}
+.pg.sel{border-color:var(--lil)}
+.riga{display:flex;align-items:center;justify-content:space-between;background:var(--pan);border-radius:14px;padding:0 16px;min-height:60px;font-size:18px}
+.sw{width:64px;height:36px;border-radius:18px;background:#3a5866;position:relative}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#cfdde2}
+.sw.on{background:var(--ok)}.sw.on::after{left:32px}
+.liv{display:flex;align-items:center;gap:14px;background:var(--pan);border-radius:14px;padding:12px 16px;min-height:72px;text-align:left}
+.liv .n{width:44px;height:44px;border-radius:50%;background:var(--lil2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+.liv.lock{opacity:.45}
+.liv .t{font-size:18px;font-weight:700}.liv .s{font-size:14px;color:var(--mut)}
+/* gioco */
+#top{height:56px;flex:none;display:flex;align-items:center;gap:6px;padding:0 8px;background:var(--pan)}
+#ora{font-size:26px;line-height:28px;font-weight:800;font-variant-numeric:tabular-nums}
+#riserva{height:14px;line-height:14px;font-size:12px;color:var(--amb);font-weight:700}
+#punti{flex:1;font-size:15px;color:var(--mut);white-space:nowrap;overflow:hidden}
+#punti b{color:var(--txt);font-variant-numeric:tabular-nums}
+.ib{width:46px;height:46px;border-radius:12px;background:var(--pan2);display:flex;align-items:center;justify-content:center;flex:none}
+.ib svg{width:26px;height:26px;stroke:var(--txt);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#stage{flex:1;position:relative;overflow:hidden}
+#mappa{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#schede{position:absolute;inset:0;padding:8px;display:none;flex-direction:column;gap:8px}
+#schede.on{display:flex}
+#stato{display:flex;gap:10px;align-items:center;background:var(--pan);border-radius:14px;padding:6px 10px;height:104px;flex:none}
+#stato canvas{width:76px;height:92px;flex:none}
+#statoTxt{flex:1;min-width:0}
+#statoTxt .a{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#statoTxt .b{font-size:14px;color:var(--mut);height:20px;white-space:nowrap;overflow:hidden}
+#barra{height:10px;border-radius:5px;background:#0b1f28;margin-top:8px;overflow:hidden}
+#barra i{display:block;height:100%;width:0;background:var(--lil)}
+.gr{display:grid;gap:6px}
+.gs{grid-template-columns:repeat(4,1fr)}
+.gc{grid-template-columns:repeat(6,1fr)}
+.ds{height:48px;border-radius:10px;background:var(--pan2);font-size:13px;font-weight:700;line-height:1.1;position:relative;padding:0 2px}
+.ds.cam{background:#1d4a63;height:44px;font-size:14px}
+.ds.camP{background:#3f3676}
+.ds.tg{box-shadow:inset 0 0 0 3px var(--amb)}
+.ds.urg{box-shadow:inset 0 0 0 3px var(--cor)}
+.ds.qui{outline:3px solid #fff;outline-offset:-3px}
+.ds.fatto{opacity:.5}
+#bolle{position:absolute;inset:0;pointer-events:none}
+.bolla{position:absolute;max-width:220px;background:#f4f1ff;color:#1e1840;font-size:14px;font-weight:700;padding:6px 10px;border-radius:12px;white-space:nowrap;transform:translate(-50%,-100%);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.bolla.urg{background:#ffe3dc;color:#5a1a0b;border:2px solid var(--cor)}
+#azioni{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:8px}
+#azioni .btn{min-height:58px;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,.4);background:var(--lil2)}
+#azioni .btn.alt{background:var(--pan2)}
+#azioni.cortile .btn{min-height:54px;font-size:16px;line-height:1.2;padding:6px 10px}
+#sotto{height:178px;flex:none;background:var(--pan);padding:6px 8px 8px;display:flex;flex-direction:column;gap:6px}
+#inv{height:28px;display:flex;gap:6px;overflow:hidden;flex:none}
+.chip{height:28px;line-height:28px;padding:0 10px;border-radius:14px;background:#0b1f28;font-size:13px;font-weight:700;white-space:nowrap;color:var(--lil)}
+.chip.vuoto{color:var(--mut);font-weight:500}
+#compiti{display:flex;flex-direction:column;gap:5px;flex:1}
+.tk{height:42px;display:flex;align-items:center;gap:8px;background:var(--pan2);border-radius:10px;padding:0 10px 0 0;text-align:left;overflow:hidden;flex:none}
+.tk i{width:6px;align-self:stretch;background:var(--lil);flex:none}
+.tk.urg i{background:var(--cor)}.tk.rit i{background:var(--amb)}
+.tk .tt{flex:1;min-width:0}
+.tk .t1{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .t2{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .sc{width:58px;text-align:right;font-size:13px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
+.tk.rit .sc{color:var(--amb)}
+.vuotoTk{font-size:14px;color:var(--mut);padding:10px 4px}
+/* overlay */
+.ov{position:absolute;inset:0;background:rgba(5,15,20,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.ov.on{display:flex}
+.card{background:var(--pan);border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:100%;display:flex;flex-direction:column;gap:10px}
+.fl{display:flex;flex-direction:column;gap:8px;overflow:auto}
+.fr{background:var(--pan2);border-radius:12px;padding:10px}
+.fr .t{font-size:17px;font-weight:700;margin-bottom:8px}
+.fr .bb{display:flex;gap:6px}
+.fr .bb button{flex:1;height:48px;border-radius:10px;background:#0b1f28;font-size:15px;font-weight:700}
+.fr .bb button.si{background:var(--ok)}
+.fr .bb button.no{background:var(--cor)}
+.fr.chiusa .t::after{content:" ✓";color:var(--ok)}
+#viaggio canvas{width:100%;height:170px}
+.reg{font-size:15px;line-height:1.5;overflow:auto;max-height:50vh}
+.reg div{border-bottom:1px solid #24505f;padding:3px 0}
+.reg b{color:var(--mut);font-variant-numeric:tabular-nums;margin-right:8px}
+.ris{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:18px}
+.ris b{text-align:right;font-variant-numeric:tabular-nums}
+.stelle{font-size:44px;text-align:center;letter-spacing:6px;color:var(--amb);height:56px}
+.badge{display:inline-block;background:var(--lil2);border-radius:12px;padding:6px 10px;margin:3px;font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+
+<div id="splash" class="scr on">
+  <div class="logo">Sfida <b>OA</b></div>
+  <div class="mut" style="font-size:18px">Gastro · Pneumo</div>
+  <div class="firma"><b>Made by Max</b>trovareparti@gmail.com</div>
+</div>
+
+<div id="menu" class="scr">
+  <div class="col" style="margin-top:auto;margin-bottom:auto">
+    <h1>Sfida <span style="color:var(--lil)">OA</span></h1>
+    <div class="mut" style="margin-bottom:10px">Torre 4 · Piano 3 · Gastro e Pneumo</div>
+    <img id="menuAv" style="width:110px;height:110px;border-radius:50%;margin:0 auto 6px" alt="">
+    <button class="btn pri" data-go="livelli">Gioca</button>
+    <button class="btn" data-go="scelta">Personaggio</button>
+    <button class="btn" data-go="impo">Impostazioni</button>
+    <button class="btn" data-go="come">Come si gioca</button>
+  </div>
+</div>
+
+<div id="scelta" class="scr">
+  <div class="col">
+    <h2>Scegli il personaggio</h2>
+    <div class="pgs" id="pgs"></div>
+    <div class="mut" style="font-size:15px">Gli altri due compaiono ogni tanto come colleghi.</div>
+    <button class="btn pri" id="pgOk">Conferma</button>
+  </div>
+</div>
+
+<div id="livelli" class="scr">
+  <div class="col" id="livList"><h2>Livelli</h2></div>
+</div>
+
+<div id="impo" class="scr">
+  <div class="col">
+    <h2>Impostazioni</h2>
+    <div class="riga">Suoni <div class="sw" data-k="suoni"></div></div>
+    <div class="riga">Vibrazione per le urgenze <div class="sw" data-k="vibra"></div></div>
+    <div class="riga">Vista a schede <div class="sw" data-k="schede"></div></div>
+    <div class="mut" style="font-size:15px;margin-top:10px">Made by Max · trovareparti@gmail.com</div>
+  </div>
+</div>
+
+<div id="come" class="scr">
+  <div class="col" style="font-size:17px;line-height:1.5">
+    <h2>Come si gioca</h2>
+    <div>Tocca una camera o un servizio: il personaggio ci va da solo. Con il tasto in alto passi dalla Mappa alle Schede quando vuoi.</div>
+    <div>Arrivato, consegna da solo quello che serve. Le altre azioni compaiono come pulsanti grandi.</div>
+    <div>Tocca un compito in basso per andare subito al posto giusto.</div>
+    <div><b style="color:var(--cor)">Rosso</b> = urgente. <b style="color:var(--amb)">Giallo</b> = in ritardo.</div>
+    <div>Prelievo: ritira la provetta all'angolare, prenota la destinazione al Computer, poi inviala dall'ATL.</div>
+    <div>Cena: leggi il Foglio variazioni prima di distribuire. Un vassoio a chi è a digiuno è un errore.</div>
+    <div>Le gentilezze sono facoltative: danno punti Simpatia.</div>
+  </div>
+</div>
+
+<div id="gioco" class="scr">
+  <div id="top">
+    <div style="width:84px;flex:none"><div id="ora">14:30</div><div id="riserva"></div></div>
+    <div id="punti">Punti <b id="pp">0</b> · <span style="color:var(--lil)">♥</span> <b id="ps">0</b></div>
+    <button class="ib" id="bVista" aria-label="Cambia vista"></button>
+    <button class="ib" id="bMuto" aria-label="Suoni"></button>
+    <button class="ib" id="bPausa" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+  <div id="stage">
+    <canvas id="mappa"></canvas>
+    <div id="schede">
+      <div id="stato"><canvas id="statoCv" width="152" height="184"></canvas><div id="statoTxt"><div class="a" id="st1"></div><div class="b" id="st2"></div><div id="barra"><i id="barraI"></i></div></div></div>
+      <div class="gr gs" id="gServizi"></div>
+      <div class="gr gc" id="gCamere"></div>
+    </div>
+    <div id="bolle"></div>
+    <div id="azioni"></div>
+  </div>
+  <div id="sotto">
+    <div id="inv"></div>
+    <div id="compiti"></div>
+  </div>
+
+  <div class="ov" id="ovPausa"><div class="card">
+    <h2>Pausa</h2>
+    <button class="btn pri" id="pRiprendi">Riprendi</button>
+    <button class="btn" id="pReg">Registro turno</button>
+    <button class="btn" id="pEsci">Esci al menu</button>
+  </div></div>
+
+  <div class="ov" id="ovReg"><div class="card">
+    <h2>Registro turno</h2>
+    <div class="reg" id="regList"></div>
+    <button class="btn pri" id="regChiudi">Chiudi</button>
+  </div></div>
+
+  <div class="ov" id="ovFoglio"><div class="card">
+    <h2>Foglio variazioni cena</h2>
+    <div class="mut" id="fNota" style="font-size:14px"></div>
+    <div class="fl" id="fList"></div>
+    <button class="btn pri" id="fChiudi">Chiudi</button>
+  </div></div>
+
+  <div class="ov" id="ovPc"><div class="card">
+    <h2>Computer · Prenota</h2>
+    <div class="mut" id="pcNota" style="font-size:15px"></div>
+    <button class="btn" data-dest="LAB">LAB</button>
+    <button class="btn" data-dest="MICRO">MICRO</button>
+    <button class="btn" data-dest="SIMT">SIMT</button>
+    <button class="btn alt" id="pcChiudi" style="background:transparent">Annulla</button>
+  </div></div>
+
+  <div class="ov" id="viaggio"><div class="card">
+    <h2 id="vTit">Ascensore</h2>
+    <canvas id="vCv" width="400" height="170"></canvas>
+    <div class="mut" id="vTxt" style="font-size:16px;text-align:center;height:24px"></div>
+  </div></div>
+</div>
+
+<div id="fine" class="scr">
+  <div class="col">
+    <h2 id="fTit">Fine turno</h2>
+    <div class="stelle" id="fStelle"></div>
+    <div class="ris" id="fRis"></div>
+    <div id="fBadge"></div>
+    <button class="btn pri" id="fRigioca">Rigioca</button>
+    <button class="btn" id="fMenu">Menu</button>
+  </div>
+</div>
+
+<script src="js/assets.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

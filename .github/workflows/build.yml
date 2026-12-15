@@ -1,0 +1,45 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: android-actions/setup-android@v3
+      - name: Versione crescente
+        run: |
+          V="1.0.${{ github.run_number }}"
+          sed -i "s/version=\"[0-9.]*\"/version=\"$V\" android-versionCode=\"${{ github.run_number }}\"/" config.xml
+          echo "V=$V" >> $GITHUB_ENV
+      - name: Build
+        run: |
+          npm i -g cordova@12
+          npm install
+          cordova platform add android --nosave || true
+          cordova build android --release -- --packageType=apk
+      - name: Firma con chiave fissa
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          echo "$KS_B64" | base64 -d > sfidaoa.keystore
+          APK=$(ls platforms/android/app/build/outputs/apk/release/*.apk | head -1)
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -f 4 "$APK" aligned.apk
+          $BT/apksigner sign --ks sfidaoa.keystore --ks-pass env:KS_PASS --ks-key-alias sfidaoa --out SfidaOA.apk aligned.apk
+      - name: Pubblica APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.V }}
+          name: Sfida OA ${{ env.V }}
+          files: SfidaOA.apk
+          make_latest: true

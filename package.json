@@ -1,0 +1,8 @@
+{
+  "name": "it.max.sfidaoa",
+  "displayName": "Sfida OA",
+  "version": "1.0.0",
+  "private": true,
+  "devDependencies": { "cordova-android": "^13.0.0" },
+  "cordova": { "platforms": ["android"], "plugins": {} }
+}
