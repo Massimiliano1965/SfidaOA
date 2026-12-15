@@ -98,8 +98,8 @@ function initTre() {
   $('tre').appendChild(r.domElement);
   T3.renderer = r;
   T3.scene = new THREE.Scene();
-  T3.scene.fog = new THREE.Fog(C3.cielo, 55, 110);
-  T3.cam = new THREE.PerspectiveCamera(40, 1, 0.5, 300);
+  T3.scene.fog = new THREE.Fog(C3.cielo, 150, 420);
+  T3.cam = new THREE.PerspectiveCamera(40, 1, 0.5, 520);
   T3.ray = new THREE.Raycaster(); T3.ptr = new THREE.Vector2();
   T3.scene.add(new THREE.HemisphereLight(0xffffff, 0x8c949c, 0.68));
   const sole = new THREE.DirectionalLight(0xfffaf0, 0.62);
@@ -141,6 +141,7 @@ function letto(x, z, ang, colCoperta) {
 function costruisciReparto() {
   const sc = T3.scene;
   pavimento(100, 110, C3.terreno, 0, 0, -0.03);
+  costruisciPaesaggio();
   const tc = texPiastrelle(C3.corr1, C3.corr2);
   SEG.forEach(gs => {
     const [ax, az] = w3(gs.a[0], gs.a[1]), [bx, bz] = w3(gs.b[0], gs.b[1]), len = Math.hypot(bx - ax, bz - az) + 3;
@@ -220,14 +221,20 @@ function costruisciCamera(L, cx, cz, W, D) {
   { const o2 = opp === 'N' || opp === 'S', lungo = o2 ? W : D, fw = Math.min(1.2, lungo * 0.5);
     const px = opp === 'E' ? cx + W / 2 : opp === 'O' ? cx - W / 2 : cx, pz = opp === 'S' ? cz + D / 2 : opp === 'N' ? cz - D / 2 : cz;
     pezzo(o2 ? fw : 0.14, 0.5, o2 ? 0.14 : fw, 0.04, mat(0xa9c7dc, { roughness: 0.12, metalness: 0.2 }), px, 0.55, pz, false); }
-  const ang = { N: 0, S: Math.PI, E: -Math.PI / 2, O: Math.PI / 2 }[opp];
-  const o3 = opp === 'N' || opp === 'S', perp = o3 ? W : D, prof = o3 ? D : W, sp = Math.min(perp / 4, 1.15);
-  [-1, 1].forEach((sg, i) => {
-    let bx = cx, bz = cz;
-    if (o3) { bx += sg * sp; bz += (opp === 'N' ? -1 : 1) * (prof / 2 - 1.08); }
-    else { bz += sg * sp; bx += (opp === 'O' ? -1 : 1) * (prof / 2 - 1.08); }
-    const b = letto(bx, bz, ang, C3.coperte[(L.letti[0] + i) % 4]);
-    if (perp < 2.2) b.scale.set(0.92, 1, 1);
+  // Letti: mai i piedi verso la porta. I due letti sono paralleli, piedi verso la parete laterale.
+  // Letto dispari verso la finestra, pari verso la porta. Stanza 1-2: porta a sinistra dei degenti,
+  // stanza 3-4: a destra, poi si alterna.
+  const Dv = { E: [1, 0], O: [-1, 0], S: [0, 1], N: [0, -1] }[corr];       // verso la porta
+  const n = [-Dv[0], -Dv[1]];                                             // verso la finestra
+  const perp = (corr === 'N' || corr === 'S') ? W : D, prof = (corr === 'N' || corr === 'S') ? D : W;
+  const stanza = (L.letti[0] + 1) / 2;
+  const F = stanza % 2 ? [-Dv[1], Dv[0]] : [Dv[1], -Dv[0]];             // piedi: porta a sinistra (dispari) o a destra (pari)
+  const lung = Math.min(1.9, perp - 0.3), sc = lung / 1.9, k = lung / 2 - perp / 2 + 0.1;
+  L.letti.forEach((num, i) => {
+    const off = (num % 2 ? 1 : -1) * Math.min(prof / 4, 1.2);            // dispari verso la finestra, pari verso la porta
+    const bx = cx + F[0] * k + n[0] * off, bz = cz + F[1] * k + n[1] * off;
+    const b = letto(bx, bz, Math.atan2(F[0], F[1]), C3.coperte[(num + i) % 4]);
+    b.scale.set(Math.min(1, (prof / 2 - 0.2) / 0.9), 1, sc);
   });
   const e = etichetta(L.corto, 1.45, G_ ? '#8fb4d9' : '#a998e0', '#2f3540'); e.position.set(cx, 2.0, cz); T3.etichette[L.id] = e;
 }
@@ -275,6 +282,65 @@ function costruisciServizio(L, cx, cz, W, D) {
   const e = etichetta(nome, L.id === 'atrio' ? 2.2 : 1.7); e.position.set(cx, L.id === 'atrio' ? 3.1 : 2.4, cz); T3.etichette[L.id] = e;
 }
 
+/* ===== Paesaggio: colline bergamasche e Città Alta ===== */
+function collina(rx, ry, rz, col, x, z) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(col, { roughness: 0.95 }));
+  m.scale.set(rx, ry, rz); m.position.set(x, -0.05, z); T3.scene.add(m); return m;
+}
+function edificio(w, h, d, x, y, z, col, tetto) {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(col)); b.position.set(x, y + h / 2, z); T3.scene.add(b);
+  if (tetto !== false) { const t = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.72, h * 0.35 + 0.6, 4), mat(0xb5653d)); t.rotation.y = Math.PI / 4; t.position.set(x, y + h + (h * 0.35 + 0.6) / 2, z); T3.scene.add(t); }
+  return b;
+}
+function torre(w, h, x, y, z, col, cima) {
+  edificio(w, h, w, x, y, z, col, false);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w * 1.15, 0.5, w * 1.15), mat(0xcdb892)); m.position.set(x, y + h + 0.25, z); T3.scene.add(m);
+  if (cima) { const t = new THREE.Mesh(new THREE.ConeGeometry(w * 0.75, w * 1.4, 4), mat(0xb5653d)); t.rotation.y = Math.PI / 4; t.position.set(x, y + h + 0.5 + w * 0.7, z); T3.scene.add(t); }
+}
+function cupola(r, x, y, z, col, tamburo) {
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, tamburo, 20), mat(0xd9c6a5)); t.position.set(x, y + tamburo / 2, z); T3.scene.add(t);
+  const c = new THREE.Mesh(new THREE.SphereGeometry(r * 1.02, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(col)); c.position.set(x, y + tamburo, z); T3.scene.add(c);
+  const l = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.18, r * 0.22, r * 0.8, 10), mat(0xd9c6a5)); l.position.set(x, y + tamburo + r + r * 0.3, z); T3.scene.add(l);
+}
+function costruisciPaesaggio() {
+  // prato e alberi attorno all'ospedale
+  pavimento(400, 400, 0x9db88e, 0, 0, -0.06);
+  // Prealpi lontane
+  [[-160, -230, 70, 34, 40], [-60, -250, 80, 42, 45], [60, -245, 75, 38, 40], [170, -220, 70, 30, 40]].forEach(([x, z, rx, ry, rz]) => collina(rx, ry, rz, 0x9fb0c4, x, z));
+  // colline bergamasche
+  [[-120, -150, 60, 16, 30], [110, -150, 55, 14, 28], [-160, -40, 30, 10, 60], [165, -30, 30, 9, 60], [-90, 120, 45, 8, 25], [100, 125, 50, 9, 25]].forEach(([x, z, rx, ry, rz]) => collina(rx, ry, rz, 0x34a847, x, z));
+  // colle di Città Alta
+  const CX = 18, CZ = -160, base = 20;
+  collina(55, base, 30, 0x34a847, CX, CZ);
+  // mura venete
+  const mura = new THREE.Mesh(new THREE.CylinderGeometry(30, 32, 4, 48, 1, true), mat(0xcdb892, { side: THREE.DoubleSide }));
+  mura.scale.set(1, 1, 0.5); mura.position.set(CX, base - 1.2, CZ + 2); T3.scene.add(mura);
+  const piano = new THREE.Mesh(new THREE.CylinderGeometry(30, 30, 0.6, 48), mat(0xbfa98a)); piano.scale.set(1, 1, 0.5); piano.position.set(CX, base + 0.5, CZ + 2); T3.scene.add(piano);
+  // case
+  const y0 = base + 0.8, colCase = [0xe6d3b3, 0xdcc49f, 0xeadcc2, 0xd8b98f, 0xf0e2c8];
+  for (let i = 0; i < 70; i++) {
+    const a = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * 26;
+    const x = CX + Math.cos(a) * rr, z = CZ + 2 + Math.sin(a) * rr * 0.48;
+    if (Math.abs(x - CX) < 9 && Math.abs(z - CZ) < 6) continue;
+    edificio(2 + Math.random() * 2.5, 2 + Math.random() * 3.5, 2 + Math.random() * 2.5, x, y0, z, colCase[i % 5]);
+  }
+  // monumenti: Campanone, Duomo, Santa Maria Maggiore e Cappella Colleoni, Torre del Gombito, Rocca
+  torre(2.4, 16, CX - 2, y0, CZ + 1, 0xd3bf98, true);
+  cupola(4.2, CX + 5, y0, CZ - 1, 0x9fb7ae, 6);
+  torre(1.8, 12, CX + 10, y0, CZ - 2, 0xd9c6a5, true);
+  cupola(2.4, CX + 8.5, y0, CZ + 3, 0xd6d6d0, 4.5);
+  edificio(7, 6, 4, CX + 9, y0, CZ - 0.5, 0xe3d2b0);
+  torre(1.5, 14, CX - 8, y0, CZ + 2, 0xc9b58f, false);
+  const rocca = new THREE.Mesh(new THREE.CylinderGeometry(3, 3.3, 6, 20), mat(0xcdb892)); rocca.position.set(CX + 22, y0 + 3, CZ + 3); T3.scene.add(rocca);
+  torre(1.6, 9, CX + 22, y0 + 6, CZ + 3, 0xcdb892, false);
+  const e = etichetta('Città Alta', 1.6, '#a998e0'); e.position.set(CX, base + 22, CZ);
+  // alberi attorno al parcheggio
+  for (let i = 0; i < 40; i++) {
+    const a = (i / 40) * Math.PI * 2, x = Math.cos(a) * 42, z = Math.sin(a) * 50;
+    cil(0.2, 0.28, 1.6, 0x7a5a3e, x, 0, z); sfera(1.4, 0x34a847, x, 2.6, z, 0.9);
+  }
+}
+
 /* ===== Input: tocco, spostamento, pinch, rotazione, joystick ===== */
 function attivaInputTre(el) {
   const D = T3.dita;
@@ -298,7 +364,7 @@ function attivaInputTre(el) {
       const n = misuraDue();
       T3.dist = Math.max(DIST_MIN, Math.min(DIST_MAX, T3.dist * T3.gesto.d / Math.max(10, n.d)));
       T3.yaw += n.a - T3.gesto.a;
-      T3.pitch = Math.max(0.75, Math.min(1.35, T3.pitch + (n.cy - T3.gesto.cy) * 0.004));
+      T3.pitch = Math.max(0.28, Math.min(1.35, T3.pitch + (n.cy - T3.gesto.cy) * 0.004));
       T3.gesto = n;
     }
   });
