@@ -8,6 +8,9 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.KEYSTORE_B64 }}
+      KS_PASS: ${{ secrets.KEYSTORE_PASS }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -26,10 +29,11 @@ jobs:
           npm install
           cordova platform add android --nosave || true
           cordova build android --release -- --packageType=apk
+      - name: Chiave mancante
+        if: ${{ env.KS_B64 == '' }}
+        run: echo "::warning::Aggiungi i segreti KEYSTORE_B64 e KEYSTORE_PASS per firmare l'APK"
       - name: Firma con chiave fissa
-        env:
-          KS_B64: ${{ secrets.KEYSTORE_B64 }}
-          KS_PASS: ${{ secrets.KEYSTORE_PASS }}
+        if: ${{ env.KS_B64 != '' }}
         run: |
           echo "$KS_B64" | base64 -d > sfidaoa.keystore
           APK=$(ls platforms/android/app/build/outputs/apk/release/*.apk | head -1)
@@ -37,6 +41,7 @@ jobs:
           $BT/zipalign -f 4 "$APK" aligned.apk
           $BT/apksigner sign --ks sfidaoa.keystore --ks-pass env:KS_PASS --ks-key-alias sfidaoa --out SfidaOA.apk aligned.apk
       - name: Pubblica APK
+        if: ${{ env.KS_B64 != '' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.V }}
