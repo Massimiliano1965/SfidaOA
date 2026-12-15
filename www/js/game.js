@@ -960,6 +960,20 @@ cv.addEventListener('pointerdown', e => {
 });
 window.addEventListener('resize', () => { if ($('gioco').classList.contains('on')) ridimensiona(); });
 
+/* ===== Installazione come app (web) ===== */
+let promptInstalla = null;
+const standalone = window.matchMedia && matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+if (!window.cordova && location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalla = e; $('bInstalla').style.display = 'block'; });
+window.addEventListener('appinstalled', () => { $('bInstalla').style.display = 'none'; });
+if (!window.cordova && iOS && !standalone) $('bInstalla').style.display = 'block';
+$('bInstalla').onclick = () => {
+  if (promptInstalla) { promptInstalla.prompt(); promptInstalla.userChoice.finally(() => { promptInstalla = null; $('bInstalla').style.display = 'none'; }); }
+  else if (iOS) $('ovIos').classList.add('on');
+};
+$('iosOk').onclick = () => $('ovIos').classList.remove('on');
+
 /* ===== Avvio ===== */
 function avvio() {
   $('splash').addEventListener('click', () => { Suono.sblocca(); vai('menu'); });
