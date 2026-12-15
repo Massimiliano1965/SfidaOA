@@ -165,14 +165,17 @@ function puntoSu(path, d) {
 
 /* ===== Stato di gioco ===== */
 let G = null;
-const RATE = 360 / 300;          // minuti di gioco al secondo (turno base 5 minuti)
+const RATE = 360 / 300;
+const M_PER_U = 0.55;            // metri reali per unità di mappa (turno ben fatto con 48 pazienti ≈ 10 km)
+function km() { return G.dist * M_PER_U / 1000 + (G.kmExtra || 0); }
+function fmtKm(k) { return k.toFixed(1).replace('.', ',') + ' km'; }          // minuti di gioco al secondo (turno base 5 minuti)
 const VEL = { passo: 420, carrello: 270, corsa: 560 }; // unità mappa per minuto di gioco
 
 function nuovaPartita() {
   FB.reset();
   const altri = Object.keys(PG).filter(k => k !== prefs.pg);
   G = {
-    min: 0, seq: 0, punti: 0, simpatia: 0, errori: 0, ritardi: 0, riserva: 0, bonusTot: 0,
+    min: 0, seq: 0, dist: 0, punti: 0, simpatia: 0, errori: 0, ritardi: 0, riserva: 0, bonusTot: 0,
     pausa: false, finito: false, busy: 0, dopo: null,
     p: { loc: 'atrio', pos: LOC.atrio.door.slice(), path: null, dir: 'dx', flash: 0, flashPose: null },
     inv: { carrello: null, biancheria: 0, monouso: 0, pacchi: [], merce: null, provetta: null, vassoio: null, farmaco: null },
@@ -445,6 +448,7 @@ function fineViaggio() {
   chiudiTask(v.t, 0); Suono.play('consegna');
   FB.say('Farmaco consegnato a ' + PG[v.who], 'atrio');
   G.p.loc = 'atrio'; G.p.pos = LOC.atrio.door.slice();
+  G.kmExtra = (G.kmExtra || 0) + 0.4;
   segnaUI();
 }
 
@@ -486,6 +490,7 @@ function passo(dt) {
   const minPrima = Math.floor(G.min);
   G.min += dm;
   if (Math.floor(G.min) !== minPrima) segnaUI();
+  if (G.p.path) $('pk').textContent = fmtKm(km());
   // eventi
   G.eventi.sort((a, b) => a.t - b.t);
   while (G.eventi.length && G.eventi[0].t <= G.min) G.eventi.shift().fn();
@@ -501,7 +506,7 @@ function passo(dt) {
   // movimento
   const P = G.p;
   if (P.path && G.busy === 0) {
-    P.path.prog += velocita() * dm;
+    const passoU = velocita() * dm; P.path.prog += passoU; G.dist += Math.min(passoU, P.path.L);
     if (P.path.prog >= P.path.L) {
       P.pos = LOC[P.path.to].door.slice(); P.loc = P.path.to; P.path = null; arrivo(P.loc);
     } else {
@@ -726,7 +731,7 @@ function aggiornaUI() {
   if (!G) return;
   $('ora').textContent = fmtOra(Math.min(G.min, 360));
   $('riserva').textContent = G.riserva > 0 ? '+' + Math.ceil(G.riserva) + ' s' : '';
-  $('pp').textContent = G.punti; $('ps').textContent = G.simpatia;
+  $('pp').textContent = G.punti; $('ps').textContent = G.simpatia; $('pk').textContent = fmtKm(km());
   // inventario
   const inv = G.inv, ch = [];
   if (inv.carrello === 'cena' && G.cena) ch.push('Carrello cena ' + G.cena.sulCarrello.size);
@@ -845,12 +850,15 @@ function fineTurno() {
   if (G.badge.prelieviTot && G.badge.prelieviOk === G.badge.prelieviTot) badge.push('Prelievi puntuali');
   if (G.cena && G.cena.finito && G.errori === 0) badge.push('Zero vassoi errati');
   if (stelle === 3) badge.push('Turno perfetto');
+  const k = km();
+  if (k <= 11 && incompleti === 0) badge.push('Passo da veterano');
+  const giudizio = k <= 11 ? 'Passo da veterano' : k <= 12.5 ? 'Nella media' : 'Ti sei perso come un neoassunto!';
   const rec = prefs.record.l1 || 0; const nuovo = G.punti > rec;
   if (nuovo) { prefs.record.l1 = G.punti; salvaPrefs(); }
   $('fTit').textContent = stelle === 3 ? 'Turno perfetto!' : 'Fine turno · 20:30';
   $('fStelle').textContent = '★'.repeat(stelle) + '☆'.repeat(3 - stelle);
-  $('fRis').innerHTML = [['Punti', G.punti + (nuovo ? ' · Record' : '')], ['Errori', G.errori], ['Ritardi', G.ritardi], ['Compiti non finiti', incompleti], ['Simpatia', G.simpatia], ['Bonus tempo', G.bonusTot + ' s']].map(r => '<span>' + r[0] + '</span><b>' + r[1] + '</b>').join('');
-  $('fBadge').innerHTML = badge.map(b => '<span class="badge">' + b + '</span>').join('');
+  $('fRis').innerHTML = [['Punti', G.punti + (nuovo ? ' · Record' : '')], ['Errori', G.errori], ['Ritardi', G.ritardi], ['Compiti non finiti', incompleti], ['Simpatia', G.simpatia], ['Km percorsi', fmtKm(k)], ['Bonus tempo', G.bonusTot + ' s']].map(r => '<span>' + r[0] + '</span><b>' + r[1] + '</b>').join('');
+  $('fBadge').innerHTML = '<div class="mut" style="font-size:16px;margin:4px 0 8px">' + giudizio + '</div>' + badge.map(b => '<span class="badge">' + b + '</span>').join('');
   Suono.play('giro');
   setTimeout(() => vai('fine', true), 900);
 }
