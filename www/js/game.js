@@ -6,7 +6,7 @@ const SAVE_KEY = 'sfidaoa_v1';
 function caricaPrefs() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } }
 const prefs = Object.assign({ pg: 'massimiliano', vista: 'mappa', muto: false, vibra: true, record: {} }, caricaPrefs());
 if (prefs.schede) { prefs.vista = 'schede'; delete prefs.schede; }
-const VISTE = ['mappa', 'corridoio', 'schede'], NOMI_VISTA = { mappa: 'Mappa', corridoio: 'Corridoio', schede: 'Schede' };
+const VISTE = ['mappa', 'corridoio', 'schede', 'tre'], NOMI_VISTA = { mappa: 'Mappa', corridoio: 'Corridoio', schede: 'Schede', tre: '3D' };
 function vista() { return VISTE.includes(prefs.vista) ? prefs.vista : 'mappa'; }
 function salvaPrefs() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(prefs)); } catch (e) { } }
 
@@ -459,7 +459,7 @@ function vaiA(id) {
   if (G.busy > 0) { G.dopo = id; return; }
   if (!G.p.path && G.p.loc === id) { segnaUI(); return; }
   let inizio, s;
-  if (G.p.path) { s = proietta(G.p.pos); inizio = [G.p.pos.slice(), ptAt(s)]; }
+  if (G.p.path || G.p.libero || !G.p.loc) { s = proietta(G.p.pos); inizio = [G.p.pos.slice(), ptAt(s)]; G.p.libero = false; }
   else { const a = LOC[G.p.loc]; s = a.s; inizio = [a.door.slice(), ptAt(a.s)]; }
   G.p.path = costruisciPercorso(inizio, s, id);
   Suono.play('tocco');
@@ -505,7 +505,8 @@ function passo(dt) {
   if (G.p.flash > 0) G.p.flash -= dt;
   // movimento
   const P = G.p;
-  if (P.path && G.busy === 0) {
+  const joy = typeof passoJoystick === 'function' && passoJoystick(dm);
+  if (!joy && P.path && G.busy === 0) {
     const passoU = velocita() * dm; P.path.prog += passoU; G.dist += Math.min(passoU, P.path.L);
     if (P.path.prog >= P.path.L) {
       P.pos = LOC[P.path.to].door.slice(); P.loc = P.path.to; P.path = null; arrivo(P.loc);
@@ -534,6 +535,7 @@ function posizionaAzioni() {
   const a = $('azioni');
   if (vista() === 'schede') { a.className = ''; a.style.cssText = ''; return; }
   if (vista() === 'corridoio') { a.className = 'alto'; a.style.cssText = 'left:8px;right:8px;top:44px;bottom:auto'; return; }
+  if (vista() === 'tre') { a.className = 'alto'; a.style.cssText = 'left:8px;right:64px;top:44px;bottom:auto'; return; }
   a.className = 'cortile';
   a.style.left = (offX + 90 * scala) + 'px'; a.style.width = (180 * scala) + 'px';
   a.style.top = (offY + 174 * scala) + 'px'; a.style.right = 'auto'; a.style.bottom = 'auto';
@@ -558,6 +560,7 @@ function obiettivi() {
 function disegna() {
   if (vista() === 'schede') { disegnaStato(); return; }
   if (vista() === 'corridoio') { disegnaCorridoio(); return; }
+  if (vista() === 'tre') { disegnaTre(); return; }
   const dpr = window.devicePixelRatio || 1;
   cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#0d2530'; cx.fillRect(0, 0, cv.width, cv.height); cx.restore();
   const ob = obiettivi(), lamp = (Math.sin(animT * 6) + 1) / 2;
@@ -785,7 +788,7 @@ function sottotitolo(t) {
 }
 function aggiornaSchede() {
   const P = G.p;
-  $('st1').textContent = P.path ? 'Verso ' + LOC[P.path.to].nome : (G.viaggio ? 'In Cardiologia' : LOC[P.loc].nome);
+  $('st1').textContent = P.path ? 'Verso ' + LOC[P.path.to].nome : (G.viaggio ? 'In Cardiologia' : P.loc ? LOC[P.loc].nome : 'In corridoio');
   $('st2').textContent = G.busy > 0 ? 'Al lavoro…' : (P.path ? '' : 'Tocca una destinazione');
   $('barraI').style.width = P.path ? Math.round(100 * P.path.prog / P.path.L) + '%' : '0%';
   const ob = obiettivi();
@@ -807,6 +810,12 @@ function aggiornaBolle() {
     if (!b.el) { b.el = document.createElement('div'); b.el.className = 'bolla' + (b.urg ? ' urg' : ''); b.el.textContent = b.text; box.appendChild(b.el); }
     let x, y;
     if (vista() === 'schede' || !G) { x = st.width / 2; y = st.height - 84 - i * 40; }
+    else if (vista() === 'tre' && T3.ok) {
+      const bw = b.el.offsetWidth || 200, mz = bw / 2 + 6, L = b.loc && LOC[b.loc];
+      const p = L ? schermoDi(L.rect[0] + L.rect[2] / 2, L.rect[1] + L.rect[3] / 2, 2.6) : schermoDi(G.p.pos[0], G.p.pos[1], 2.6);
+      x = p.dietro ? st.width / 2 : p.x; y = (p.dietro ? 120 : p.y) - i * 40;
+      x = Math.max(mz, Math.min(st.width - mz, x)); y = Math.max(120, Math.min(st.height - 140, y));
+    }
     else if (vista() === 'corridoio') {
       const bw = b.el.offsetWidth || 200, mz = bw / 2 + 6, sl = b.loc && slotDi(b.loc);
       x = st.width / 2; y = corr.floorY - 262 - i * 40;
@@ -916,23 +925,26 @@ function costruisciLivelli() {
 function avviaGioco() { Suono.sblocca(); nuovaPartita(); costruisciSchede(); ['ovPausa', 'ovReg', 'ovFoglio', 'ovPc', 'ovDividi', 'viaggio'].forEach(o => mostraOv(o, false)); vai('gioco'); FB.say('Turno pomeridiano: buon lavoro!', 'atrio'); segnaUI(); }
 function applicaVista() {
   const v = vista();
-  $('schede').classList.toggle('on', v === 'schede'); cv.style.display = v === 'schede' ? 'none' : 'block';
+  $('schede').classList.toggle('on', v === 'schede'); cv.style.display = (v === 'schede' || v === 'tre') ? 'none' : 'block';
+  ['tre', 'mini3', 'joy3', 'zoom3'].forEach(id => { $(id).style.display = v === 'tre' ? '' : 'none'; });
   $('bVista').innerHTML = {
     mappa: '<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
     corridoio: '<svg viewBox="0 0 24 24"><path d="M2 20h20"/><rect x="4" y="7" width="5" height="13"/><rect x="15" y="7" width="5" height="13"/><path d="M11 20V11"/></svg>',
-    schede: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>'
+    schede: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>',
+    tre: '<svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>'
   }[v];
   $('bMuto').innerHTML = prefs.muto
     ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'
     : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg>';
-  if (v !== 'schede') ridimensiona(); else posizionaAzioni();
+  if (v === 'mappa' || v === 'corridoio') ridimensiona(); else posizionaAzioni();
+  if (v === 'tre' && typeof ridimensionaTre === 'function') ridimensionaTre();
   segnaUI();
 }
 function costruisciViste(boxId, scegli) {
   const box = $(boxId); box.innerHTML = '';
   VISTE.forEach(v => {
     const b = document.createElement('button'); b.className = 'vi' + (scegli && vista() === v ? ' sel' : '');
-    b.innerHTML = '<img src="' + THUMB[v] + '" alt="">' + NOMI_VISTA[v];
+    b.innerHTML = (THUMB[v] ? '<img src="' + THUMB[v] + '" alt="">' : '') + NOMI_VISTA[v];
     if (scegli) b.onclick = () => { prefs.vista = v; salvaPrefs(); Suono.sblocca(); Suono.play('tocco'); costruisciViste(boxId, true); };
     else b.style.pointerEvents = 'none';
     box.appendChild(b);
@@ -977,7 +989,7 @@ cv.addEventListener('pointerdown', e => {
   });
   if (best && bd < 14) vaiA(best.id);
 });
-window.addEventListener('resize', () => { if ($('gioco').classList.contains('on')) ridimensiona(); });
+window.addEventListener('resize', () => { if ($('gioco').classList.contains('on')) { ridimensiona(); if (typeof ridimensionaTre === 'function') ridimensionaTre(); } });
 
 /* ===== Installazione come app (web) ===== */
 let promptInstalla = null;

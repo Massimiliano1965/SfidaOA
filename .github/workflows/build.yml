@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    branches: [main]
+    branches: [main, prova-3d]
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,6 +19,12 @@ jobs:
           V="1.0.${{ github.run_number }}"
           sed -i "s/version=\"[0-9.]*\"/version=\"$V\" android-versionCode=\"${{ github.run_number }}\"/" config.xml
           echo "V=$V" >> $GITHUB_ENV
+          if [ "${{ github.ref_name }}" != "main" ]; then
+            sed -i 's/id="it.max.sfidaoa"/id="it.max.sfidaoa.prova"/; s#<name>Sfida OA</name>#<name>Sfida OA 3D</name>#' config.xml
+            echo "TAG=prova-$V" >> $GITHUB_ENV; echo "PRE=true" >> $GITHUB_ENV; echo "LATEST=false" >> $GITHUB_ENV; echo "APK=SfidaOA-3D-prova.apk" >> $GITHUB_ENV
+          else
+            echo "TAG=v$V" >> $GITHUB_ENV; echo "PRE=false" >> $GITHUB_ENV; echo "LATEST=true" >> $GITHUB_ENV; echo "APK=SfidaOA.apk" >> $GITHUB_ENV
+          fi
       - name: Build
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"; ls $ANDROID_HOME/build-tools | tail -3
@@ -30,14 +36,15 @@ jobs:
         run: |
           export KS_PASS=$(cat firma/password.txt)
           cp firma/sfidaoa.keystore sfidaoa.keystore
-          APK=$(ls platforms/android/app/build/outputs/apk/release/*.apk | head -1)
+          SRC=$(ls platforms/android/app/build/outputs/apk/release/*.apk | head -1)
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          $BT/zipalign -f 4 "$APK" aligned.apk
-          $BT/apksigner sign --ks sfidaoa.keystore --ks-pass env:KS_PASS --ks-key-alias sfidaoa --out SfidaOA.apk aligned.apk
+          $BT/zipalign -f 4 "$SRC" aligned.apk
+          $BT/apksigner sign --ks sfidaoa.keystore --ks-pass env:KS_PASS --ks-key-alias sfidaoa --out "${{ env.APK }}" aligned.apk
       - name: Pubblica APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ env.V }}
-          name: Sfida OA ${{ env.V }}
-          files: SfidaOA.apk
-          make_latest: true
+          tag_name: ${{ env.TAG }}
+          name: ${{ env.TAG }}
+          files: ${{ env.APK }}
+          prerelease: ${{ env.PRE }}
+          make_latest: ${{ env.LATEST }}
