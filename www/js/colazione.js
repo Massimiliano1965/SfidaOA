@@ -16,7 +16,7 @@ const Colaz = (() => {
   const BEV = ['te', 'caffe', 'latte', 'cafflatte', 'camo', 'acqua'];
   const PANE = ['fette', 'integrali'], BISC = ['biscotti', 'secchi'];
   const LIV = {
-    facile: { nome: 'Facile', letti: 24, dig: 3, diab: 2, temp: 0, scad: 0, eventi: 1, extra: 0.15 },
+    facile: { nome: 'Facile', letti: 24, dig: 1, diab: 1, temp: 0, scad: 0, eventi: 1, extra: 0.15 },
     normale: { nome: 'Normale', letti: 48, dig: 5, diab: 4, temp: 2, scad: 0, eventi: 2, extra: 0.3 },
     difficile: { nome: 'Difficile', letti: 48, dig: 7, diab: 5, temp: 3, scad: 2, eventi: 4, extra: 0.45 }
   };
