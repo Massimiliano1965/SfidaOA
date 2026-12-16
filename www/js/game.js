@@ -994,9 +994,18 @@ $('bInstalla').onclick = () => {
 $('iosOk').onclick = () => $('ovIos').classList.remove('on');
 
 /* ===== Avvio ===== */
+let avviato = false;
+function nascondiSplashNativo() { try { if (navigator.splashscreen) navigator.splashscreen.hide(); } catch (e) { } }
+function esciDalloSplash(ms) { setTimeout(() => { if ($('splash').classList.contains('on')) vai('menu'); }, ms); }
 function avvio() {
+  if (avviato) return; avviato = true;
+  nascondiSplashNativo();
   $('splash').addEventListener('click', () => { Suono.sblocca(); vai('menu'); });
-  setTimeout(() => { if ($('splash').classList.contains('on')) vai('menu'); }, 1800);
+  esciDalloSplash(1800);
   requestAnimationFrame(tick);
 }
-if (window.cordova) document.addEventListener('deviceready', avvio, false); else avvio();
+// Ritorno all'app (telefonata, altra app): niente blocchi sullo splash
+document.addEventListener('resume', () => { nascondiSplashNativo(); esciDalloSplash(600); lastT = performance.now(); }, false);
+window.addEventListener('pageshow', () => esciDalloSplash(1800));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { nascondiSplashNativo(); esciDalloSplash(1800); lastT = performance.now(); } });
+if (window.cordova) { document.addEventListener('deviceready', avvio, false); setTimeout(avvio, 3000); } else avvio();
