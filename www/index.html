@@ -142,6 +142,10 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 #czToast.on{display:block}#czToast.err{background:#a8402d}
 .bz{display:inline-block;width:14px;height:9px;border-radius:2px;background:#fff;border:1px solid #888;vertical-align:middle}.bz.d{background:#f3a6c6}
 .czLog{font-size:13px;color:var(--mut);background:var(--pan);border-radius:12px;padding:8px 12px;line-height:1.5}
+#menuPg{display:flex;justify-content:center;gap:12px;height:112px}
+.mpg{background:none;border:0;padding:0;width:100px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px;font-weight:700;color:var(--mut)}
+.mpg img{width:74px;height:74px;border-radius:50%;border:4px solid transparent;opacity:.55}
+.mpg.sel{color:var(--txt)}.mpg.sel img{border-color:var(--lil);opacity:1}
 .ov{position:absolute;inset:0;background:rgba(5,15,20,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 .ov.on{display:flex}
 .card{background:var(--pan);border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:100%;display:flex;flex-direction:column;gap:10px}
@@ -179,11 +183,11 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
   <div class="col" style="margin-top:auto;margin-bottom:auto">
     <h1>Sfida <span style="color:var(--lil)">OA</span></h1>
     <div class="mut" style="margin-bottom:10px">Torre 4 · Piano 3 · Gastro e Pneumo</div>
-    <img id="menuAv" style="width:84px;height:84px;border-radius:50%;margin:0 auto 2px" alt="">
+    <div style="font-size:16px;font-weight:700;text-align:center">Scegli il personaggio: tocca la faccia</div>
+    <div id="menuPg"></div>
     <button class="btn ok" id="bRiprendi" style="display:none">Riprendi turno</button>
     <button class="btn pri" data-go="livelli">Gioca</button>
     <button class="btn" data-go="colaz" style="background:#8a5a2b">Sfida Colazione</button>
-    <button class="btn" data-go="scelta">Personaggio</button>
     <button class="btn" data-go="impo">Impostazioni</button>
     <button class="btn" data-go="come">Come si gioca</button>
     <div style="font-size:16px;font-weight:700;margin-top:4px">Scegli la vista</div>

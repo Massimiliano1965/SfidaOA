@@ -1062,7 +1062,7 @@ const pila = [];
 function vai(id, sostituisci) {
   document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
   if (sostituisci && pila.length) pila[pila.length - 1] = id; else pila.push(id);
-  if (id === 'menu') { $('menuAv').src = ASSETS.avatar[prefs.pg]; pila.length = 1; pila[0] = 'menu'; aggiornaRiprendi(); costruisciViste('visteMenu', true); }
+  if (id === 'menu') { costruisciMenuPg(); pila.length = 1; pila[0] = 'menu'; aggiornaRiprendi(); costruisciViste('visteMenu', true); }
   if (id === 'scelta') costruisciScelta();
   if (id === 'livelli') costruisciLivelli();
   if (id === 'impo') aggiornaSw();
@@ -1090,6 +1090,15 @@ function riprendi() { G.pausa = false; mostraOv('ovPausa', false); }
 document.addEventListener('pause', pausa, false);
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && $('gioco').classList.contains('on')) pausa(); });
 
+function costruisciMenuPg() {
+  const box = $('menuPg'); box.innerHTML = '';
+  Object.keys(PG).forEach(k => {
+    const b = document.createElement('button'); b.className = 'mpg' + (k === prefs.pg ? ' sel' : '');
+    b.innerHTML = '<img src="' + ASSETS.avatar[k] + '" alt="">' + PG[k];
+    b.onclick = () => { if (prefs.pg === k) return; prefs.pg = k; salvaPrefs(); Suono.sblocca(); Suono.play('tocco'); costruisciMenuPg(); };
+    box.appendChild(b);
+  });
+}
 function costruisciScelta() {
   const box = $('pgs'); box.innerHTML = '';
   Object.keys(PG).forEach(k => {
