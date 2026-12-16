@@ -887,11 +887,36 @@ function aggiornaBolle() {
 function disegnaViaggio() {
   const v = G && G.viaggio; if (!v) return;
   const c = $('vCv').getContext('2d'); c.clearRect(0, 0, 400, 170);
-  const t = (G.min - v.inizio) / (v.fine - v.inizio);
-  if (t < 0.3) { $('vTxt').textContent = 'In ascensore…'; sprite(prefs.pg, 'vassoi', 200, 165, 150, false, c); }
-  else { $('vTxt').textContent = 'Consegna a ' + PG[v.who]; sprite(prefs.pg, 'consegna', 140, 165, 150, false, c); sprite(v.who, 'riceve', 270, 165, 150, true, c); }
+  // corridoio dell'altro reparto
+  c.fillStyle = '#16404f'; c.fillRect(0, 0, 400, 150); c.fillStyle = '#1b4556'; c.fillRect(0, 150, 400, 20);
+  c.fillStyle = '#0e2c38'; c.fillRect(0, 118, 400, 5);
+  const t = Math.min(1, (G.min - v.inizio) / (v.fine - v.inizio)), passo = Math.floor(performance.now() / 170) % 2;
+  const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
+  const XA = 150, XB = 262;                       // dove si incontrano, uno di fronte all'altro
+  if (t < 0.22) {
+    $('vTxt').textContent = 'In ascensore…';
+    const ap = Math.max(0, (t - 0.08) / 0.14) * 52;
+    c.fillStyle = '#0b1f28'; c.fillRect(126, 18, 148, 132);
+    sprite(prefs.pg, 'riceve', 200, 166, 150, true, c);
+    c.fillStyle = '#8d9aa6'; c.fillRect(126, 18, 74 - ap, 132); c.fillRect(200 + ap, 18, 74 - ap, 132);
+    c.strokeStyle = '#4c5d64'; c.lineWidth = 3; c.strokeRect(124, 16, 152, 136);
+  } else if (t < 0.6) {
+    $('vTxt').textContent = 'Vi venite incontro…';
+    const k = (t - 0.22) / 0.38, bob = passo ? -3 : 0;
+    sprite(prefs.pg, 'riceve', lerp(40, XA, k), 166 + bob, 150, true, c);                         // tu, con il pacco, verso destra
+    sprite(v.who, passo ? 'cammina_dx_a' : 'cammina_dx_b', lerp(370, XB, k), 166, 150, true, c);  // il collega, verso sinistra
+  } else if (t < 0.78) {
+    $('vTxt').textContent = 'Consegna a ' + PG[v.who];
+    sprite(prefs.pg, 'consegna', XA, 166, 150, false, c);                                         // allunghi il pacco
+    sprite(v.who, 'cammina_dx_a', XB, 166, 150, true, c);                                         // lui ti guarda
+  } else {
+    $('vTxt').textContent = 'Consegnato a ' + PG[v.who] + '!';
+    sprite(prefs.pg, 'pollice_su', XA - 6, 166, 150, false, c);
+    sprite(v.who, 'riceve', XB, 166, 150, false, c);                                              // lo prende, girato verso di te
+  }
 }
-setInterval(() => { if (G && G.viaggio) disegnaViaggio(); }, 120);
+setInterval(() => { if (G && G.viaggio) disegnaViaggio(); }, 60);
+
 
 /* ===== Salvataggio del turno (Riprendi turno) ===== */
 const TURNO_KEY = 'sfidaoa_turno_v1', SET_TASK = ['targets', 'servite', 'ritirate'], SET_CENA = ['sulCarrello', 'daServire', 'serviti'];
