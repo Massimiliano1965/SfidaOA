@@ -177,6 +177,12 @@ function km() { return G.dist * M_PER_U / 1000 + (G.kmExtra || 0); }
 function fmtKm(k) { return k.toFixed(1).replace('.', ',') + ' km'; }          // minuti di gioco al secondo (turno base 5 minuti)
 const VEL = { passo: 420, carrello: 270, corsa: 560 }; // unità mappa per minuto di gioco
 
+// Camere occupate: al livello 1 solo 10 (20 pazienti) per imparare il gioco
+const CAMERE_L1 = 10;
+function occupata(id) { return !G || !G.occ || G.occ.includes(id); }
+function camereOcc() { return CAMERE.filter(c => occupata(c.id)); }
+function lettiOcc() { return camereOcc().flatMap(c => c.letti); }
+function nOcc() { return camereOcc().length; }
 function nuovaPartita() {
   FB.reset();
   const altri = Object.keys(PG).filter(k => k !== prefs.pg);
@@ -189,6 +195,7 @@ function nuovaPartita() {
     altri, cena: null, foglioAperto: false, pcAperto: false,
     badge: { prelieviOk: 0, prelieviTot: 0 }
   };
+  G.occ = mescola(CAMERE.map(c => c.id)).slice(0, CAMERE_L1);
 }
 
 // Colleghi a turno: una volta l'uno, una volta l'altro
@@ -219,16 +226,16 @@ function errore(testo, loc) { G.errori++; G.punti -= 50; Suono.play('errore'); F
 /* ===== Livello 1: Turno pomeridiano 14:30–20:30 ===== */
 // Eventi del turno come dati (così il turno si può salvare e riprendere)
 const EV = {
-  lenzuola: () => { const tutte = mescola(CAMERE.map(c => c.id)); nuovoTask({ tipo: 'lenz', titolo: 'Giro lenzuola', dove: 'bian', targets: new Set(tutte.slice(0, 5)), tot: 5, scad: 90, bonus: 15, avviso: 'Giro lenzuola: 5 camere' }); },
+  lenzuola: () => { const tutte = mescola(camereOcc().map(c => c.id)), n = Math.min(5, Math.max(3, Math.round(tutte.length / 3))); nuovoTask({ tipo: 'lenz', titolo: 'Giro lenzuola', dove: 'bian', targets: new Set(tutte.slice(0, n)), tot: n, scad: 90, bonus: 15, avviso: 'Giro lenzuola: ' + n + ' camere' }); },
   carrelliBianc: () => nuovoTask({ tipo: 'merce', titolo: 'Carrelli biancheria', dove: 'atrio', carrelli: [{ n: 'Carrello biancheria', to: 'bian' }, { n: 'Carrello materassi', to: 'bian' }], fatti: 0, scad: 120, avviso: '2 carrelli biancheria in atrio' }),
   farmOMag: () => Math.random() < 0.5 ? arrivaFarmacia() : nuovoTask({ tipo: 'merce', titolo: 'Carrello magazzino', dove: 'atrio', carrelli: [{ n: 'Carrello magazzino', to: 'mono' }], fatti: 0, scad: 150, avviso: 'Carrello magazzino in atrio' }),
-  parte: () => { const l = 1 + Math.floor(Math.random() * 48); nuovoTask({ tipo: 'parte', titolo: 'Vassoio da parte', dove: 'tis', letto: l, scad: 95, avviso: 'Letto ' + l + ' rientrato dalla visita' }); },
+  parte: () => { const l = rnd(lettiOcc()); nuovoTask({ tipo: 'parte', titolo: 'Vassoio da parte', dove: 'tis', letto: l, scad: 95, avviso: 'Letto ' + l + ' rientrato dalla visita' }); },
   prelievo: a => prelievo(a[0], a[1]),
   merenda: () => nuovoTask({ tipo: 'te', titolo: 'Merenda: tè, caffè, camomilla', dove: 'tis', servite: new Set(), scad: 125, avviso: 'Ore 16:00: merenda' }),
   caffe: () => { G.gentile.push({ tipo: 'caffe', loc: 'tis', fino: 180, fatto: false }); },
-  biancExtra: () => { const c = rnd(CAMERE); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: 175, avviso: c.nome + ' chiede biancheria' }); },
+  biancExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: 175, avviso: c.nome + ' chiede biancheria' }); },
   cardiologia: () => nuovoTask({ tipo: 'rep', titolo: 'Farmaco in Cardiologia', dove: 'angG', fase: 0, scad: 225, avviso: 'Farmaco da portare in Cardiologia' }),
-  monoExtra: () => { const c = rnd(CAMERE); nuovoTask({ tipo: 'mono', titolo: 'Monouso extra', dove: 'mono', targets: new Set([c.id]), tot: 1, scad: 235, avviso: c.nome + ' chiede monouso' }); },
+  monoExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'mono', titolo: 'Monouso extra', dove: 'mono', targets: new Set([c.id]), tot: 1, scad: 235, avviso: c.nome + ' chiede monouso' }); },
   cena: () => avviaCena(),
   sparecchio: () => nuovoTask({ tipo: 'spar', titolo: 'Tè e sparecchio', dove: 'atrio', ritirate: new Set(), scad: 360, avviso: 'Ore 20:00: tè e sparecchio' }),
   vassoioExtra: letto => {
@@ -251,15 +258,15 @@ function prelievo(da, dest) {
   nuovoTask({ tipo: 'prel', titolo: 'Prelievo', dove: da, dest, fase: 0, scad: G.min + 15, bonus: 20, urg: true, avviso: 'Prelievo: ' + LOC[da].nome });
 }
 function avviaCena() {
-  const letti = mescola(Array.from({ length: 48 }, (_, i) => i + 1));
+  const occL = lettiOcc(), letti = mescola(occL.slice());
   const righe = [
     { letto: letti[0], tipo: 'Digiuno', giusta: 'scarta' },
     { letto: letti[1], tipo: 'Digiuno', giusta: 'scarta' },
     { letto: letti[2], tipo: 'Dimesso', giusta: 'scarta' },
     { letto: letti[3], tipo: 'Nuovo ingresso', giusta: 'extra' }
   ].sort((a, b) => a.letto - b.letto);
-  const sulCarrello = new Set(); for (let i = 1; i <= 48; i++) if (i !== letti[3]) sulCarrello.add(i);
-  const daServire = new Set(); for (let i = 1; i <= 48; i++) if (i !== letti[0] && i !== letti[1] && i !== letti[2]) daServire.add(i);
+  const sulCarrello = new Set(occL.filter(i => i !== letti[3]));
+  const daServire = new Set(occL.filter(i => i !== letti[0] && i !== letti[1] && i !== letti[2]));
   G.cena = { righe, sulCarrello, daServire, serviti: new Set(), errati: 0, preso: false, finito: false, nuovo: letti[3] };
   nuovoTask({ tipo: 'cena', titolo: 'Cena', dove: 'atrio', scad: 315, avviso: 'Foglio variazioni cena pronto' });
 }
@@ -287,7 +294,7 @@ function azioniDisponibili() {
     } });
   });
   taskAperti('te').forEach(t => {
-    if (id === 'tis' && !inv.carrello && t.servite.size < 24) A.push({ l: 'Prendi carrello merenda', f: () => { inv.carrello = 'te'; Suono.play('presa'); } });
+    if (id === 'tis' && !inv.carrello && t.servite.size < nOcc()) A.push({ l: 'Prendi carrello merenda', f: () => { inv.carrello = 'te'; Suono.play('presa'); } });
   });
   taskAperti('rep').forEach(t => {
     if (t.fase === 0 && id === 'angG') A.push({ l: 'Ritira farmaco', f: () => { t.fase = 1; t.dove = 'atrio'; inv.farmaco = t; Suono.play('presa'); FB.say('Ora all\'ascensore', 'atrio'); } });
@@ -300,7 +307,7 @@ function azioniDisponibili() {
     taskAperti('extra').forEach(t => { if (id === 'atrio' && !inv.vassoio && G.npc) A.push({ l: 'Ritira vassoio extra', f: () => { inv.vassoio = { letto: t.letto, task: t, extra: true }; t.dove = cameraDelLetto(t.letto).id; Suono.play('presa'); FB.say('Grazie ' + PG[G.npc.who] + '!', 'atrio'); G.npc.fino = G.min + 3; G.npc.pose = 'saluta'; } }); });
   }
   taskAperti('spar').forEach(t => {
-    if (id === 'atrio' && !inv.carrello && t.ritirate.size < 24) A.push({ l: 'Prendi carrello sparecchio', f: () => { inv.carrello = 'spar'; Suono.play('presa'); } });
+    if (id === 'atrio' && !inv.carrello && t.ritirate.size < nOcc()) A.push({ l: 'Prendi carrello sparecchio', f: () => { inv.carrello = 'spar'; Suono.play('presa'); } });
   });
   G.gentile.forEach(g => {
     if (!g.fatto && G.min <= g.fino && id === g.loc) A.push({ l: 'Prepara caffè per gli infermieri', alt: true, f: () => { g.fatto = true; G.simpatia++; G.punti += 30; Suono.play('dieta'); FB.say('Caffè lasciato in tisaneria', 'tis'); } });
@@ -341,7 +348,7 @@ function arrivo(id) {
     // carrelli
     if (inv.carrello === 'te') {
       const t = taskAperti('te')[0];
-      if (t && !t.servite.has(id)) { t.servite.add(id); t0 += 0.3; fp = 'servizio'; FB.add('te', 1, n => 'Merenda servita in ' + plur(n, 'camera', 'camere'), id, { suono: 'consegna' }); if (t.servite.size === 24) { FB.flush('te'); FB.say('Riporta il carrello in tisaneria', 'tis'); } }
+      if (t && occupata(id) && !t.servite.has(id)) { t.servite.add(id); t0 += 0.3; fp = 'servizio'; FB.add('te', 1, n => 'Merenda servita in ' + plur(n, 'camera', 'camere'), id, { suono: 'consegna' }); if (t.servite.size >= nOcc()) { FB.flush('te'); FB.say('Riporta il carrello in tisaneria', 'tis'); } }
     }
     if (inv.carrello === 'cena' && G.cena) {
       const c = G.cena; let n = 0;
@@ -356,7 +363,7 @@ function arrivo(id) {
     }
     if (inv.carrello === 'spar') {
       const t = taskAperti('spar')[0];
-      if (t && !t.ritirate.has(id)) { t.ritirate.add(id); t0 += 0.3; fp = 'vassoi'; FB.add('spar', 2, n => 'Ritirati ' + plur(n, 'vassoio', 'vassoi'), id, { suono: 'presa' }); if (t.ritirate.size === 24) { FB.flush('spar'); FB.say('Riporta il carrello in atrio', 'atrio'); } }
+      if (t && occupata(id) && !t.ritirate.has(id)) { t.ritirate.add(id); t0 += 0.3; fp = 'vassoi'; FB.add('spar', 2, n => 'Ritirati ' + plur(n, 'vassoio', 'vassoi'), id, { suono: 'presa' }); if (t.ritirate.size >= nOcc()) { FB.flush('spar'); FB.say('Riporta il carrello in atrio', 'atrio'); } }
     }
   }
   // carrelli da svuotare
@@ -370,9 +377,9 @@ function arrivo(id) {
     }
   }
   // riconsegna carrelli
-  if (id === 'tis' && inv.carrello === 'te') { const t = taskAperti('te')[0]; if (t && t.servite.size === 24) { inv.carrello = null; chiudiTask(t, 0); Suono.play('giro'); FB.say('Merenda completata', 'tis'); } }
+  if (id === 'tis' && inv.carrello === 'te') { const t = taskAperti('te')[0]; if (t && t.servite.size >= nOcc()) { inv.carrello = null; chiudiTask(t, 0); Suono.play('giro'); FB.say('Merenda completata', 'tis'); } }
   if (id === 'atrio' && inv.carrello === 'cena' && G.cena && G.cena.finito) { inv.carrello = null; const t = taskAperti('cena')[0]; const pulita = G.cena.errati === 0; if (t) chiudiTask(t, pulita ? 30 : 0); Suono.play('giro'); FB.say(pulita ? 'Cena perfetta: nessun vassoio errato' : 'Cena completata', 'atrio'); }
-  if (id === 'atrio' && inv.carrello === 'spar') { const t = taskAperti('spar')[0]; if (t && t.ritirate.size === 24) { inv.carrello = null; chiudiTask(t, 0); Suono.play('giro'); FB.say('Sparecchio completato', 'atrio'); } }
+  if (id === 'atrio' && inv.carrello === 'spar') { const t = taskAperti('spar')[0]; if (t && t.ritirate.size >= nOcc()) { inv.carrello = null; chiudiTask(t, 0); Suono.play('giro'); FB.say('Sparecchio completato', 'atrio'); } }
   if (t0 > 0) { G.busy += t0; G.p.flash = 0.7; G.p.flashPose = fp; }
   segnaUI();
 }
@@ -603,7 +610,7 @@ function obiettivi() {
     if (mostra) s.set(t.dove, s.get(t.dove) === 'urg' ? 'urg' : k);
   });
   if (G.inv.vassoio) { const c = cameraDelLetto(G.inv.vassoio.letto); if (c) s.set(c.id, 'tg'); }
-  if (inGiro()) CAMERE.forEach(c => { if (!giroFatto(c.id) && !s.has(c.id)) s.set(c.id, 'tg'); });
+  if (inGiro()) camereOcc().forEach(c => { if (!giroFatto(c.id) && !s.has(c.id)) s.set(c.id, 'tg'); });
   G.inv.pacchi.forEach(p => s.set(p.a, 'tg'));
   return s;
 }
@@ -628,10 +635,10 @@ function disegna() {
   const c = G.cena;
   CAMERE.forEach(cam => {
     const [x, y, w, h] = cam.rect;
-    cx.fillStyle = cam.lato === 'G' ? '#1d4a63' : '#3f3676'; rr(x, y, w, h, 4); cx.fill();
+    const vuota = !occupata(cam.id); cx.fillStyle = vuota ? '#22333b' : cam.lato === 'G' ? '#1d4a63' : '#3f3676'; rr(x, y, w, h, 4); cx.fill();
     const o = ob.get(cam.id);
     if (o) { cx.lineWidth = 2.5; cx.strokeStyle = o === 'urg' ? '#e8735a' : 'rgba(242,184,75,' + (0.55 + 0.45 * lamp) + ')'; rr(x + 1, y + 1, w - 2, h - 2, 4); cx.stroke(); }
-    cx.fillStyle = '#e8f1f4'; cx.font = '700 10px system-ui';
+    cx.fillStyle = vuota ? '#5d7078' : '#e8f1f4'; cx.font = '700 10px system-ui';
     if (w > 30) { cx.fillText(cam.letti[0], x + w / 2, y + h / 2 + 10); cx.fillText(cam.letti[1], x + w / 2, y + h / 2 - 9); }
     else { cx.fillText(cam.letti[1], x + w / 2, y + 17); cx.fillText(cam.letti[0], x + w / 2, y + 40); }
     if (giroFatto(cam.id)) { cx.fillStyle = 'rgba(13,37,48,.55)'; rr(x, y, w, h, 4); cx.fill(); }
@@ -709,7 +716,7 @@ function vx(s) {
 function wrapDx(d) { d = ((d % STRIP) + STRIP) % STRIP; return d > STRIP / 2 ? d - STRIP : d; }
 function coloreSlot(id) {
   const L = LOC[id];
-  if (L.camera) return L.lato === 'G' ? '#1d6a8a' : '#5a4aa8';
+  if (L.camera) return !occupata(id) ? '#33454d' : L.lato === 'G' ? '#1d6a8a' : '#5a4aa8';
   if (id === 'atrio') return '#7d8f97';
   if (id === 'atl' || id === 'pc') return '#8a6a2a';
   if (id === 'mono' || id === 'bian') return '#45606b';
@@ -833,11 +840,11 @@ function sottotitolo(t) {
     case 'farm': return t.diviso ? 'Ceste agli angolari' : 'Dividi tra gastro e pneumo';
     case 'parte': return 'Letto ' + t.letto + ' · Ritira in tisaneria';
     case 'prel': return t.fase === 0 ? LOC[t.dove].nome : t.fase === 1 ? 'Computer: prenota ' + t.dest : 'Invia dall\'ATL';
-    case 'te': return t.servite.size < 24 ? t.servite.size + '/24 camere · Carrello in tisaneria' : 'Riporta il carrello in tisaneria';
+    case 'te': return t.servite.size < nOcc() ? t.servite.size + '/' + nOcc() + ' camere · Carrello in tisaneria' : 'Riporta il carrello in tisaneria';
     case 'rep': return t.fase === 0 ? 'Ritira all\'angolare gastro' : 'Ascensore in atrio';
     case 'cena': { const c = G.cena; if (!c) return ''; if (!c.preso) return G.min < 270 ? 'Carrello in atrio alle 19:00' : 'Carrello in atrio'; if (c.finito) return 'Riporta il carrello in atrio'; return c.serviti.size + '/' + c.daServire.size + ' letti · Tocca per il foglio'; }
     case 'extra': return 'Letto ' + t.letto + ' · ' + (G.inv.vassoio && G.inv.vassoio.task === t ? 'Portalo in camera' : 'Ritira in atrio');
-    case 'spar': return t.ritirate.size < 24 ? t.ritirate.size + '/24 camere' : 'Riporta il carrello in atrio';
+    case 'spar': return t.ritirate.size < nOcc() ? t.ritirate.size + '/' + nOcc() + ' camere' : 'Riporta il carrello in atrio';
   }
   return '';
 }
@@ -857,7 +864,7 @@ function aggiornaSchede() {
 function costruisciSchede() {
   const S = $('gServizi'), C = $('gCamere'); S.innerHTML = ''; C.innerHTML = '';
   SERVIZI.forEach(id => { const b = document.createElement('button'); b.className = 'ds'; b.dataset.id = id; b.textContent = LOC[id].corto; b.onclick = () => vaiA(id); S.appendChild(b); });
-  CAMERE.forEach(c => { const b = document.createElement('button'); b.className = 'ds cam' + (c.lato === 'P' ? ' camP' : ''); b.dataset.id = c.id; b.textContent = c.corto; b.onclick = () => vaiA(c.id); C.appendChild(b); });
+  CAMERE.forEach(c => { const b = document.createElement('button'); b.className = 'ds cam' + (c.lato === 'P' ? ' camP' : '') + (occupata(c.id) ? '' : ' vuota'); b.dataset.id = c.id; b.textContent = c.corto; b.onclick = () => vaiA(c.id); C.appendChild(b); });
 }
 function aggiornaBolle() {
   const box = $('bolle'), now = performance.now(), st = $('stage').getBoundingClientRect();
@@ -934,7 +941,7 @@ function salvaTurno() {
     const tid = t => t ? t.id : null, inv = G.inv;
     const dati = {
       v: 1, quando: Date.now(), pg: prefs.pg,
-      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi },
+      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, occ: G.occ, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi },
       p: { loc: G.p.loc, pos: G.p.pos, dir: G.p.dir, libero: !!G.p.libero, verso: G.p.path ? G.p.path.to : null },
       tasks: G.tasks.map(t => { const o = Object.assign({}, t); SET_TASK.forEach(k => { if (t[k] instanceof Set) o[k] = { set: [...t[k]] }; }); return o; }),
       cena: G.cena ? Object.assign({}, G.cena, Object.fromEntries(SET_CENA.map(k => [k, [...G.cena[k]]]))) : null,
@@ -957,6 +964,7 @@ function riprendiTurno() {
   prefs.pg = d.pg || prefs.pg;
   nuovaPartita();
   Object.assign(G, d.g);
+  if (!d.g.occ) G.occ = null;   // turni salvati prima: tutte le camere occupate
   const byId = {};
   G.tasks = d.tasks.map(o => { const t = Object.assign({}, o); SET_TASK.forEach(k => { if (o[k] && o[k].set) t[k] = new Set(o[k].set); }); byId[t.id] = t; return t; });
   if (d.cena) { G.cena = Object.assign({}, d.cena); SET_CENA.forEach(k => { G.cena[k] = new Set(d.cena[k]); }); }
@@ -1003,8 +1011,9 @@ function fineTurno() {
   if (G.cena && G.cena.finito && G.errori === 0) badge.push('Zero vassoi errati');
   if (stelle === 3) badge.push('Turno perfetto');
   const k = km();
-  if (k <= 11 && incompleti === 0) badge.push('Passo da veterano');
-  const giudizio = k <= 11 ? 'Passo da veterano' : k <= 12.5 ? 'Nella media' : 'Ti sei perso come un neoassunto!';
+  const fk = 0.6 + 0.4 * nOcc() / 24;
+  if (k <= 11 * fk && incompleti === 0) badge.push('Passo da veterano');
+  const giudizio = k <= 11 * fk ? 'Passo da veterano' : k <= 12.5 * fk ? 'Nella media' : 'Ti sei perso come un neoassunto!';
   const rec = prefs.record.l1 || 0; const nuovo = G.punti > rec;
   if (nuovo) { prefs.record.l1 = G.punti; salvaPrefs(); }
   $('fTit').textContent = stelle === 3 ? 'Turno perfetto!' : 'Fine turno · 20:30';
