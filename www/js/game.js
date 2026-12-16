@@ -61,6 +61,10 @@ const Suono = {
         case 'urgenza': for (let i = 0; i < 3; i++) { this.tono(880, t + i * 0.3, 0.13, 'square', 0.07); this.tono(660, t + i * 0.3 + 0.15, 0.13, 'square', 0.07); } break;
         case 'errore': this.tono(196, t, 0.3, 'sawtooth', 0.08); break;
         case 'tocco': this.tono(520, t, 0.05, 'sine', 0.08); break;
+        case 'squillo': for (let i = 0; i < 2; i++) for (let j = 0; j < 8; j++) { this.tono(j % 2 ? 1180 : 960, t + i * 0.5 + j * 0.045, 0.05, 'sine', 0.13); } break;   // driiin driiin
+        case 'atlParte': for (let i = 0; i < 5; i++) this.tono(1560, t + i * 0.16, 0.08, 'square', 0.05); break;            // pi-pi-pi-pi-pi
+        case 'atlArriva': for (let i = 0; i < 6; i++) this.tono(1560, t + i * 0.13, 0.07, 'square', 0.05); this.tono(1040, t + 0.85, 0.22, 'square', 0.06); break;   // pipipipipipi-pà
+        case 'atlLibera': this.tono(1040, t, 0.25, 'square', 0.06); break;
       }
     } catch (e) { }
   }
@@ -192,7 +196,7 @@ function nuovaPartita(liv) {
     p: { loc: 'atrio', pos: LOC.atrio.door.slice(), path: null, dir: 'dx', flash: 0, flashPose: null },
     inv: { carrello: null, biancheria: 0, monouso: 0, pacchi: [], merce: null, provetta: null, vassoio: null, farmaco: null },
     liv, tasks: [], eventi: liv === 4 ? livello4() : liv === 3 ? livello3() : liv === 2 ? livello2() : livello1(), gentile: [], npc: null, viaggio: null,
-    altri, cena: null, foglioAperto: false, pcAperto: false,
+    altri, cena: null, foglioAperto: false, pcAperto: false, chiamate: [],
     badge: { prelieviOk: 0, prelieviTot: 0 }
   };
   if (liv >= 3) { G.inizio = 7 * 60 + 45; G.mattino = true; }   // mattino 7:45–13:45
@@ -261,23 +265,24 @@ Object.assign(EV, {
   farmDimissioni: () => nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Farmaco', rep: 'Farmacia', piano: 'Dimissioni', durata: 6, a: rnd(['angG', 'angP']), titolo: 'Farmacia dimissioni', dove: 'atrio', fase: 0, scad: 215, avviso: 'Farmaci per una dimissione da ritirare' }),
   centroStampa: () => nuovoTask({ tipo: 'rep', verso: 'scambio', cosa: 'Apparecchiatura', rep: 'Centro stampa', piano: 'Ritiro GS', durata: 14, da: 'angP', a: 'angG', titolo: 'Centro stampa', dove: 'angP', fase: 0, scad: 290, avviso: 'Centro stampa: porta l\'apparecchiatura, ritira i GS' }),
   pranzo: () => avviaCena(),
+  atlArriva: () => { const [cosa, urg] = rnd([['Busta farmaci', false], ['Busta referti', false], ['Sacca dal SIMT', true]]); nuovoTask({ tipo: 'atl', titolo: 'ATL in arrivo', cosa, a: rnd(['angG', 'angP']), dove: 'atl', fase: 0, scad: G.min + (urg ? 12 : 20), urg, avviso: 'ATL in arrivo: ' + cosa }); },
   ritiroVassoi: () => nuovoTask({ tipo: 'spar', titolo: 'Ritiro vassoi', dove: 'atrio', ritirate: new Set(), scad: 360, avviso: 'Ore 13:15: ritiro vassoi' })
 });
 // Turno del mattino 7:45–13:45 (minuti dall'inizio)
 function livello3(extra) {
   const ev = [[0, 'colazione'], [5, 'carrelloMattino'], [45, 'prelievo', ['angG', 'LAB']], [65, 'giroMono'], [100, 'cadPorta'], [120, 'caffeMattino'],
-    [135, 'diete'], [165, 'prelievo', ['angP', 'Anatomia patologica']], [195, 'posta'], [215, 'biancExtra'], [240, 'parte'], [262, 'pranzo'], [330, 'ritiroVassoi']].concat(extra || []);
+    [135, 'diete'], [165, 'prelievo', ['angP', 'Anatomia patologica']], [180, 'atlArriva'], [195, 'posta'], [215, 'biancExtra'], [240, 'parte'], [262, 'pranzo'], [330, 'ritiroVassoi']].concat(extra || []);
   return ev.sort((a, b) => a[0] - b[0]).map(([t, nome, arg]) => ({ t, nome, arg }));
 }
-function livello4() { return livello3([[90, 'cartelle4'], [150, 'farmDimissioni'], [225, 'centroStampa']]); }
+function livello4() { return livello3([[80, 'atlArriva'], [90, 'cartelle4'], [150, 'farmDimissioni'], [225, 'centroStampa']]); }
 function livello2() {
   return [[0, 'lenzuola'], [10, 'carrelliBianc'], [25, 'cad'], [40, 'farmOMag'], [60, 'parte'], [75, 'prelievo', ['angP', 'MICRO']], [90, 'merenda'], [120, 'caffe'],
-    [140, 'biancExtra'], [160, 'ritiroFarmaco'], [180, 'cardiologia'], [205, 'monoExtra'], [230, 'prelievo', ['angG', 'LAB']], [262, 'cena'], [330, 'sparecchio']]
+    [140, 'biancExtra'], [160, 'ritiroFarmaco'], [180, 'cardiologia'], [205, 'monoExtra'], [215, 'atlArriva'], [230, 'prelievo', ['angG', 'LAB']], [262, 'cena'], [330, 'sparecchio']]
     .map(([t, nome, arg]) => ({ t, nome, arg }));
 }
 function livello1() {
   return [[0, 'lenzuola'], [10, 'carrelliBianc'], [30, 'farmOMag'], [60, 'parte'], [75, 'prelievo', ['angP', 'MICRO']], [90, 'merenda'], [120, 'caffe'],
-    [140, 'biancExtra'], [180, 'cardiologia'], [200, 'monoExtra'], [230, 'prelievo', ['angG', 'LAB']], [262, 'cena'], [330, 'sparecchio']]
+    [140, 'biancExtra'], [160, 'atlArriva'], [180, 'cardiologia'], [200, 'monoExtra'], [230, 'prelievo', ['angG', 'LAB']], [262, 'cena'], [330, 'sparecchio']]
     .map(([t, nome, arg]) => ({ t, nome, arg }));
 }
 function arrivaFarmacia() {
@@ -321,7 +326,14 @@ function azioniDisponibili() {
     if (t.fase === 1 && id === 'pc') A.push({ l: 'Prenota destinazione', f: () => apriPc(t) });
     if (t.fase === 2 && id === 'atl') A.push({ l: 'Invia provetta', f: () => {
       inv.provetta = null; const ok = chiudiTask(t, t.bonus); if (ok) G.badge.prelieviOk++;
-      Suono.play('consegna'); FB.say('Prelievo spedito: ' + t.dest, 'atl');
+      Suono.play('atlParte'); FB.say('Prelievo spedito: ' + t.dest, 'atl');
+    } });
+  });
+  taskAperti('atl').forEach(t => {
+    if (t.fase === 0 && id === 'atl') A.push({ l: 'Libera l\'ATL', f: () => {
+      t.fase = 1; t.dove = t.a; Suono.play('atlLibera');
+      inv.pacchi = inv.pacchi.concat([{ k: 'atl', n: t.cosa, a: t.a, t }]);
+      FB.say(t.cosa + ': portala in ' + LOC[t.a].nome.toLowerCase(), t.a);
     } });
   });
   taskAperti('te').forEach(t => {
@@ -369,9 +381,9 @@ function arrivo(id) {
     const qui = inv.pacchi.filter(p => p.a === id);
     if (qui.length) {
       inv.pacchi = inv.pacchi.filter(p => p.a !== id); t0 += 0.3;
-      qui.forEach(p => { Suono.play('consegna'); FB.say(p.n + (p.t && p.t.tipo === 'diete' ? ': verificate con l\'infermiera' : ' consegnata'), id); });
+      qui.forEach(p => { Suono.play('consegna'); if (p.t && p.t.tipo === 'atl') return; FB.say(p.n + (p.t && p.t.tipo === 'diete' ? ': verificate con l\'infermiera' : ' consegnata'), id); });
       const t = qui[0].t;
-      if (t && !inv.pacchi.some(p => p.t === t)) { FB.flushAll(); chiudiTask(t, 0); Suono.play('giro'); FB.say(t.tipo === 'diete' ? 'Diete confermate' : t.posta ? 'Posta consegnata' : 'Farmacia consegnata', id); }
+      if (t && !inv.pacchi.some(p => p.t === t)) { FB.flushAll(); chiudiTask(t, 0); Suono.play('giro'); FB.say(t.tipo === 'diete' ? 'Diete confermate' : t.posta ? 'Posta consegnata' : t.tipo === 'atl' ? 'Consegna completata' : 'Farmacia consegnata', id); }
     }
   }
   if (loc.camera) {
@@ -566,6 +578,26 @@ function tick(now) {
   if (uiSporca) { aggiornaUI(); uiSporca = false; }
   aggiornaBolle();
 }
+// Telefono: squilla finché non rispondi; l'ATL in arrivo suona finché non la liberi
+const CHIAMATA = ['prelievo', 'cardiologia', 'cadPorta', 'cartelle4'];
+let ultimoSquillo = 0, ultimoAtl = 0;
+function suoniContinui() {
+  const ora = performance.now();
+  if (G.chiamate && G.chiamate.length && ora - ultimoSquillo > 2200) { ultimoSquillo = ora; Suono.play('squillo'); Vibra.go('tel', [250, 120, 250]); }
+  if (taskAperti('atl').some(t => t.fase === 0) && ora - ultimoAtl > 1700) { ultimoAtl = ora; Suono.play('atlArriva'); }
+}
+function chiChiama(c) {
+  const a = c.arg && c.arg[0];
+  return a && LOC[a] ? LOC[a].nome : 'Angolare';
+}
+function rispondi() {
+  if (!G || !G.chiamate || !G.chiamate.length) return;
+  const c = G.chiamate.shift(), n = G.tasks.length, attesa = G.min - c.dal;
+  Suono.play('tocco'); EV[c.nome](c.arg);
+  const t = G.tasks[n];
+  if (t && attesa > 2) t.scad -= Math.round(attesa - 2);   // chi risponde tardi ha meno tempo
+  ultimoSquillo = 0; segnaUI();
+}
 function passo(dt) {
   let rate = RATE;
   if (G.riserva > 0) { rate = RATE / 2; G.riserva = Math.max(0, G.riserva - dt); }
@@ -576,7 +608,12 @@ function passo(dt) {
   if (G.p.path) $('pk').textContent = fmtKm(km());
   // eventi
   G.eventi.sort((a, b) => a.t - b.t);
-  while (G.eventi.length && G.eventi[0].t <= G.min) { const e = G.eventi.shift(); EV[e.nome](e.arg); }
+  while (G.eventi.length && G.eventi[0].t <= G.min) {
+    const e = G.eventi.shift();
+    if (CHIAMATA.includes(e.nome)) { (G.chiamate = G.chiamate || []).push({ nome: e.nome, arg: e.arg, dal: G.min }); segnaUI(); }
+    else EV[e.nome](e.arg);
+  }
+  suoniContinui();
   // ritardi
   G.tasks.forEach(t => { if (t.stato === 'attivo' && G.min > t.scad) { t.stato = 'ritardo'; G.ritardi++; G.punti -= 20; FB.say('In ritardo: ' + t.titolo, t.dove, { urg: true }); Vibra.go('rit' + t.id, [300, 120, 300]); segnaUI(); } });
   // npc
@@ -856,6 +893,7 @@ function disegnaStato() {
 /* ===== Interfaccia ===== */
 function mostraOv(id, on) { $(id).classList.toggle('on', on); if (id === 'ovFoglio' && !on) G && (G.foglioAperto = false); }
 function aggiornaUI() {
+  const nCh = G.chiamate && G.chiamate.length; $('tel').style.display = nCh ? 'flex' : 'none'; if (nCh) $('telChi').textContent = chiChiama(G.chiamate[0]) + (G.chiamate.length > 1 ? ' · +' + (G.chiamate.length - 1) : '');
   if (!G) return;
   $('ora').textContent = fmtOra(Math.min(G.min, 360));
   $('riserva').textContent = G.riserva > 0 ? '+' + Math.ceil(G.riserva) + ' s' : '';
@@ -905,6 +943,7 @@ function sottotitolo(t) {
     case 'prel': return t.fase === 0 ? LOC[t.dove].nome : t.fase === 1 ? 'Computer: prenota ' + t.dest : 'Invia dall\'ATL';
     case 'te': return t.servite.size < nOcc() ? t.servite.size + '/' + nOcc() + ' camere · Carrello in tisaneria' : 'Riporta il carrello in tisaneria';
     case 'rep': if (t.verso === 'ritira' || (t.verso === 'scambio' && t.fase === 2)) return t.fase === 0 ? 'Ascensore in atrio' : 'Porta in ' + LOC[t.a].nome.toLowerCase(); return t.fase === 0 ? 'Prendi in ' + LOC[t.da || 'angG'].nome.toLowerCase() : 'Ascensore in atrio';
+    case 'atl': return t.fase === 0 ? 'Suona: vai a liberarla' : t.cosa + ' in ' + LOC[t.a].nome.toLowerCase();
     case 'diete': return t.fase === 0 ? 'Stampa al computer' : 'Infermiere: A-B gastro, C-D pneumo';
     case 'cena': { const c = G.cena; if (!c) return ''; if (!c.preso) return G.min < 270 ? 'Carrello in atrio alle ' + fmtOra(270) : 'Carrello in atrio'; if (c.finito) return 'Riporta il carrello in atrio'; return c.serviti.size + '/' + c.daServire.size + ' letti · Tocca per il foglio'; }
     case 'extra': return 'Letto ' + t.letto + ' · ' + (G.inv.vassoio && G.inv.vassoio.task === t ? 'Portalo in camera' : 'Ritira in atrio');
@@ -1023,7 +1062,7 @@ function salvaTurno() {
     const tid = t => t ? t.id : null, inv = G.inv;
     const dati = {
       v: 1, quando: Date.now(), pg: prefs.pg,
-      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, occ: G.occ, liv: G.liv, inizio: G.inizio, mattino: G.mattino, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi },
+      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, occ: G.occ, liv: G.liv, inizio: G.inizio, mattino: G.mattino, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi, chiamate: G.chiamate || [] },
       p: { loc: G.p.loc, pos: G.p.pos, dir: G.p.dir, libero: !!G.p.libero, verso: G.p.path ? G.p.path.to : null },
       tasks: G.tasks.map(t => { const o = Object.assign({}, t); SET_TASK.forEach(k => { if (t[k] instanceof Set) o[k] = { set: [...t[k]] }; }); return o; }),
       cena: G.cena ? Object.assign({}, G.cena, Object.fromEntries(SET_CENA.map(k => [k, [...G.cena[k]]]))) : null,
@@ -1213,6 +1252,7 @@ document.querySelectorAll('.riga').forEach(r => r.querySelector('.sw') && r.addE
 }));
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { Suono.sblocca(); vai(b.dataset.go); }));
 $('pgOk').onclick = () => { salvaPrefs(); vai('menu'); };
+$('telOk').onclick = rispondi;
 $('bVista').onclick = () => { let i = (VISTE.indexOf(vista()) + 1) % VISTE.length; if (VISTE[i] === 'tre' && typeof T3 !== 'undefined' && T3.fallito) i = 0; prefs.vista = VISTE[i]; salvaPrefs(); applicaVista(); FB.say('Vista: ' + NOMI_VISTA[vista()], null); };
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { Suono.sblocca(); indietro(); }));
 $('bMuto').onclick = () => { prefs.muto = !prefs.muto; salvaPrefs(); Suono.sblocca(); applicaVista(); };
