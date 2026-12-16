@@ -1017,7 +1017,7 @@ function avvio() {
   requestAnimationFrame(tick);
 }
 // Ritorno all'app (telefonata, altra app): niente blocchi sullo splash
-document.addEventListener('resume', () => { nascondiSplashNativo(); esciDalloSplash(600); lastT = performance.now(); }, false);
+document.addEventListener('resume', () => { nascondiSplashNativo(); esciDalloSplash(600); lastT = performance.now(); if (typeof T3 !== 'undefined' && T3.perso) riavviaTre(); }, false);
 window.addEventListener('pageshow', () => esciDalloSplash(1800));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { nascondiSplashNativo(); esciDalloSplash(1800); lastT = performance.now(); } });
 if (window.cordova) { document.addEventListener('deviceready', avvio, false); setTimeout(avvio, 3000); } else avvio();

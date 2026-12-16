@@ -97,6 +97,9 @@ function initTre() {
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
   $('tre').appendChild(r.domElement);
   T3.renderer = r;
+  // Android può togliere la grafica 3D quando l'app va in secondo piano: al ritorno si ricostruisce
+  r.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); T3.perso = true; }, false);
+  r.domElement.addEventListener('webglcontextrestored', () => riavviaTre(), false);
   T3.scene = new THREE.Scene();
   T3.scene.fog = new THREE.Fog(C3.cielo, 150, 420);
   T3.cam = new THREE.PerspectiveCamera(40, 1, 0.5, 520);
@@ -434,7 +437,13 @@ function ridimensionaTre() {
   const r = $('stage').getBoundingClientRect();
   T3.renderer.setSize(r.width, r.height); T3.cam.aspect = r.width / Math.max(1, r.height); T3.cam.updateProjectionMatrix();
 }
+function riavviaTre() {
+  try { if (T3.renderer) { T3.renderer.domElement.remove(); T3.renderer.dispose(); } } catch (e) { }
+  Object.keys(MAT).forEach(k => delete MAT[k]); Object.keys(GEO).forEach(k => delete GEO[k]);
+  Object.assign(T3, { ok: false, perso: false, renderer: null, scene: null, hit: [], pavimenti: {}, etichette: {}, tex: {}, frecce: [], coriandoli: [], carrelliAtrio: [], camPos: null, ultimo: null });
+}
 function disegnaTre() {
+  if (T3.perso) return;
   if (!initTre()) { prefs.vista = 'mappa'; applicaVista(); FB.say('3D non disponibile su questo telefono', null, { urg: true }); return; }
   const r = $('stage').getBoundingClientRect();
   if (T3.renderer.domElement.width !== Math.round(r.width * T3.renderer.getPixelRatio())) ridimensionaTre();
