@@ -294,7 +294,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <div>Prelievo: ritira la provetta all'angolare, prenota la destinazione al Computer, poi inviala dall'ATL.</div>
     <div>Farmacia: in atrio dividi le confezioni, G blu per gastro e P viola per pneumo, poi porta le ceste agli angolari.</div>
     <div>Carrelli in atrio: portali al magazzino, svuotali e riporta il vuoto in atrio.</div>
-    <div>Cena: leggi il Foglio variazioni prima di distribuire. Un vassoio a chi è a digiuno è un errore.</div>
+    <div>Pranzo e cena: leggi il Foglio variazioni prima di distribuire. Un vassoio a chi è a digiuno è un errore.</div>
     <div>Le gentilezze sono facoltative: danno punti Simpatia.</div>
   </div>
 </div>
@@ -341,15 +341,15 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
   </div></div>
 
   <div class="ov" id="ovFoglio"><div class="card">
-    <h2>Foglio variazioni cena</h2>
+    <h2 id="fvTit">Foglio variazioni cena</h2>
     <div class="mut" id="fNota" style="font-size:14px"></div>
     <div class="fl" id="fList"></div>
     <button class="btn pri" id="fChiudi">Chiudi</button>
   </div></div>
 
   <div class="ov" id="ovDividi"><div class="card">
-    <h2>Dividi farmacia</h2>
-    <div class="mut" style="font-size:14px">Guarda la lettera e il colore di ogni confezione.</div>
+    <h2 id="dTit">Dividi farmacia</h2>
+    <div class="mut" style="font-size:14px" id="dSub">Guarda la lettera e il colore di ogni confezione.</div>
     <div class="fl" id="dList"></div>
     <button class="btn alt" id="dChiudi" style="background:transparent">Dopo</button>
   </div></div>
@@ -360,6 +360,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <button class="btn" data-dest="LAB">LAB</button>
     <button class="btn" data-dest="MICRO">MICRO</button>
     <button class="btn" data-dest="SIMT">SIMT</button>
+    <button class="btn" data-dest="Anatomia patologica">Anatomia patologica</button>
     <button class="btn alt" id="pcChiudi" style="background:transparent">Annulla</button>
   </div></div>
 
