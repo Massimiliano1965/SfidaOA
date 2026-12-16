@@ -23,6 +23,7 @@ function w3(x, y) { return [(x - 180) * K3, (y - 300) * K3]; }
 const DIST_MIN = 9, DIST_MAX = 62;
 
 /* ===== Materiali e forme arrotondate ===== */
+function vetro() { if (!T3.vetro) T3.vetro = new THREE.MeshStandardMaterial({ color: 0xa9c7dc, roughness: 0.12, metalness: 0.2, emissive: 0xffd98a, emissiveIntensity: 0 }); return T3.vetro; }
 const MAT = {}, GEO = {};
 function mat(col, extra) {
   const k = col + (extra ? JSON.stringify(extra) : '');
@@ -102,15 +103,24 @@ function initTre() {
   r.domElement.addEventListener('webglcontextrestored', () => riavviaTre(), false);
   T3.scene = new THREE.Scene();
   T3.scene.fog = new THREE.Fog(C3.cielo, 150, 420);
-  T3.cam = new THREE.PerspectiveCamera(40, 1, 0.5, 520);
+  T3.cam = new THREE.PerspectiveCamera(40, 1, 0.5, 900);
   T3.ray = new THREE.Raycaster(); T3.ptr = new THREE.Vector2();
-  T3.scene.add(new THREE.HemisphereLight(0xffffff, 0x8c949c, 0.68));
+  T3.emi = new THREE.HemisphereLight(0xffffff, 0x8c949c, 0.68); T3.scene.add(T3.emi);
+  T3.interna = new THREE.AmbientLight(0xffe2b0, 0); T3.scene.add(T3.interna);
   const sole = new THREE.DirectionalLight(0xfffaf0, 0.62);
   sole.position.set(-14, 30, 18); sole.castShadow = true;
   sole.shadow.mapSize.set(2048, 2048);
   Object.assign(sole.shadow.camera, { left: -26, right: 26, top: 34, bottom: -34, near: 1, far: 80 });
   sole.shadow.bias = -0.0006;
-  T3.scene.add(sole);
+  T3.scene.add(sole); T3.scene.add(sole.target); T3.sole = sole;
+  // disco del sole e stelle
+  T3.disco = new THREE.Mesh(new THREE.SphereGeometry(9, 24, 16), new THREE.MeshBasicMaterial({ color: 0xfff3c4, fog: false }));
+  T3.scene.add(T3.disco);
+  { const n = 260, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, e = 0.08 + Math.random() * 1.2, r = 380; pos[i * 3] = Math.cos(a) * Math.cos(e) * r; pos[i * 3 + 1] = Math.sin(e) * r; pos[i * 3 + 2] = Math.sin(a) * Math.cos(e) * r; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    T3.stelle = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, fog: false }));
+    T3.scene.add(T3.stelle); }
   costruisciReparto();
   attivaInputTre(r.domElement);
   T3.tx = 0; T3.tz = -1; T3.dist = 60; T3.segui = false;
@@ -170,7 +180,7 @@ function costruisciReparto() {
     const [x, z] = w3(ux, 296);
     pezzo(4.4, 1.5, 23.6, 0.2, C3.uffici, x, 0, z);
     pezzo(4.7, 0.2, 23.9, 0.1, 0x9aa1a9, x, 1.5, z);
-    for (let k = -4; k <= 4; k++) { const fx = ux < 180 ? x + 2.22 : x - 2.22; pezzo(0.06, 0.6, 1.4, 0.03, mat(0xa9c7dc, { roughness: 0.15, metalness: 0.2 }), fx, 0.55, z + k * 2.6, false); }
+    for (let k = -4; k <= 4; k++) { const fx = ux < 180 ? x + 2.22 : x - 2.22; pezzo(0.06, 0.6, 1.4, 0.03, vetro(), fx, 0.55, z + k * 2.6, false); }
     const e = etichetta('Uffici', 1.4); e.position.set(x, 2.3, z);
   });
   // camere e servizi
@@ -223,7 +233,7 @@ function costruisciCamera(L, cx, cz, W, D) {
   const opp = { N: 'S', S: 'N', E: 'O', O: 'E' }[corr];
   { const o2 = opp === 'N' || opp === 'S', lungo = o2 ? W : D, fw = Math.min(1.2, lungo * 0.5);
     const px = opp === 'E' ? cx + W / 2 : opp === 'O' ? cx - W / 2 : cx, pz = opp === 'S' ? cz + D / 2 : opp === 'N' ? cz - D / 2 : cz;
-    pezzo(o2 ? fw : 0.14, 0.5, o2 ? 0.14 : fw, 0.04, mat(0xa9c7dc, { roughness: 0.12, metalness: 0.2 }), px, 0.55, pz, false); }
+    pezzo(o2 ? fw : 0.14, 0.5, o2 ? 0.14 : fw, 0.04, vetro(), px, 0.55, pz, false); }
   // Letti: mai i piedi verso la porta. I due letti sono paralleli, piedi verso la parete laterale.
   // Letto dispari verso la finestra, pari verso la porta. Stanza 1-2: porta a sinistra dei degenti,
   // stanza 3-4: a destra, poi si alterna.
@@ -442,6 +452,22 @@ function riavviaTre() {
   Object.keys(MAT).forEach(k => delete MAT[k]); Object.keys(GEO).forEach(k => delete GEO[k]);
   Object.assign(T3, { ok: false, perso: false, renderer: null, scene: null, hit: [], pavimenti: {}, etichette: {}, tex: {}, frecce: [], coriandoli: [], carrelliAtrio: [], camPos: null, ultimo: null });
 }
+function aggiornaLuce3() {
+  const lu = luceDelGiorno(), k = lu.notte;
+  const cielo = new THREE.Color(rgbS(lu.cielo));
+  T3.renderer.setClearColor(cielo, 1); T3.scene.fog.color.copy(cielo);
+  // sole: da est (mattino) a ovest (sera), alto a mezzogiorno
+  const el = 0.12 + lu.alt * 1.15, az = lu.az;
+  const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el) * 0.6 + 0.4).normalize();
+  T3.sole.position.copy(dir.clone().multiplyScalar(40)); T3.sole.target.position.set(0, 0, 0);
+  T3.sole.color.setRGB(lu.sole[0] / 255, lu.sole[1] / 255, lu.sole[2] / 255); T3.sole.intensity = 0.15 + lu.int * 0.75;
+  T3.emi.intensity = 0.35 + 0.35 * (1 - k); T3.emi.color.copy(cielo).lerp(new THREE.Color(0xffffff), 0.6);
+  T3.interna.intensity = 0.42 * k;                                    // luci del reparto accese di sera
+  vetro().emissiveIntensity = 0.85 * k;
+  const dd = new THREE.Vector3(Math.sin(az) * Math.cos(Math.max(0.02, el - 0.1)), Math.sin(Math.max(0.02, el - 0.1)), -Math.cos(az) * Math.cos(el));
+  T3.disco.position.copy(dd.normalize().multiplyScalar(360)); T3.disco.material.color.setRGB(lu.sole[0] / 255, lu.sole[1] / 255, Math.min(1, lu.sole[2] / 255 + 0.1));
+  T3.disco.visible = k < 0.8; T3.stelle.material.opacity = Math.max(0, (k - 0.3) / 0.7);
+}
 function disegnaTre() {
   if (T3.perso) return;
   if (!initTre()) { prefs.vista = 'mappa'; applicaVista(); FB.say('3D non disponibile su questo telefono', null, { urg: true }); return; }
@@ -504,6 +530,7 @@ function disegnaTre() {
   if (!T3.camPos) T3.camPos = new THREE.Vector3(cx, cy, cz);
   T3.camPos.x += (cx - T3.camPos.x) * 0.2; T3.camPos.y += (cy - T3.camPos.y) * 0.2; T3.camPos.z += (cz - T3.camPos.z) * 0.2;
   T3.cam.position.copy(T3.camPos); T3.cam.lookAt(T3.tx, 0.6, T3.tz);
+  aggiornaLuce3();
   T3.renderer.render(T3.scene, T3.cam);
   disegnaMini3();
 }
