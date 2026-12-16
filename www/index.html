@@ -146,6 +146,13 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 .mpg{background:none;border:0;padding:0;width:100px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px;font-weight:700;color:var(--mut)}
 .mpg img{width:74px;height:74px;border-radius:50%;border:4px solid transparent;opacity:.55}
 .mpg.sel{color:var(--txt)}.mpg.sel img{border-color:var(--lil);opacity:1}
+/* schermo largo (computer, tablet in orizzontale): compiti a destra, mappa a tutta altezza */
+@media (min-width:820px) and (min-aspect-ratio:5/4){
+  #gioco.on{display:grid;grid-template-columns:1fr 400px;grid-template-rows:56px 1fr}
+  #gioco>#top{grid-column:1/3;grid-row:1}
+  #gioco>#stage{grid-column:1;grid-row:2}
+  #gioco>#sotto{grid-column:2;grid-row:2;height:auto;overflow:auto}
+}
 .ov{position:absolute;inset:0;background:rgba(5,15,20,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 .ov.on{display:flex}
 .card{background:var(--pan);border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:100%;display:flex;flex-direction:column;gap:10px}
