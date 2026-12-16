@@ -287,7 +287,7 @@ function azioniDisponibili() {
     } });
   });
   taskAperti('te').forEach(t => {
-    if (id === 'tis' && !inv.carrello && t.servite.size < 24) A.push({ l: 'Prendi carrello tè', f: () => { inv.carrello = 'te'; Suono.play('presa'); } });
+    if (id === 'tis' && !inv.carrello && t.servite.size < 24) A.push({ l: 'Prendi carrello merenda', f: () => { inv.carrello = 'te'; Suono.play('presa'); } });
   });
   taskAperti('rep').forEach(t => {
     if (t.fase === 0 && id === 'angG') A.push({ l: 'Ritira farmaco', f: () => { t.fase = 1; t.dove = 'atrio'; inv.farmaco = t; Suono.play('presa'); FB.say('Ora all\'ascensore', 'atrio'); } });
