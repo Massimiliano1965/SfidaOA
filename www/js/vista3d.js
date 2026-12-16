@@ -196,7 +196,7 @@ function costruisciReparto() {
   const fg = new THREE.ConeGeometry(0.42, 0.85, 20);
   for (let i = 0; i < 14; i++) { const f = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: 0xffb000, roughness: 0.4, emissive: 0x553300 })); f.rotation.x = Math.PI; f.visible = false; f.castShadow = true; sc.add(f); T3.frecce.push(f); }
   const ct = document.createElement('canvas'); ct.width = ct.height = 64; const g = ct.getContext('2d');
-  g.fillStyle = '#f2b84b'; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.fillStyle = '#5a3d10'; g.fillRect(19, 22, 22, 22); g.strokeStyle = '#5a3d10'; g.lineWidth = 4; g.beginPath(); g.arc(43, 33, 7, -1.4, 1.4); g.stroke();
+  g.fillStyle = '#f2b84b'; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.fillStyle = '#5a3d10'; g.fillRect(19, 22, 22, 22); g.strokeStyle = '#5a3d10'; g.lineWidth = 4; g.beginPath(); g.arc(43, 33, 7, -1.4, 1.4); g.stroke(); const tq = new Image(); tq.onload = () => { g.clearRect(0, 0, 64, 64); g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.arc(32, 32, 31, 0, 7); g.fill(); g.drawImage(tq, 6, 12, 52, 43); if (T3.tazza) T3.tazza.material.map.needsUpdate = true; }; tq.src = ASSETS.tazza;
   T3.tazza = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(ct), depthTest: false, sizeAttenuation: false })); T3.tazza.scale.set(0.05, 0.05, 1); T3.tazza.renderOrder = 6;
   { const [x, z] = w3(180, 120); T3.tazza.position.set(x + 1.2, 2.6, z); } T3.tazza.visible = false; sc.add(T3.tazza);
   for (let i = 0; i < 3; i++) { const c = carrello(i === 2 ? 0xd0d5db : 0xe4e7ea); const [x, z] = w3(150 + i * 14, 500); c.position.set(x, 0, z); c.visible = false; T3.carrelliAtrio.push(c); }

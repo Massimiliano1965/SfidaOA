@@ -11,15 +11,15 @@ function vista() { return VISTE.includes(prefs.vista) ? prefs.vista : 'mappa'; }
 function salvaPrefs() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(prefs)); } catch (e) { } }
 
 const PG = { massimiliano: 'Massimiliano', gioia: 'Gioia', giuseppe: 'Giuseppe' };
-const POSE = ['fermo', 'cammina_dx_a', 'cammina_dx_b', 'verso_di_noi', 'di_spalle', 'corre', 'spinge_carrello', 'vassoi', 'lenzuola', 'consegna', 'riceve', 'saluta', 'pollice_su', 'orologio', 'cartellina', 'festa', 'servizio'];
+const POSE = ['fermo', 'cammina_dx_a', 'cammina_dx_b', 'verso_di_noi', 'di_spalle', 'corre', 'spinge_carrello', 'vassoi', 'lenzuola', 'consegna', 'riceve', 'saluta', 'pollice_su', 'orologio', 'cartellina', 'festa', 'servizio', 'cammina_sx', 'tende', 'tiene_pacco'];
 const CW = 100, CH = 120;
 const sheets = {};
-// foglio a 5 righe: le 16 pose + la posa «servizio» (vassoio con tè, caffè e camomilla)
+// foglio a 5 righe: le 16 pose + servizio (vassoio tè/caffè/camomilla), cammina a sinistra, mani tese, tiene il pacco
 for (const k in ASSETS.sheet) {
   const c = document.createElement('canvas'); c.width = 400; c.height = 600; c.complete = false; sheets[k] = c;
   const a = new Image(), b = new Image(); let n = 0;
-  const ok = () => { if (++n < 2) return; const g = c.getContext('2d'); g.drawImage(a, 0, 0); g.drawImage(b, 0, 480, 100, 120); c.complete = true; };
-  a.onload = ok; b.onload = ok; a.src = ASSETS.sheet[k]; b.src = (ASSETS.servizio || {})[k] || ASSETS.sheet[k];
+  const ok = () => { if (++n < 2) return; const g = c.getContext('2d'); g.drawImage(a, 0, 0); g.drawImage(b, 0, 480, 400, 120); c.complete = true; };
+  a.onload = ok; b.onload = ok; a.src = ASSETS.sheet[k]; b.src = (ASSETS.riga5 || {})[k] || ASSETS.sheet[k];
 }
 
 const $ = id => document.getElementById(id);
@@ -659,7 +659,9 @@ function disegna() {
   if (lu.calore > 0.05) { cx.fillStyle = 'rgba(255,140,60,' + (lu.calore * 0.16).toFixed(3) + ')'; cx.fillRect(-60, -60, W + 120, H + 120); }
   if (lu.notte > 0.05) { cx.fillStyle = 'rgba(12,16,48,' + (lu.notte * 0.42).toFixed(3) + ')'; cx.fillRect(-60, -60, W + 120, H + 120); }
 }
+const tazzaIm = new Image(); tazzaIm.src = ASSETS.tazza;
 function tazza(x, y) {
+  if (tazzaIm.complete && tazzaIm.naturalWidth) { cx.drawImage(tazzaIm, x - 12, y - 10, 24, 20); return; }
   cx.fillStyle = '#f2b84b'; cx.beginPath(); cx.arc(x, y, 9, 0, 7); cx.fill();
   cx.fillStyle = '#5a3d10'; cx.fillRect(x - 4, y - 3, 7, 7); cx.strokeStyle = '#5a3d10'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(x + 4, y + 0.5, 2.5, -1.4, 1.4); cx.stroke();
 }
@@ -898,7 +900,7 @@ function disegnaViaggio() {
   c.fillStyle = '#0e2c38'; c.fillRect(0, 118, 400, 5);
   const t = Math.min(1, (G.min - v.inizio) / (v.fine - v.inizio)), passo = Math.floor(performance.now() / 170) % 2;
   const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
-  const XA = 150, XB = 262;                       // dove si incontrano, uno di fronte all'altro
+  const XA = 150, XB = 254;                       // dove si incontrano, uno di fronte all'altro
   if (t < 0.22) {
     $('vTxt').textContent = 'In ascensore…';
     const ap = Math.max(0, (t - 0.08) / 0.14) * 52;
@@ -910,15 +912,15 @@ function disegnaViaggio() {
     $('vTxt').textContent = 'Vi venite incontro…';
     const k = (t - 0.22) / 0.38, bob = passo ? -3 : 0;
     sprite(prefs.pg, 'riceve', lerp(40, XA, k), 166 + bob, 150, true, c);                         // tu, con il pacco, verso destra
-    sprite(v.who, passo ? 'cammina_dx_a' : 'cammina_dx_b', lerp(370, XB, k), 166, 150, true, c);  // il collega, verso sinistra
+    sprite(v.who, 'cammina_sx', lerp(370, XB, k), 166 + (passo ? 0 : -3), 150, false, c);          // il collega, verso sinistra
   } else if (t < 0.78) {
     $('vTxt').textContent = 'Consegna a ' + PG[v.who];
     sprite(prefs.pg, 'consegna', XA, 166, 150, false, c);                                         // allunghi il pacco
-    sprite(v.who, 'cammina_dx_a', XB, 166, 150, true, c);                                         // lui ti guarda
+    sprite(v.who, 'tende', XB, 166, 150, false, c);                                                // tende le mani
   } else {
     $('vTxt').textContent = 'Consegnato a ' + PG[v.who] + '!';
     sprite(prefs.pg, 'pollice_su', XA - 6, 166, 150, false, c);
-    sprite(v.who, 'riceve', XB, 166, 150, false, c);                                              // lo prende, girato verso di te
+    sprite(v.who, 'tiene_pacco', XB, 166, 150, false, c);                                         // lo tiene, girato verso di te
   }
 }
 setInterval(() => { if (G && G.viaggio) disegnaViaggio(); }, 60);
@@ -1023,9 +1025,11 @@ function vai(id, sostituisci) {
   if (id === 'livelli') costruisciLivelli();
   if (id === 'impo') aggiornaSw();
   if (id === 'come') costruisciViste('visteCome', false);
+  if (id === 'colaz' && typeof Colaz !== 'undefined') Colaz.apri();
   if (id === 'gioco') { ridimensiona(); applicaVista(); }
 }
 function indietro() {
+  if (typeof Colaz !== 'undefined' && Colaz.indietro()) return;
   if (G && $('gioco').classList.contains('on')) {
     if ($('ovReg').classList.contains('on')) { mostraOv('ovReg', false); return; }
     if ($('ovFoglio').classList.contains('on')) { mostraOv('ovFoglio', false); return; }
