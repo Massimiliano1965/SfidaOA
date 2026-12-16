@@ -178,24 +178,24 @@ function fmtKm(k) { return k.toFixed(1).replace('.', ',') + ' km'; }          //
 const VEL = { passo: 420, carrello: 270, corsa: 560 }; // unità mappa per minuto di gioco
 
 // Camere occupate: al livello 1 solo 10 (20 pazienti) per imparare il gioco
-const CAMERE_L1 = 10;
+const CAMERE_LIV = { 1: 10, 2: 18 };   // livello 1: 10 camere, livello 2: 18
 function occupata(id) { return !G || !G.occ || G.occ.includes(id); }
 function camereOcc() { return CAMERE.filter(c => occupata(c.id)); }
 function lettiOcc() { return camereOcc().flatMap(c => c.letti); }
 function nOcc() { return camereOcc().length; }
-function nuovaPartita() {
-  FB.reset();
+function nuovaPartita(liv) {
+  FB.reset(); liv = liv || 1;
   const altri = Object.keys(PG).filter(k => k !== prefs.pg);
   G = {
     min: 0, seq: 0, dist: 0, punti: 0, simpatia: 0, errori: 0, ritardi: 0, riserva: 0, bonusTot: 0,
     pausa: false, finito: false, busy: 0, dopo: null,
     p: { loc: 'atrio', pos: LOC.atrio.door.slice(), path: null, dir: 'dx', flash: 0, flashPose: null },
     inv: { carrello: null, biancheria: 0, monouso: 0, pacchi: [], merce: null, provetta: null, vassoio: null, farmaco: null },
-    tasks: [], eventi: livello1(), gentile: [], npc: null, viaggio: null,
+    liv, tasks: [], eventi: liv === 2 ? livello2() : livello1(), gentile: [], npc: null, viaggio: null,
     altri, cena: null, foglioAperto: false, pcAperto: false,
     badge: { prelieviOk: 0, prelieviTot: 0 }
   };
-  G.occ = mescola(CAMERE.map(c => c.id)).slice(0, CAMERE_L1);
+  G.occ = mescola(CAMERE.map(c => c.id)).slice(0, CAMERE_LIV[liv] || 24);
 }
 
 // Colleghi a turno: una volta l'uno, una volta l'altro
@@ -234,7 +234,10 @@ const EV = {
   merenda: () => nuovoTask({ tipo: 'te', titolo: 'Merenda: tè, caffè, camomilla', dove: 'tis', servite: new Set(), scad: 125, avviso: 'Ore 16:00: merenda' }),
   caffe: () => { G.gentile.push({ tipo: 'caffe', loc: 'tis', fino: 180, fatto: false }); },
   biancExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: 175, avviso: c.nome + ' chiede biancheria' }); },
-  cardiologia: () => nuovoTask({ tipo: 'rep', titolo: 'Farmaco in Cardiologia', dove: 'angG', fase: 0, scad: 225, avviso: 'Farmaco da portare in Cardiologia' }),
+  cardiologia: () => nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Farmaco', rep: 'Cardiologia', piano: 'Piano 2', titolo: 'Farmaco in Cardiologia', dove: 'angG', fase: 0, scad: 225, avviso: 'Farmaco da portare in Cardiologia' }),
+  // pomeriggio: si va a ritirare la cartella al CAD (centro diabetici) e la si porta all'angolare
+  cad: () => { const l = rnd(lettiOcc()), ang = cameraDelLetto(l).lato === 'P' ? 'angP' : 'angG'; nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Cartella', rep: 'CAD', piano: 'Centro diabetici', letto: l, a: ang, titolo: 'Cartella dal CAD', dove: 'atrio', fase: 0, scad: 130, avviso: 'Cartella letto ' + l + ' pronta al CAD' }); },
+  ritiroFarmaco: () => nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Farmaco', rep: 'Medicina Interna', piano: 'Piano 5', a: rnd(['angG', 'angP']), titolo: 'Farmaco da Medicina Interna', dove: 'atrio', fase: 0, scad: 245, avviso: 'Farmaco da ritirare in Medicina Interna' }),
   monoExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'mono', titolo: 'Monouso extra', dove: 'mono', targets: new Set([c.id]), tot: 1, scad: 235, avviso: c.nome + ' chiede monouso' }); },
   cena: () => avviaCena(),
   sparecchio: () => nuovoTask({ tipo: 'spar', titolo: 'Tè e sparecchio', dove: 'atrio', ritirate: new Set(), scad: 360, avviso: 'Ore 20:00: tè e sparecchio' }),
@@ -244,6 +247,11 @@ const EV = {
     Suono.play('ascensore');
   }
 };
+function livello2() {
+  return [[0, 'lenzuola'], [10, 'carrelliBianc'], [25, 'cad'], [40, 'farmOMag'], [60, 'parte'], [75, 'prelievo', ['angP', 'MICRO']], [90, 'merenda'], [120, 'caffe'],
+    [140, 'biancExtra'], [160, 'ritiroFarmaco'], [180, 'cardiologia'], [205, 'monoExtra'], [230, 'prelievo', ['angG', 'LAB']], [262, 'cena'], [330, 'sparecchio']]
+    .map(([t, nome, arg]) => ({ t, nome, arg }));
+}
 function livello1() {
   return [[0, 'lenzuola'], [10, 'carrelliBianc'], [30, 'farmOMag'], [60, 'parte'], [75, 'prelievo', ['angP', 'MICRO']], [90, 'merenda'], [120, 'caffe'],
     [140, 'biancExtra'], [180, 'cardiologia'], [200, 'monoExtra'], [230, 'prelievo', ['angG', 'LAB']], [262, 'cena'], [330, 'sparecchio']]
@@ -297,8 +305,13 @@ function azioniDisponibili() {
     if (id === 'tis' && !inv.carrello && t.servite.size < nOcc()) A.push({ l: 'Prendi carrello merenda', f: () => { inv.carrello = 'te'; Suono.play('presa'); } });
   });
   taskAperti('rep').forEach(t => {
+    if (t.verso === 'ritira') {
+      if (t.fase === 0 && id === 'atrio') A.push({ l: 'Vai in ' + t.rep, f: () => partiViaggio(t) });
+      if (t.fase === 2 && id === t.a) A.push({ l: 'Lascia ' + t.cosa.toLowerCase(), f: () => { inv.farmaco = null; chiudiTask(t, 0); Suono.play('consegna'); FB.say(t.cosa + ' lasciat' + (t.cosa === 'Cartella' ? 'a' : 'o') + ' in ' + LOC[t.a].nome.toLowerCase(), t.a); } });
+      return;
+    }
     if (t.fase === 0 && id === 'angG') A.push({ l: 'Ritira farmaco', f: () => { t.fase = 1; t.dove = 'atrio'; inv.farmaco = t; Suono.play('presa'); FB.say('Ora all\'ascensore', 'atrio'); } });
-    if (t.fase === 1 && id === 'atrio') A.push({ l: 'Porta in Cardiologia', f: () => partiViaggio(t) });
+    if (t.fase === 1 && id === 'atrio') A.push({ l: 'Porta in ' + (t.rep || 'Cardiologia'), f: () => partiViaggio(t) });
   });
   if (G.cena) {
     const c = G.cena, tc = taskAperti('cena')[0];
@@ -461,13 +474,15 @@ function sceltaPc(dest) {
 function partiViaggio(t) {
   G.viaggio = { t, inizio: G.min, fine: G.min + 8, who: prossimoCollega() };
   G.inv.farmaco = null; Suono.play('ascensore');
-  $('vTit').textContent = 'Cardiologia · Piano 2';
+  $('vTit').textContent = (t.rep || 'Cardiologia') + ' · ' + (t.piano || 'Piano 2');
   mostraOv('viaggio', true);
 }
 function fineViaggio() {
   const v = G.viaggio; G.viaggio = null; mostraOv('viaggio', false);
-  chiudiTask(v.t, 0); Suono.play('consegna');
-  FB.say('Farmaco consegnato a ' + PG[v.who], 'atrio');
+  if (v.t.verso === 'ritira') {
+    const t = v.t; t.fase = 2; t.dove = t.a; G.inv.farmaco = t; Suono.play('presa');
+    FB.say(t.cosa + ' ritirat' + (t.cosa === 'Cartella' ? 'a' : 'o') + ': portal' + (t.cosa === 'Cartella' ? 'a' : 'o') + ' in ' + LOC[t.a].nome.toLowerCase(), t.a);
+  } else { chiudiTask(v.t, 0); Suono.play('consegna'); FB.say('Farmaco consegnato a ' + PG[v.who], 'atrio'); }
   G.p.loc = 'atrio'; G.p.pos = LOC.atrio.door.slice();
   G.kmExtra = (G.kmExtra || 0) + 0.4;
   segnaUI();
@@ -808,7 +823,7 @@ function aggiornaUI() {
   if (inv.pacchi.length) ch.push(inv.pacchi.map(p => p.n).join(' · '));
   if (inv.provetta) ch.push('Provetta → ' + inv.provetta.dest);
   if (inv.vassoio) ch.push('Vassoio letto ' + inv.vassoio.letto);
-  if (inv.farmaco) ch.push('Farmaco Cardiologia');
+  if (inv.farmaco) ch.push(inv.farmaco.verso === 'ritira' ? inv.farmaco.cosa + ' ' + inv.farmaco.rep : 'Farmaco ' + (inv.farmaco.rep || 'Cardiologia'));
   $('inv').innerHTML = ch.length ? ch.map(c => '<span class="chip">' + c + '</span>').join('') : '<span class="chip vuoto">Mani libere</span>';
   // compiti
   const ap = taskAperti().sort((a, b) => (b.urg ? 1 : 0) - (a.urg ? 1 : 0) || a.scad - b.scad);
@@ -841,7 +856,7 @@ function sottotitolo(t) {
     case 'parte': return 'Letto ' + t.letto + ' · Ritira in tisaneria';
     case 'prel': return t.fase === 0 ? LOC[t.dove].nome : t.fase === 1 ? 'Computer: prenota ' + t.dest : 'Invia dall\'ATL';
     case 'te': return t.servite.size < nOcc() ? t.servite.size + '/' + nOcc() + ' camere · Carrello in tisaneria' : 'Riporta il carrello in tisaneria';
-    case 'rep': return t.fase === 0 ? 'Ritira all\'angolare gastro' : 'Ascensore in atrio';
+    case 'rep': if (t.verso === 'ritira') return t.fase === 0 ? 'Ascensore in atrio' : (t.cosa === 'Cartella' ? 'Portala' : 'Portalo') + ' in ' + LOC[t.a].nome.toLowerCase(); return t.fase === 0 ? 'Ritira all\'angolare gastro' : 'Ascensore in atrio';
     case 'cena': { const c = G.cena; if (!c) return ''; if (!c.preso) return G.min < 270 ? 'Carrello in atrio alle 19:00' : 'Carrello in atrio'; if (c.finito) return 'Riporta il carrello in atrio'; return c.serviti.size + '/' + c.daServire.size + ' letti · Tocca per il foglio'; }
     case 'extra': return 'Letto ' + t.letto + ' · ' + (G.inv.vassoio && G.inv.vassoio.task === t ? 'Portalo in camera' : 'Ritira in atrio');
     case 'spar': return t.ritirate.size < nOcc() ? t.ritirate.size + '/' + nOcc() + ' camere' : 'Riporta il carrello in atrio';
@@ -908,11 +923,29 @@ function disegnaViaggio() {
   const t = Math.min(1, (G.min - v.inizio) / (v.fine - v.inizio)), passo = Math.floor(performance.now() / 170) % 2;
   const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
   const XA = 150, XB = 254;                       // dove si incontrano, uno di fronte all'altro
+  if (v.t && v.t.verso === 'ritira' && t >= 0.22) {           // ritiro: il collega ti porta il pacco
+    const chi = PG[v.who], cosa = v.t.cosa.toLowerCase();
+    if (t < 0.6) {
+      $('vTxt').textContent = 'Vi venite incontro…';
+      const k = (t - 0.22) / 0.38;
+      sprite(prefs.pg, passo ? 'cammina_dx_a' : 'cammina_dx_b', lerp(40, XA, k), 166, 150, false, c);
+      sprite(v.who, 'tiene_pacco', lerp(370, XB, k), 166 + (passo ? 0 : -3), 150, false, c);
+    } else if (t < 0.78) {
+      $('vTxt').textContent = chi + ' ti dà la ' + (cosa === 'cartella' ? 'cartella' : 'scatola del farmaco');
+      sprite(prefs.pg, 'tende', XA, 166, 150, true, c);
+      sprite(v.who, 'riceve', XB, 166, 150, false, c);
+    } else {
+      $('vTxt').textContent = (cosa === 'cartella' ? 'Cartella ritirata!' : 'Farmaco ritirato!');
+      sprite(prefs.pg, 'tiene_pacco', XA, 166, 150, true, c);
+      sprite(v.who, 'saluta', XB, 166, 150, false, c);
+    }
+    return;
+  }
   if (t < 0.22) {
     $('vTxt').textContent = 'In ascensore…';
     const ap = Math.max(0, (t - 0.08) / 0.14) * 52;
     c.fillStyle = '#0b1f28'; c.fillRect(126, 18, 148, 132);
-    sprite(prefs.pg, 'riceve', 200, 166, 150, true, c);
+    sprite(prefs.pg, v.t && v.t.verso === 'ritira' ? 'fermo' : 'riceve', 200, 166, 150, true, c);
     c.fillStyle = '#8d9aa6'; c.fillRect(126, 18, 74 - ap, 132); c.fillRect(200 + ap, 18, 74 - ap, 132);
     c.strokeStyle = '#4c5d64'; c.lineWidth = 3; c.strokeRect(124, 16, 152, 136);
   } else if (t < 0.6) {
@@ -941,7 +974,7 @@ function salvaTurno() {
     const tid = t => t ? t.id : null, inv = G.inv;
     const dati = {
       v: 1, quando: Date.now(), pg: prefs.pg,
-      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, occ: G.occ, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi },
+      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, occ: G.occ, liv: G.liv, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi },
       p: { loc: G.p.loc, pos: G.p.pos, dir: G.p.dir, libero: !!G.p.libero, verso: G.p.path ? G.p.path.to : null },
       tasks: G.tasks.map(t => { const o = Object.assign({}, t); SET_TASK.forEach(k => { if (t[k] instanceof Set) o[k] = { set: [...t[k]] }; }); return o; }),
       cena: G.cena ? Object.assign({}, G.cena, Object.fromEntries(SET_CENA.map(k => [k, [...G.cena[k]]]))) : null,
@@ -1014,8 +1047,8 @@ function fineTurno() {
   const fk = 0.6 + 0.4 * nOcc() / 24;
   if (k <= 11 * fk && incompleti === 0) badge.push('Passo da veterano');
   const giudizio = k <= 11 * fk ? 'Passo da veterano' : k <= 12.5 * fk ? 'Nella media' : 'Ti sei perso come un neoassunto!';
-  const rec = prefs.record.l1 || 0; const nuovo = G.punti > rec;
-  if (nuovo) { prefs.record.l1 = G.punti; salvaPrefs(); }
+  const rk = 'l' + (G.liv || 1), rec = prefs.record[rk] || 0; const nuovo = G.punti > rec;
+  if (nuovo) { prefs.record[rk] = G.punti; salvaPrefs(); }
   $('fTit').textContent = stelle === 3 ? 'Turno perfetto!' : 'Fine turno · 20:30';
   $('fStelle').textContent = '★'.repeat(stelle) + '☆'.repeat(3 - stelle);
   $('fRis').innerHTML = [['Punti', G.punti + (nuovo ? ' · Record' : '')], ['Errori', G.errori], ['Ritardi', G.ritardi], ['Compiti non finiti', incompleti], ['Simpatia', G.simpatia], ['Km percorsi', fmtKm(k)], ['Bonus tempo', G.bonusTot + ' s']].map(r => '<span>' + r[0] + '</span><b>' + r[1] + '</b>').join('');
@@ -1072,17 +1105,17 @@ function costruisciLivelli() {
   let tocchi = 0, tt = 0;   // 5 tocchi rapidi sul titolo: apre tutti i livelli
   h.onclick = () => { clearTimeout(tt); tt = setTimeout(() => { tocchi = 0; }, 900); if (++tocchi < 5) return; tocchi = 0; prefs.tuttiLiv = !prefs.tuttiLiv; salvaPrefs(); Suono.sblocca(); Suono.play(prefs.tuttiLiv ? 'giro' : 'tocco'); costruisciLivelli(); };
   // [numero, titolo, descrizione, pronto (già giocabile)]
-  const liv = [['1', 'Turno pomeridiano', '14:30–20:30 · Il più tranquillo', true], ['2', 'Turno mattutino', 'Colazione, prelievi, diete, posta', false], ['3', 'Mattino pieno', 'Cartelle e farmacia dimissioni', false], ['4', 'Mattino intenso', 'Centro stampa e riparazioni', false], ['5', 'Master', 'Stupefacenti ed emergenza acqua', false]];
+  const liv = [['1', 'Pomeriggio tranquillo', '14:30–20:30 · 10 camere', true], ['2', 'Pomeriggio pieno', '18 camere · CAD e farmaci da ritirare', true], ['3', 'Turno mattutino', 'Colazione, prelievi, diete, posta, CAD', false], ['4', 'Mattino pieno', 'Cartelle, farmacia dimissioni, centro stampa', false], ['5', 'Master', 'Stupefacenti ed emergenza acqua', false]];
   liv.forEach(([n, t, s, pronto], i) => {
     const aperto = i === 0 || prefs.tuttiLiv || (prefs.record['l' + i] || 0) > 0, ok = aperto && pronto;
     const b = document.createElement('button'); b.className = 'liv' + (ok ? '' : ' lock');
     const rec = prefs.record['l' + n];
     b.innerHTML = '<div class="n">' + n + '</div><div><div class="t">' + t + '</div><div class="s">' + (ok ? s + (rec ? ' · Record ' + rec : '') : aperto ? 'In arrivo' : 'Bloccato') + '</div></div>';
-    if (ok) b.onclick = avviaGioco;
+    if (ok) b.onclick = () => avviaGioco(+n);
     L.appendChild(b);
   });
 }
-function avviaGioco() { Suono.sblocca(); cancellaTurno(); nuovaPartita(); costruisciSchede(); ['ovPausa', 'ovReg', 'ovFoglio', 'ovPc', 'ovDividi', 'viaggio'].forEach(o => mostraOv(o, false)); vai('gioco'); FB.say('Turno pomeridiano: buon lavoro!', 'atrio'); segnaUI(); }
+function avviaGioco(liv) { Suono.sblocca(); cancellaTurno(); nuovaPartita(liv); costruisciSchede(); ['ovPausa', 'ovReg', 'ovFoglio', 'ovPc', 'ovDividi', 'viaggio'].forEach(o => mostraOv(o, false)); vai('gioco'); FB.say(G.liv === 2 ? 'Pomeriggio pieno: 18 camere' : 'Turno pomeridiano: buon lavoro!', 'atrio'); segnaUI(); }
 function applicaVista() {
   const v = vista();
   $('schede').classList.toggle('on', v === 'schede'); cv.style.display = (v === 'schede' || v === 'tre') ? 'none' : 'block';
@@ -1135,7 +1168,7 @@ $('fChiudi').onclick = () => { mostraOv('ovFoglio', false); segnaUI(); };
 $('dChiudi').onclick = () => { mostraOv('ovDividi', false); G.pcAperto = false; };
 $('pcChiudi').onclick = () => { mostraOv('ovPc', false); G.pcAperto = false; };
 document.querySelectorAll('[data-dest]').forEach(b => b.onclick = () => sceltaPc(b.dataset.dest));
-$('fRigioca').onclick = () => { pila.pop(); avviaGioco(); };
+$('fRigioca').onclick = () => { pila.pop(); avviaGioco(G && G.liv); };
 $('fMenu').onclick = () => vai('menu');
 
 cv.addEventListener('pointerdown', e => {
