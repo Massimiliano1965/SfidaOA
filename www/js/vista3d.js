@@ -521,8 +521,7 @@ function disegnaTre() {
     if (o) { m.emissive.setHex(o === 'urg' ? 0xe8735a : 0xf2b84b); m.emissiveIntensity = 0.15 + 0.3 * lamp; }
     else if (m.emissiveIntensity) { m.emissive.setHex(0); m.emissiveIntensity = 0; }
   });
-  if (G.cena && G.inv.carrello === 'cena') CAMERE.forEach(c => { const e = T3.etichette[c.id]; if (e) e.material.opacity = c.letti.every(l => !G.cena.sulCarrello.has(l)) ? 0.35 : 1; });
-  else CAMERE.forEach(c => { const e = T3.etichette[c.id]; if (e && e.material.opacity !== 1) e.material.opacity = 1; });
+  CAMERE.forEach(c => { const e = T3.etichette[c.id]; if (e) { const op = giroFatto(c.id) ? 0.35 : 1; if (e.material.opacity !== op) e.material.opacity = op; } });
   T3.tazza.visible = G.gentile.some(g => !g.fatto && G.min <= g.fino);
   if (T3.segui) { T3.tx += (px - T3.tx) * 0.08; T3.tz += (pz - T3.tz) * 0.08; }
   const cp = Math.cos(T3.pitch), sp = Math.sin(T3.pitch);

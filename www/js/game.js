@@ -185,6 +185,11 @@ function nuovaPartita() {
   };
 }
 
+// Colleghi a turno: una volta l'uno, una volta l'altro
+function prossimoCollega() {
+  if (G.collega === undefined) G.collega = Math.floor(Math.random() * G.altri.length); else G.collega = (G.collega + 1) % G.altri.length;
+  return G.altri[G.collega];
+}
 function nuovoTask(o) {
   const t = Object.assign({ id: ++G.seq, stato: 'attivo', start: G.min }, o);
   G.tasks.push(t);
@@ -221,7 +226,7 @@ const EV = {
   cena: () => avviaCena(),
   sparecchio: () => nuovoTask({ tipo: 'spar', titolo: 'Tè e sparecchio', dove: 'atrio', ritirate: new Set(), scad: 360, avviso: 'Ore 20:00: tè e sparecchio' }),
   vassoioExtra: letto => {
-    G.npc = { who: rnd(G.altri), pose: 'vassoi', fino: 9999 };
+    G.npc = { who: prossimoCollega(), pose: 'vassoi', fino: 9999 };
     nuovoTask({ tipo: 'extra', titolo: 'Vassoio extra', dove: 'atrio', letto, scad: 315, avviso: PG[G.npc.who] + ' porta il vassoio extra' });
     Suono.play('ascensore');
   }
@@ -441,7 +446,7 @@ function sceltaPc(dest) {
   segnaUI();
 }
 function partiViaggio(t) {
-  G.viaggio = { t, inizio: G.min, fine: G.min + 8, who: rnd(G.altri) };
+  G.viaggio = { t, inizio: G.min, fine: G.min + 8, who: prossimoCollega() };
   G.inv.farmaco = null; Suono.play('ascensore');
   $('vTit').textContent = 'Cardiologia · Piano 2';
   mostraOv('viaggio', true);
@@ -460,7 +465,7 @@ function vaiA(id) {
   if (!G || G.finito || G.viaggio || G.pausa) return;
   Suono.sblocca();
   if (G.busy > 0) { G.dopo = id; return; }
-  if (!G.p.path && G.p.loc === id) { segnaUI(); return; }
+  if (!G.p.path && G.p.loc === id) { FB.say(giroFatto(id) ? LOC[id].corto + ': già servita' : 'Sei già qui', id); segnaUI(); return; }
   let inizio, s;
   if (G.p.path || G.p.libero || !G.p.loc) { s = proietta(G.p.pos); inizio = [G.p.pos.slice(), ptAt(s)]; G.p.libero = false; }
   else { const a = LOC[G.p.loc]; s = a.s; inizio = [a.door.slice(), ptAt(a.s)]; }
@@ -569,6 +574,16 @@ function posizionaAzioni() {
   a.style.top = (offY + 174 * scala) + 'px'; a.style.right = 'auto'; a.style.bottom = 'auto';
 }
 function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+// Giri con il carrello: camera già fatta?
+function giroFatto(id) {
+  const L = LOC[id]; if (!G || !L || !L.camera) return false;
+  const inv = G.inv;
+  if (inv.carrello === 'te') { const t = taskAperti('te')[0]; return !!t && t.servite.has(id); }
+  if (inv.carrello === 'spar') { const t = taskAperti('spar')[0]; return !!t && t.ritirate.has(id); }
+  if (inv.carrello === 'cena' && G.cena) return L.letti.every(l => !G.cena.sulCarrello.has(l));
+  return false;
+}
+function inGiro() { return ['te', 'spar', 'cena'].includes(G && G.inv.carrello); }
 function obiettivi() {
   const s = new Map(); // locId -> 'urg' | 'tg'
   taskAperti().forEach(t => {
@@ -582,6 +597,7 @@ function obiettivi() {
     if (mostra) s.set(t.dove, s.get(t.dove) === 'urg' ? 'urg' : k);
   });
   if (G.inv.vassoio) { const c = cameraDelLetto(G.inv.vassoio.letto); if (c) s.set(c.id, 'tg'); }
+  if (inGiro()) CAMERE.forEach(c => { if (!giroFatto(c.id) && !s.has(c.id)) s.set(c.id, 'tg'); });
   G.inv.pacchi.forEach(p => s.set(p.a, 'tg'));
   return s;
 }
@@ -612,9 +628,7 @@ function disegna() {
     cx.fillStyle = '#e8f1f4'; cx.font = '700 10px system-ui';
     if (w > 30) { cx.fillText(cam.letti[0], x + w / 2, y + h / 2 + 10); cx.fillText(cam.letti[1], x + w / 2, y + h / 2 - 9); }
     else { cx.fillText(cam.letti[1], x + w / 2, y + 17); cx.fillText(cam.letti[0], x + w / 2, y + 40); }
-    if (c && G.inv.carrello === 'cena') {
-      const fatti = cam.letti.every(l => !c.sulCarrello.has(l)); if (fatti) { cx.fillStyle = 'rgba(13,37,48,.45)'; rr(x, y, w, h, 4); cx.fill(); }
-    }
+    if (giroFatto(cam.id)) { cx.fillStyle = 'rgba(13,37,48,.55)'; rr(x, y, w, h, 4); cx.fill(); }
   });
   // servizi
   SERVIZI.forEach(id => {
@@ -720,7 +734,7 @@ function disegnaCorridoio() {
     c.fillStyle = coloreSlot(o.id); rr(x0, y0, dw, dh, 4); c.fill();
     if (o.id === 'atrio') { c.strokeStyle = '#4c5d64'; c.lineWidth = 2; c.beginPath(); c.moveTo(sx, y0 + 4); c.lineTo(sx, fy); c.stroke(); }
     else { c.fillStyle = 'rgba(255,255,255,.12)'; rr(x0 + 12, y0 + 18, dw - 24, 46, 3); c.fill(); c.fillStyle = '#e8f1f4'; c.beginPath(); c.arc(x0 + dw - 12, y0 + 108, 4, 0, 7); c.fill(); }
-    if (L.camera && G.cena && G.inv.carrello === 'cena' && L.letti.every(l => !G.cena.sulCarrello.has(l))) { c.fillStyle = 'rgba(13,37,48,.5)'; rr(x0, y0, dw, dh, 4); c.fill(); }
+    if (giroFatto(o.id)) { c.fillStyle = 'rgba(13,37,48,.5)'; rr(x0, y0, dw, dh, 4); c.fill(); }
     const oo = ob.get(o.id);
     if (oo) { c.lineWidth = 4; c.strokeStyle = oo === 'urg' ? 'rgba(232,115,90,' + (0.5 + 0.5 * lamp) + ')' : 'rgba(242,184,75,' + (0.55 + 0.45 * lamp) + ')'; rr(x0 - 3, y0 - 3, dw + 6, dh + 3, 6); c.stroke(); }
     // cartello
@@ -829,6 +843,7 @@ function aggiornaSchede() {
     const id = b.dataset.id, o = ob.get(id);
     b.classList.toggle('tg', o === 'tg'); b.classList.toggle('urg', o === 'urg');
     b.classList.toggle('qui', !P.path && P.loc === id);
+    b.classList.toggle('fatto', giroFatto(id));
   });
 }
 function costruisciSchede() {
@@ -886,7 +901,7 @@ function salvaTurno() {
     const tid = t => t ? t.id : null, inv = G.inv;
     const dati = {
       v: 1, quando: Date.now(), pg: prefs.pg,
-      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi },
+      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi },
       p: { loc: G.p.loc, pos: G.p.pos, dir: G.p.dir, libero: !!G.p.libero, verso: G.p.path ? G.p.path.to : null },
       tasks: G.tasks.map(t => { const o = Object.assign({}, t); SET_TASK.forEach(k => { if (t[k] instanceof Set) o[k] = { set: [...t[k]] }; }); return o; }),
       cena: G.cena ? Object.assign({}, G.cena, Object.fromEntries(SET_CENA.map(k => [k, [...G.cena[k]]]))) : null,
