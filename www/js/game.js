@@ -206,23 +206,30 @@ function chiudiTask(t, bonus) {
 function errore(testo, loc) { G.errori++; G.punti -= 50; Suono.play('errore'); FB.say(testo, loc, { urg: true }); }
 
 /* ===== Livello 1: Turno pomeridiano 14:30–20:30 ===== */
+// Eventi del turno come dati (così il turno si può salvare e riprendere)
+const EV = {
+  lenzuola: () => { const tutte = mescola(CAMERE.map(c => c.id)); nuovoTask({ tipo: 'lenz', titolo: 'Giro lenzuola', dove: 'bian', targets: new Set(tutte.slice(0, 5)), tot: 5, scad: 90, bonus: 15, avviso: 'Giro lenzuola: 5 camere' }); },
+  carrelliBianc: () => nuovoTask({ tipo: 'merce', titolo: 'Carrelli biancheria', dove: 'atrio', carrelli: [{ n: 'Carrello biancheria', to: 'bian' }, { n: 'Carrello materassi', to: 'bian' }], fatti: 0, scad: 120, avviso: '2 carrelli biancheria in atrio' }),
+  farmOMag: () => Math.random() < 0.5 ? arrivaFarmacia() : nuovoTask({ tipo: 'merce', titolo: 'Carrello magazzino', dove: 'atrio', carrelli: [{ n: 'Carrello magazzino', to: 'mono' }], fatti: 0, scad: 150, avviso: 'Carrello magazzino in atrio' }),
+  parte: () => { const l = 1 + Math.floor(Math.random() * 48); nuovoTask({ tipo: 'parte', titolo: 'Vassoio da parte', dove: 'tis', letto: l, scad: 95, avviso: 'Letto ' + l + ' rientrato dalla visita' }); },
+  prelievo: a => prelievo(a[0], a[1]),
+  merenda: () => nuovoTask({ tipo: 'te', titolo: 'Merenda tè e caffè', dove: 'tis', servite: new Set(), scad: 125, avviso: 'Ore 16:00: merenda' }),
+  caffe: () => { G.gentile.push({ tipo: 'caffe', loc: 'tis', fino: 180, fatto: false }); },
+  biancExtra: () => { const c = rnd(CAMERE); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: 175, avviso: c.nome + ' chiede biancheria' }); },
+  cardiologia: () => nuovoTask({ tipo: 'rep', titolo: 'Farmaco in Cardiologia', dove: 'angG', fase: 0, scad: 225, avviso: 'Farmaco da portare in Cardiologia' }),
+  monoExtra: () => { const c = rnd(CAMERE); nuovoTask({ tipo: 'mono', titolo: 'Monouso extra', dove: 'mono', targets: new Set([c.id]), tot: 1, scad: 235, avviso: c.nome + ' chiede monouso' }); },
+  cena: () => avviaCena(),
+  sparecchio: () => nuovoTask({ tipo: 'spar', titolo: 'Tè e sparecchio', dove: 'atrio', ritirate: new Set(), scad: 360, avviso: 'Ore 20:00: tè e sparecchio' }),
+  vassoioExtra: letto => {
+    G.npc = { who: rnd(G.altri), pose: 'vassoi', fino: 9999 };
+    nuovoTask({ tipo: 'extra', titolo: 'Vassoio extra', dove: 'atrio', letto, scad: 315, avviso: PG[G.npc.who] + ' porta il vassoio extra' });
+    Suono.play('ascensore');
+  }
+};
 function livello1() {
-  const tutte = mescola(CAMERE.map(c => c.id));
-  return [
-    { t: 0, fn: () => nuovoTask({ tipo: 'lenz', titolo: 'Giro lenzuola', dove: 'bian', targets: new Set(tutte.slice(0, 5)), tot: 5, scad: 90, bonus: 15, avviso: 'Giro lenzuola: 5 camere' }) },
-    { t: 10, fn: () => nuovoTask({ tipo: 'merce', titolo: 'Carrelli biancheria', dove: 'atrio', carrelli: [{ n: 'Carrello biancheria', to: 'bian' }, { n: 'Carrello materassi', to: 'bian' }], fatti: 0, scad: 120, avviso: '2 carrelli biancheria in atrio' }) },
-    { t: 30, fn: () => Math.random() < 0.5 ? arrivaFarmacia() : nuovoTask({ tipo: 'merce', titolo: 'Carrello magazzino', dove: 'atrio', carrelli: [{ n: 'Carrello magazzino', to: 'mono' }], fatti: 0, scad: 150, avviso: 'Carrello magazzino in atrio' }) },
-    { t: 60, fn: () => { const l = 1 + Math.floor(Math.random() * 48); nuovoTask({ tipo: 'parte', titolo: 'Vassoio da parte', dove: 'tis', letto: l, scad: 95, avviso: 'Letto ' + l + ' rientrato dalla visita' }); } },
-    { t: 75, fn: () => prelievo('angP', 'MICRO') },
-    { t: 90, fn: () => nuovoTask({ tipo: 'te', titolo: 'Merenda tè e caffè', dove: 'tis', servite: new Set(), scad: 125, avviso: 'Ore 16:00: merenda' }) },
-    { t: 120, fn: () => { G.gentile.push({ tipo: 'caffe', loc: 'tis', fino: 180, fatto: false }); } },
-    { t: 140, fn: () => { const c = rnd(CAMERE); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: 175, avviso: c.nome + ' chiede biancheria' }); } },
-    { t: 180, fn: () => nuovoTask({ tipo: 'rep', titolo: 'Farmaco in Cardiologia', dove: 'angG', fase: 0, scad: 225, avviso: 'Farmaco da portare in Cardiologia' }) },
-    { t: 200, fn: () => { const c = rnd(CAMERE); nuovoTask({ tipo: 'mono', titolo: 'Monouso extra', dove: 'mono', targets: new Set([c.id]), tot: 1, scad: 235, avviso: c.nome + ' chiede monouso' }); } },
-    { t: 230, fn: () => prelievo('angG', 'LAB') },
-    { t: 262, fn: avviaCena },
-    { t: 330, fn: () => nuovoTask({ tipo: 'spar', titolo: 'Tè e sparecchio', dove: 'atrio', ritirate: new Set(), scad: 360, avviso: 'Ore 20:00: tè e sparecchio' }) }
-  ];
+  return [[0, 'lenzuola'], [10, 'carrelliBianc'], [30, 'farmOMag'], [60, 'parte'], [75, 'prelievo', ['angP', 'MICRO']], [90, 'merenda'], [120, 'caffe'],
+    [140, 'biancExtra'], [180, 'cardiologia'], [200, 'monoExtra'], [230, 'prelievo', ['angG', 'LAB']], [262, 'cena'], [330, 'sparecchio']]
+    .map(([t, nome, arg]) => ({ t, nome, arg }));
 }
 function arrivaFarmacia() {
   const lati = mescola(['G', 'P', rnd(['G', 'P']), rnd(['G', 'P']), rnd(['G', 'P']), rnd(['G', 'P'])]);
@@ -390,11 +397,7 @@ function sceltaFoglio(r, k) {
   if (r.giusta === 'scarta') { c.sulCarrello.delete(r.letto); FB.add('scarta', 1, n => 'Scartati ' + plur(n, 'vassoio', 'vassoi'), 'atrio'); }
   if (r.giusta === 'extra') {
     const letto = r.letto;
-    G.eventi.push({ t: G.min + 10, fn: () => {
-      G.npc = { who: rnd(G.altri), pose: 'vassoi', fino: 9999 };
-      nuovoTask({ tipo: 'extra', titolo: 'Vassoio extra', dove: 'atrio', letto, scad: 315, avviso: PG[G.npc.who] + ' porta il vassoio extra' });
-      Suono.play('ascensore');
-    } });
+    G.eventi.push({ t: G.min + 10, nome: 'vassoioExtra', arg: letto });
   }
 }
 
@@ -459,7 +462,7 @@ function vaiA(id) {
   if (G.busy > 0) { G.dopo = id; return; }
   if (!G.p.path && G.p.loc === id) { segnaUI(); return; }
   let inizio, s;
-  if (G.p.path) { s = proietta(G.p.pos); inizio = [G.p.pos.slice(), ptAt(s)]; }
+  if (G.p.path || G.p.libero || !G.p.loc) { s = proietta(G.p.pos); inizio = [G.p.pos.slice(), ptAt(s)]; G.p.libero = false; }
   else { const a = LOC[G.p.loc]; s = a.s; inizio = [a.door.slice(), ptAt(a.s)]; }
   G.p.path = costruisciPercorso(inizio, s, id);
   Suono.play('tocco');
@@ -493,7 +496,7 @@ function passo(dt) {
   if (G.p.path) $('pk').textContent = fmtKm(km());
   // eventi
   G.eventi.sort((a, b) => a.t - b.t);
-  while (G.eventi.length && G.eventi[0].t <= G.min) G.eventi.shift().fn();
+  while (G.eventi.length && G.eventi[0].t <= G.min) { const e = G.eventi.shift(); EV[e.nome](e.arg); }
   // ritardi
   G.tasks.forEach(t => { if (t.stato === 'attivo' && G.min > t.scad) { t.stato = 'ritardo'; G.ritardi++; G.punti -= 20; FB.say('In ritardo: ' + t.titolo, t.dove, { urg: true }); Vibra.go('rit' + t.id, [300, 120, 300]); segnaUI(); } });
   // npc
@@ -815,7 +818,7 @@ function sottotitolo(t) {
 }
 function aggiornaSchede() {
   const P = G.p;
-  $('st1').textContent = P.path ? 'Verso ' + LOC[P.path.to].nome : (G.viaggio ? 'In Cardiologia' : LOC[P.loc].nome);
+  $('st1').textContent = P.path ? 'Verso ' + LOC[P.path.to].nome : (G.viaggio ? 'In Cardiologia' : P.loc ? LOC[P.loc].nome : 'In corridoio');
   $('st2').textContent = G.busy > 0 ? 'Al lavoro…' : (P.path ? '' : 'Tocca una destinazione');
   $('barraI').style.width = P.path ? Math.round(100 * P.path.prog / P.path.L) + '%' : '0%';
   const ob = obiettivi();
@@ -866,9 +869,71 @@ function disegnaViaggio() {
 }
 setInterval(() => { if (G && G.viaggio) disegnaViaggio(); }, 120);
 
+/* ===== Salvataggio del turno (Riprendi turno) ===== */
+const TURNO_KEY = 'sfidaoa_turno_v1', SET_TASK = ['targets', 'servite', 'ritirate'], SET_CENA = ['sulCarrello', 'daServire', 'serviti'];
+function salvaTurno() {
+  if (!G || G.finito) return;
+  try {
+    const tid = t => t ? t.id : null, inv = G.inv;
+    const dati = {
+      v: 1, quando: Date.now(), pg: prefs.pg,
+      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi },
+      p: { loc: G.p.loc, pos: G.p.pos, dir: G.p.dir, libero: !!G.p.libero, verso: G.p.path ? G.p.path.to : null },
+      tasks: G.tasks.map(t => { const o = Object.assign({}, t); SET_TASK.forEach(k => { if (t[k] instanceof Set) o[k] = { set: [...t[k]] }; }); return o; }),
+      cena: G.cena ? Object.assign({}, G.cena, Object.fromEntries(SET_CENA.map(k => [k, [...G.cena[k]]]))) : null,
+      inv: { carrello: inv.carrello, biancheria: inv.biancheria, monouso: inv.monouso,
+        pacchi: inv.pacchi.map(p => ({ k: p.k, n: p.n, a: p.a, t: tid(p.t) })),
+        merce: inv.merce ? { t: tid(inv.merce.t), vuoto: inv.merce.vuoto } : null,
+        provetta: tid(inv.provetta), farmaco: tid(inv.farmaco),
+        vassoio: inv.vassoio ? { letto: inv.vassoio.letto, t: tid(inv.vassoio.task), extra: !!inv.vassoio.extra } : null },
+      viaggio: G.viaggio ? { t: tid(G.viaggio.t), inizio: G.viaggio.inizio, fine: G.viaggio.fine, who: G.viaggio.who } : null,
+      log: FB.log.slice(-80)
+    };
+    localStorage.setItem(TURNO_KEY, JSON.stringify(dati));
+  } catch (e) { }
+}
+function turnoSalvato() { try { const d = JSON.parse(localStorage.getItem(TURNO_KEY)); return d && d.v === 1 ? d : null; } catch (e) { return null; } }
+function cancellaTurno() { try { localStorage.removeItem(TURNO_KEY); } catch (e) { } }
+function riprendiTurno() {
+  const d = turnoSalvato(); if (!d) return;
+  Suono.sblocca();
+  prefs.pg = d.pg || prefs.pg;
+  nuovaPartita();
+  Object.assign(G, d.g);
+  const byId = {};
+  G.tasks = d.tasks.map(o => { const t = Object.assign({}, o); SET_TASK.forEach(k => { if (o[k] && o[k].set) t[k] = new Set(o[k].set); }); byId[t.id] = t; return t; });
+  if (d.cena) { G.cena = Object.assign({}, d.cena); SET_CENA.forEach(k => { G.cena[k] = new Set(d.cena[k]); }); }
+  const T = id => id ? byId[id] || null : null, iv = d.inv;
+  G.inv = { carrello: iv.carrello, biancheria: iv.biancheria, monouso: iv.monouso,
+    pacchi: iv.pacchi.map(p => ({ k: p.k, n: p.n, a: p.a, t: T(p.t) })),
+    merce: iv.merce && T(iv.merce.t) ? { t: T(iv.merce.t), c: T(iv.merce.t).carrelli[T(iv.merce.t).fatti], vuoto: iv.merce.vuoto } : null,
+    provetta: T(iv.provetta), farmaco: T(iv.farmaco),
+    vassoio: iv.vassoio ? { letto: iv.vassoio.letto, task: T(iv.vassoio.t), extra: iv.vassoio.extra } : null };
+  if (G.inv.carrello === 'merce' && !G.inv.merce) G.inv.carrello = null;
+  G.viaggio = d.viaggio && T(d.viaggio.t) ? { t: T(d.viaggio.t), inizio: d.viaggio.inizio, fine: d.viaggio.fine, who: d.viaggio.who } : null;
+  const P = G.p, dove = d.p.verso ? null : d.p.loc;
+  if (dove && LOC[dove]) { P.loc = dove; P.pos = LOC[dove].door.slice(); } else { P.loc = null; P.pos = d.p.pos; P.libero = true; }
+  P.dir = d.p.dir || 'dx'; P.path = null;
+  FB.log = d.log || [];
+  costruisciSchede(); ['ovPausa', 'ovReg', 'ovFoglio', 'ovPc', 'ovDividi', 'viaggio'].forEach(o => mostraOv(o, false));
+  vai('gioco');
+  if (G.viaggio) mostraOv('viaggio', true);
+  G.pausa = true; mostraOv('ovPausa', true);
+  segnaUI();
+}
+setInterval(() => { if (G && !G.finito && $('gioco').classList.contains('on')) salvaTurno(); }, 4000);
+document.addEventListener('pause', salvaTurno, false);
+document.addEventListener('visibilitychange', () => { if (document.hidden) salvaTurno(); });
+function aggiornaRiprendi() {
+  const d = turnoSalvato(), b = $('bRiprendi');
+  if (!d) { b.style.display = 'none'; return; }
+  b.style.display = 'block';
+  b.textContent = 'Riprendi turno · ' + fmtOra(Math.min(d.g.min, 360));
+}
+
 /* ===== Fine turno ===== */
 function fineTurno() {
-  if (G.finito) return; G.finito = true; FB.flushAll();
+  if (G.finito) return; G.finito = true; FB.flushAll(); cancellaTurno();
   const incompleti = taskAperti().length;
   G.punti -= incompleti * 50;
   let stelle = 0;
@@ -898,7 +963,7 @@ const pila = [];
 function vai(id, sostituisci) {
   document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
   if (sostituisci && pila.length) pila[pila.length - 1] = id; else pila.push(id);
-  if (id === 'menu') { $('menuAv').src = ASSETS.avatar[prefs.pg]; pila.length = 1; pila[0] = 'menu'; }
+  if (id === 'menu') { $('menuAv').src = ASSETS.avatar[prefs.pg]; pila.length = 1; pila[0] = 'menu'; aggiornaRiprendi(); }
   if (id === 'scelta') costruisciScelta();
   if (id === 'livelli') costruisciLivelli();
   if (id === 'impo') aggiornaSw();
@@ -943,7 +1008,7 @@ function costruisciLivelli() {
     L.appendChild(b);
   });
 }
-function avviaGioco() { Suono.sblocca(); nuovaPartita(); costruisciSchede(); ['ovPausa', 'ovReg', 'ovFoglio', 'ovPc', 'ovDividi', 'viaggio'].forEach(o => mostraOv(o, false)); vai('gioco'); FB.say('Turno pomeridiano: buon lavoro!', 'atrio'); segnaUI(); }
+function avviaGioco() { Suono.sblocca(); cancellaTurno(); nuovaPartita(); costruisciSchede(); ['ovPausa', 'ovReg', 'ovFoglio', 'ovPc', 'ovDividi', 'viaggio'].forEach(o => mostraOv(o, false)); vai('gioco'); FB.say('Turno pomeridiano: buon lavoro!', 'atrio'); segnaUI(); }
 function applicaVista() {
   const v = vista();
   $('schede').classList.toggle('on', v === 'schede'); cv.style.display = v === 'schede' ? 'none' : 'block';
@@ -985,7 +1050,8 @@ document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click'
 $('bMuto').onclick = () => { prefs.muto = !prefs.muto; salvaPrefs(); Suono.sblocca(); applicaVista(); };
 $('bPausa').onclick = pausa;
 $('pRiprendi').onclick = riprendi;
-$('pEsci').onclick = () => { mostraOv('ovPausa', false); G = null; vai('menu'); };
+$('pEsci').onclick = () => { salvaTurno(); mostraOv('ovPausa', false); G = null; vai('menu'); };
+$('bRiprendi').onclick = riprendiTurno;
 $('pReg').onclick = () => { $('regList').innerHTML = FB.log.slice().reverse().map(r => '<div><b>' + r.ora + '</b>' + r.text + '</div>').join('') || '<div>Ancora niente.</div>'; mostraOv('ovReg', true); };
 $('regChiudi').onclick = () => mostraOv('ovReg', false);
 $('fChiudi').onclick = () => { mostraOv('ovFoglio', false); segnaUI(); };
