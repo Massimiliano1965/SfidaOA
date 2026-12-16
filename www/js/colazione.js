@@ -11,7 +11,7 @@ const Colaz = (() => {
     te: ['Tè', '🍵', 'b'], caffe: ['Caffè', '☕', 'b'], latte: ['Latte', '🥛', 'b'], cafflatte: ['Caffellatte', '☕', 'b'], camo: ['Camomilla', '🌼', 'b'], acqua: ['Acqua calda', '💧', 'b'],
     zucchero: ['Zucchero', '<b class="bz"></b>', 'z'], dolcif: ['Dolcificante', '<b class="bz d"></b>', 'z'], limone: ['Limone', '🍋', 'z'],
     fette: ['Fette', '🍞', 'c'], integrali: ['Fette integrali', '🍞', 'c'], biscotti: ['Biscotti', '🍪', 'c'], secchi: ['Biscotti secchi', '🍪', 'c'],
-    marmellata: ['Marmellata', '🍯', 'x'], yogurt: ['Yogurt', '🥣', 'x'], frutta: ['Frutta', '🍎', 'x'], fruttino: ['Fruttino', '🧃', 'x'], sacchetto: ['Sacchetto aggiuntivo', '🛍️', 'x']
+    marmellata: ['Marmellata', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="vertical-align:middle"><rect x="5" y="2.5" width="14" height="4" rx="1.2" fill="#e23b3b"/><path d="M7 2.5v4M11 2.5v4M15 2.5v4" stroke="#fff" stroke-width="1.1"/><rect x="4" y="6.5" width="16" height="15" rx="3.5" fill="#c0122e" stroke="#f3dce0" stroke-width="1"/><rect x="6.5" y="10" width="11" height="8" rx="1.5" fill="#fff6ea"/><path d="M12 11.6c-2.1 0-3 1.6-2.4 3.2.5 1.3 1.6 2 2.4 2.6.8-.6 1.9-1.3 2.4-2.6.6-1.6-.3-3.2-2.4-3.2z" fill="#e8283c"/><path d="M10.4 11.9l1.6.8 1.6-.8-.8-.9H11.2z" fill="#2f9e44"/><circle cx="11.2" cy="14" r=".35" fill="#ffd34d"/><circle cx="12.8" cy="14.6" r=".35" fill="#ffd34d"/><circle cx="12" cy="15.8" r=".35" fill="#ffd34d"/><rect x="6" y="8" width="1.6" height="11" rx=".8" fill="#fff" opacity=".35"/></svg>', 'x'], yogurt: ['Yogurt', '🥣', 'x'], frutta: ['Frutta', '🍎', 'x'], fruttino: ['Fruttino', '🧃', 'x'], sacchetto: ['Sacchetto aggiuntivo', '🛍️', 'x']
   };
   const BEV = ['te', 'caffe', 'latte', 'cafflatte', 'camo', 'acqua'];
   const PANE = ['fette', 'integrali'], BISC = ['biscotti', 'secchi'];
@@ -79,7 +79,7 @@ const Colaz = (() => {
     let h = '<div class="czLista"><div><b>Digiuni:</b> ' + dig.join(', ') + '</div><div><b>Diabetici:</b> ' + diab.join(', ') + '</div>';
     if (tmp.length) h += '<div><b>Glicemia alta da terapia:</b> ' + tmp.map(b => b.n + ' (fino al ' + b.temp + ')').join(', ') + '</div>';
     h += '<div class="mut">Oggi è ' + gg(oggi) + ' · Giorno ' + (S.pari ? 'pari: parti dal letto ' + S.L.letti : 'dispari: parti dal letto 1') + '</div></div>';
-    $('czElenco').innerHTML = h;
+    S.lista = h; $('czElenco').innerHTML = h;
     disegnaGriglia();
   }
   function disegnaGriglia() {
@@ -172,7 +172,7 @@ const Colaz = (() => {
     if (S.pausa) return;
     const b = letto(S.qui);
     if (!S.vassoio.length) { toast('Il vassoio è vuoto', true); return; }
-    if (b.dig) { errore('Letto ' + b.n + ': è a digiuno!', 50); b.fatto = true; avanza(); return; }
+    if (b.dig) { errore('Letto ' + b.n + ' è a digiuno' + (b.segno === 'G' ? '!' : ': era nella lista digiuni'), 50); b.fatto = true; avanza(); return; }
     const e = confronta(b, S.vassoio);
     if (e) errore('Letto ' + b.n + ': ' + e, 20);
     else { S.giusti++; S.punti += 10; Suono.play('consegna'); contaServito(); }
@@ -256,6 +256,13 @@ const Colaz = (() => {
   $('czSvuota').onclick = () => { S.vassoio = []; aggiornaVassoio(); disegnaAvatar(); };
   $('czFinisci').onclick = finisci;
   $('czPausa').onclick = () => pausa(true);
+  $('czLista').onclick = () => {
+    if (!S) return; Suono.play('tocco');
+    const ev = S.log.filter(l => /visita/.test(l));
+    $('czListaTxt').innerHTML = S.lista + (ev.length ? '<div class="czLista" style="margin-top:8px"><b>Durante il giro:</b><br>' + ev.join('<br>') + '</div>' : '');
+    mostraOv('ovCzL', true);
+  };
+  $('czListaOk').onclick = () => mostraOv('ovCzL', false);
   $('czRiprendi').onclick = () => pausa(false);
   $('czEsci').onclick = () => { mostraOv('ovCz', false); apri(); };
   $('czAncora').onclick = () => { nuovo(S.liv); mostraFoglio(); };
@@ -265,6 +272,7 @@ const Colaz = (() => {
   // tasto indietro: chiude la pausa, mette in pausa il giro, dal foglio torna alla scelta
   function indietro() {
     if (!$('colaz').classList.contains('on') || !S) return false;
+    if ($('ovCzL').classList.contains('on')) { mostraOv('ovCzL', false); return true; }
     if ($('ovCz').classList.contains('on')) { pausa(false); return true; }
     if (S.fase === 'giro') { pausa(true); return true; }
     if (S.fase === 'foglio') { apri(); return true; }
