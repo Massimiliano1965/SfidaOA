@@ -45,7 +45,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 .col>*{flex-shrink:0}
 .indietro{align-self:flex-start;height:48px;padding:0 16px 0 10px;border-radius:12px;background:var(--pan2);font-size:17px;font-weight:700}
 .viste{display:flex;gap:8px}
-.vi{flex:1;background:var(--pan);border-radius:14px;padding:6px 6px 8px;border:3px solid transparent;font-size:15px;font-weight:700;text-align:center}
+.vi{flex:1;min-width:0;overflow:hidden;white-space:nowrap;background:var(--pan);border-radius:14px;padding:6px 6px 8px;border:3px solid transparent;font-size:15px;font-weight:700;text-align:center}
 .vi img{width:100%;aspect-ratio:240/348;border-radius:8px;display:block;margin-bottom:6px;object-fit:cover}
 .vi.sel{border-color:var(--lil)}
 .liv{display:flex;align-items:center;gap:14px;background:var(--pan);border-radius:14px;padding:12px 16px;min-height:72px;text-align:left}
@@ -141,16 +141,18 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
   <div class="firma"><b>Made by Max</b>trovareparti@gmail.com</div>
 </div>
 
-<div id="menu" class="scr">
+<div id="menu" class="scr" style="overflow:auto">
   <div class="col" style="margin-top:auto;margin-bottom:auto">
     <h1>Sfida <span style="color:var(--lil)">OA</span></h1>
     <div class="mut" style="margin-bottom:10px">Torre 4 · Piano 3 · Gastro e Pneumo</div>
-    <img id="menuAv" style="width:110px;height:110px;border-radius:50%;margin:0 auto 6px" alt="">
+    <img id="menuAv" style="width:84px;height:84px;border-radius:50%;margin:0 auto 2px" alt="">
     <button class="btn ok" id="bRiprendi" style="display:none">Riprendi turno</button>
     <button class="btn pri" data-go="livelli">Gioca</button>
     <button class="btn" data-go="scelta">Personaggio</button>
     <button class="btn" data-go="impo">Impostazioni</button>
     <button class="btn" data-go="come">Come si gioca</button>
+    <div style="font-size:16px;font-weight:700;margin-top:4px">Scegli la vista</div>
+    <div class="viste" id="visteMenu"></div>
     <button class="btn" id="bInstalla" style="display:none;background:var(--ok)">Installa come app</button>
   </div>
 </div>

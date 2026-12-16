@@ -972,7 +972,7 @@ const pila = [];
 function vai(id, sostituisci) {
   document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
   if (sostituisci && pila.length) pila[pila.length - 1] = id; else pila.push(id);
-  if (id === 'menu') { $('menuAv').src = ASSETS.avatar[prefs.pg]; pila.length = 1; pila[0] = 'menu'; aggiornaRiprendi(); }
+  if (id === 'menu') { $('menuAv').src = ASSETS.avatar[prefs.pg]; pila.length = 1; pila[0] = 'menu'; aggiornaRiprendi(); costruisciViste('visteMenu', true); }
   if (id === 'scelta') costruisciScelta();
   if (id === 'livelli') costruisciLivelli();
   if (id === 'impo') aggiornaSw();
