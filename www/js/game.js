@@ -265,7 +265,7 @@ Object.assign(EV, {
   farmDimissioni: () => nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Farmaco', rep: 'Farmacia', piano: 'Dimissioni', durata: 6, a: rnd(['angG', 'angP']), titolo: 'Farmacia dimissioni', dove: 'atrio', fase: 0, scad: 215, avviso: 'Farmaci per una dimissione da ritirare' }),
   centroStampa: () => nuovoTask({ tipo: 'rep', verso: 'scambio', cosa: 'Apparecchiatura', rep: 'Centro stampa', piano: 'Ritiro GS', durata: 14, da: 'angP', a: 'angG', titolo: 'Centro stampa', dove: 'angP', fase: 0, scad: 290, avviso: 'Centro stampa: porta l\'apparecchiatura, ritira i GS' }),
   pranzo: () => avviaCena(),
-  atlArriva: () => { const [cosa, urg] = rnd([['Busta farmaci', false], ['Busta referti', false], ['Sacca dal SIMT', true]]); nuovoTask({ tipo: 'atl', titolo: 'ATL in arrivo', cosa, a: rnd(['angG', 'angP']), dove: 'atl', fase: 0, scad: G.min + (urg ? 12 : 20), urg, avviso: 'ATL in arrivo: ' + cosa }); },
+  atlArriva: () => { const [cosa, urg] = rnd([['Farmaci urgenti dalla farmacia', true], ['Farmaci urgenti dalla farmacia', true], ['Documenti di un paziente trasferito', false]]); nuovoTask({ tipo: 'atl', titolo: 'ATL in arrivo', cosa, a: rnd(['angG', 'angP']), dove: 'atl', fase: 0, scad: G.min + (urg ? 12 : 20), urg, avviso: 'ATL in arrivo: ' + cosa }); },
   ritiroVassoi: () => nuovoTask({ tipo: 'spar', titolo: 'Ritiro vassoi', dove: 'atrio', ritirate: new Set(), scad: 360, avviso: 'Ore 13:15: ritiro vassoi' })
 });
 // Turno del mattino 7:45–13:45 (minuti dall'inizio)
@@ -333,7 +333,7 @@ function azioniDisponibili() {
     if (t.fase === 0 && id === 'atl') A.push({ l: 'Libera l\'ATL', f: () => {
       t.fase = 1; t.dove = t.a; Suono.play('atlLibera');
       inv.pacchi = inv.pacchi.concat([{ k: 'atl', n: t.cosa, a: t.a, t }]);
-      FB.say(t.cosa + ': portala in ' + LOC[t.a].nome.toLowerCase(), t.a);
+      FB.say((t.cosa.startsWith('Farmaci') ? 'Farmaci urgenti: portali' : 'Documenti: portali') + ' in ' + LOC[t.a].nome.toLowerCase(), t.a);
     } });
   });
   taskAperti('te').forEach(t => {
