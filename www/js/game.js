@@ -11,15 +11,15 @@ function vista() { return VISTE.includes(prefs.vista) ? prefs.vista : 'mappa'; }
 function salvaPrefs() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(prefs)); } catch (e) { } }
 
 const PG = { massimiliano: 'Massimiliano', gioia: 'Gioia', giuseppe: 'Giuseppe' };
-const POSE = ['fermo', 'cammina_dx_a', 'cammina_dx_b', 'verso_di_noi', 'di_spalle', 'corre', 'spinge_carrello', 'vassoi', 'lenzuola', 'consegna', 'riceve', 'saluta', 'pollice_su', 'orologio', 'cartellina', 'festa', 'servizio', 'cammina_sx', 'tende', 'tiene_pacco'];
+const POSE = ['fermo', 'cammina_dx_a', 'cammina_dx_b', 'verso_di_noi', 'di_spalle', 'corre', 'spinge_carrello', 'vassoi', 'lenzuola', 'consegna', 'riceve', 'saluta', 'pollice_su', 'orologio', 'cartellina', 'festa', 'servizio', 'cammina_sx', 'tende', 'tiene_pacco', 'cart_cammina', 'cart_porge', 'cart_tiene'];
 const CW = 100, CH = 120;
 const sheets = {};
 // foglio a 5 righe: le 16 pose + servizio (vassoio tè/caffè/camomilla), cammina a sinistra, mani tese, tiene il pacco
 for (const k in ASSETS.sheet) {
-  const c = document.createElement('canvas'); c.width = 400; c.height = 600; c.complete = false; sheets[k] = c;
-  const a = new Image(), b = new Image(); let n = 0;
-  const ok = () => { if (++n < 2) return; const g = c.getContext('2d'); g.drawImage(a, 0, 0); g.drawImage(b, 0, 480, 400, 120); c.complete = true; };
-  a.onload = ok; b.onload = ok; a.src = ASSETS.sheet[k]; b.src = (ASSETS.riga5 || {})[k] || ASSETS.sheet[k];
+  const c = document.createElement('canvas'); c.width = 400; c.height = 720; c.complete = false; sheets[k] = c;
+  const src = [ASSETS.sheet[k], (ASSETS.riga5 || {})[k], (ASSETS.riga6 || {})[k]], im = []; let n = 0;
+  const ok = () => { if (++n < src.length) return; const g = c.getContext('2d'); g.drawImage(im[0], 0, 0); if (im[1].naturalWidth) g.drawImage(im[1], 0, 480, 400, 120); if (im[2].naturalWidth) g.drawImage(im[2], 0, 600, 400, 120); c.complete = true; };
+  src.forEach((u, i) => { im[i] = new Image(); im[i].onload = im[i].onerror = ok; im[i].src = u || ASSETS.sheet[k]; });
 }
 
 const $ = id => document.getElementById(id);
@@ -703,6 +703,7 @@ function posaGiocatore(lato) {
     if (inv.carrello) return ['spinge_carrello', P.dir === 'sx', bob];
     if (inv.biancheria > 0 || inv.monouso > 0) return ['lenzuola', P.dir === 'sx', bob];
     if (inv.vassoio || inv.pacchi.length) return ['vassoi', P.dir === 'sx', bob];
+    if (inv.farmaco && inv.farmaco.cosa === 'Cartella') return ['cart_cammina', P.dir !== 'sx', bob];
     if (taskAperti('prel').length) return ['corre', P.dir === 'sx', bob];
     if (!lato && P.dir === 'su') return ['di_spalle', false, bob];
     if (!lato && P.dir === 'giu') return ['verso_di_noi', false, bob];
@@ -924,19 +925,19 @@ function disegnaViaggio() {
   const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
   const XA = 150, XB = 254;                       // dove si incontrano, uno di fronte all'altro
   if (v.t && v.t.verso === 'ritira' && t >= 0.22) {           // ritiro: il collega ti porta il pacco
-    const chi = PG[v.who], cosa = v.t.cosa.toLowerCase();
+    const chi = PG[v.who], cosa = v.t.cosa.toLowerCase(), cart = cosa === 'cartella';
     if (t < 0.6) {
       $('vTxt').textContent = 'Vi venite incontro…';
       const k = (t - 0.22) / 0.38;
       sprite(prefs.pg, passo ? 'cammina_dx_a' : 'cammina_dx_b', lerp(40, XA, k), 166, 150, false, c);
-      sprite(v.who, 'tiene_pacco', lerp(370, XB, k), 166 + (passo ? 0 : -3), 150, false, c);
+      sprite(v.who, cart ? 'cart_cammina' : 'tiene_pacco', lerp(370, XB, k), 166 + (passo ? 0 : -3), 150, false, c);
     } else if (t < 0.78) {
       $('vTxt').textContent = chi + ' ti dà la ' + (cosa === 'cartella' ? 'cartella' : 'scatola del farmaco');
       sprite(prefs.pg, 'tende', XA, 166, 150, true, c);
-      sprite(v.who, 'riceve', XB, 166, 150, false, c);
+      sprite(v.who, cart ? 'cart_porge' : 'riceve', XB, 166, 150, false, c);
     } else {
       $('vTxt').textContent = (cosa === 'cartella' ? 'Cartella ritirata!' : 'Farmaco ritirato!');
-      sprite(prefs.pg, 'tiene_pacco', XA, 166, 150, true, c);
+      sprite(prefs.pg, cart ? 'cart_tiene' : 'tiene_pacco', XA, 166, 150, true, c);
       sprite(v.who, 'saluta', XB, 166, 150, false, c);
     }
     return;
