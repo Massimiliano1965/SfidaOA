@@ -47,11 +47,8 @@ const Colaz = (() => {
     const pool = mischia(letti.slice());
     pool.slice(0, L.dig).forEach(b => b.dig = true);
     pool.slice(L.dig, L.dig + L.diab).forEach(b => b.diab = true);
-    // diabetici da terapia: alcuni ancora in corso, alcuni già scaduti
-    pool.slice(L.dig + L.diab, L.dig + L.diab + L.temp).forEach((b, i) => {
-      const scaduto = i < L.scad, d = new Date(oggi); d.setDate(d.getDate() + (scaduto ? -1 - Math.floor(Math.random() * 2) : Math.floor(Math.random() * 3)));
-      b.temp = gg(d); b.diab = !scaduto;
-    });
+    // il foglio è sempre aggiornato: chi è diabetico anche solo per la terapia compare tra i diabetici
+    pool.slice(L.dig + L.diab, L.dig + L.diab + L.temp).forEach(b => b.diab = true);
     letti.forEach(b => { b.digIniz = b.dig; b.diabIniz = b.diab; });
     const pari = oggi.getDate() % 2 === 0, giro = letti.map(b => b.n); if (pari) giro.reverse();
     S = { liv: livKey, L, letti, giro, pos: 0, min: INIZIO, punti: 0, err: 0, giusti: 0, errSegni: 0, attesa: [], vassoio: [], eventi: [], fase: 'foglio', pausa: false, qui: giro[0], log: [], pari };
@@ -67,7 +64,7 @@ const Colaz = (() => {
     const rec = prefs.recordColaz || {};
     Object.keys(LIV).forEach((k, i) => {
       const v = LIV[k], b = document.createElement('button'); b.className = 'liv';
-      b.innerHTML = '<div class="n">' + (i + 1) + '</div><div><div class="t">' + v.nome + '</div><div class="s">' + (v.letti === 24 ? 'Solo gastro, 24 letti' : '48 letti') + (v.temp ? ' · Diabetici da terapia' : '') + (rec[k] ? ' · Record ' + rec[k] : '') + '</div></div>';
+      b.innerHTML = '<div class="n">' + (i + 1) + '</div><div><div class="t">' + v.nome + '</div><div class="s">' + (v.letti === 24 ? 'Solo gastro, 24 letti' : '48 letti') + (v.eventi > 2 ? ' · Più chiamate' : '') + (rec[k] ? ' · Record ' + rec[k] : '') + '</div></div>';
       b.onclick = () => { Suono.sblocca(); nuovo(k); mostraFoglio(); };
       L.appendChild(b);
     });
@@ -76,9 +73,8 @@ const Colaz = (() => {
 
   function mostraFoglio() {
     fase('czFoglio');
-    const dig = S.letti.filter(b => b.dig).map(b => b.n), diab = S.letti.filter(b => b.diab && !b.temp).map(b => b.n), tmp = S.letti.filter(b => b.temp);
+    const dig = S.letti.filter(b => b.dig).map(b => b.n), diab = S.letti.filter(b => b.diab).map(b => b.n);
     let h = '<div class="czLista"><div><b>Digiuni:</b> ' + dig.join(', ') + '</div><div><b>Diabetici:</b> ' + diab.join(', ') + '</div>';
-    if (tmp.length) h += '<div><b>Glicemia alta da terapia:</b> ' + tmp.map(b => b.n + ' (fino al ' + b.temp + ')').join(', ') + '</div>';
     h += '<div class="mut">Oggi è ' + gg(oggi) + ' · Giorno ' + (S.pari ? 'pari: parti dal letto ' + S.L.letti : 'dispari: parti dal letto 1') + '</div></div>';
     S.lista = h; $('czElenco').innerHTML = h;
     disegnaGriglia();
@@ -131,8 +127,8 @@ const Colaz = (() => {
     $('czOra').textContent = hhmm(S.min); $('czPunti').textContent = S.punti;
     // lista attaccata al carrello: digiuni e diabetici sempre in vista, il letto attuale evidenziato
     const num = x => x.n === S.qui ? '<u>' + x.n + '</u>' : x.n;
-    const dig = S.letti.filter(x => x.digIniz).map(num), dia = S.letti.filter(x => x.diabIniz && !x.temp).map(num), tmp = S.letti.filter(x => x.temp).map(x => num(x) + ' (' + x.temp + ')');
-    $('czStrip').innerHTML = '<div><b class="g">Digiuni</b> ' + (dig.join(' · ') || '—') + '</div><div><b class="d">Diabetici</b> ' + (dia.concat(tmp).join(' · ') || '—') + '</div>';
+    const dig = S.letti.filter(x => x.digIniz).map(num), dia = S.letti.filter(x => x.diabIniz).map(num);
+    $('czStrip').innerHTML = '<div><b class="g">Digiuni</b> ' + (dig.join(' · ') || '—') + '</div><div><b class="d">Diabetici</b> ' + (dia.join(' · ') || '—') + '</div>';
     $('czN').textContent = 'Letto ' + b.n;
     $('czSegni').innerHTML = (b.segno === 'G' ? '<span class="czM g">Digiuno</span>' : '') + (b.segno === 'D' ? '<span class="czM d">Diabetico</span>' : '') + (inAttesa ? '<span class="czM a">' + inAttesa.perche + '</span>' : '');
     $('czOrd').innerHTML = b.ord.map(k => '<span class="czC">' + ING[k][1] + ' ' + ING[k][0] + '</span>').join('');
