@@ -1054,11 +1054,17 @@ function costruisciScelta() {
   });
 }
 function costruisciLivelli() {
-  const L = $('livList'); L.innerHTML = '<h2>Livelli</h2>';
+  const L = $('livList'); L.innerHTML = '';
+  const h = document.createElement('h2'); h.style.userSelect = 'none'; h.textContent = prefs.tuttiLiv ? 'Livelli · Tutti aperti' : 'Livelli'; L.appendChild(h);
+  let tocchi = 0, tt = 0;   // 5 tocchi rapidi sul titolo: apre tutti i livelli
+  h.onclick = () => { clearTimeout(tt); tt = setTimeout(() => { tocchi = 0; }, 900); if (++tocchi < 5) return; tocchi = 0; prefs.tuttiLiv = !prefs.tuttiLiv; salvaPrefs(); Suono.sblocca(); Suono.play(prefs.tuttiLiv ? 'giro' : 'tocco'); costruisciLivelli(); };
+  // [numero, titolo, descrizione, pronto (già giocabile)]
   const liv = [['1', 'Turno pomeridiano', '14:30–20:30 · Il più tranquillo', true], ['2', 'Turno mattutino', 'Colazione, prelievi, diete, posta', false], ['3', 'Mattino pieno', 'Cartelle e farmacia dimissioni', false], ['4', 'Mattino intenso', 'Centro stampa e riparazioni', false], ['5', 'Master', 'Stupefacenti ed emergenza acqua', false]];
-  liv.forEach(([n, t, s, ok]) => {
+  liv.forEach(([n, t, s, pronto], i) => {
+    const aperto = i === 0 || prefs.tuttiLiv || (prefs.record['l' + i] || 0) > 0, ok = aperto && pronto;
     const b = document.createElement('button'); b.className = 'liv' + (ok ? '' : ' lock');
-    b.innerHTML = '<div class="n">' + n + '</div><div><div class="t">' + t + '</div><div class="s">' + (ok ? s + (prefs.record.l1 ? ' · Record ' + prefs.record.l1 : '') : 'Presto') + '</div></div>';
+    const rec = prefs.record['l' + n];
+    b.innerHTML = '<div class="n">' + n + '</div><div><div class="t">' + t + '</div><div class="s">' + (ok ? s + (rec ? ' · Record ' + rec : '') : aperto ? 'In arrivo' : 'Bloccato') + '</div></div>';
     if (ok) b.onclick = avviaGioco;
     L.appendChild(b);
   });
