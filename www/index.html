@@ -130,6 +130,8 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 .czC{background:rgba(0,0,0,.08);border-radius:8px;padding:2px 7px;font-size:14px;font-weight:600;white-space:nowrap;height:24px;line-height:20px;box-sizing:border-box}
 .czM{border-radius:8px;padding:2px 7px;font-size:13px;font-weight:800;color:#fff;margin-left:2px;white-space:nowrap}
 .czM.g{background:#c0563f}.czM.d{background:#2f73b8}.czM.a{background:#8a5a2b}
+#czStrip{height:44px;flex:none;margin:6px 8px 0;background:#f4efe3;color:#26323a;border-radius:10px;padding:3px 10px;font-size:14px;line-height:19px;box-sizing:border-box;overflow:hidden}
+#czStrip div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#czStrip b{display:inline-block;width:72px;font-size:13px}#czStrip b.g{color:#c0563f}#czStrip b.d{color:#2f73b8}#czStrip u{background:#26323a;color:#fff;text-decoration:none;border-radius:4px;padding:0 4px}
 #czVass{height:64px;flex:none;margin:6px 8px;border:2px dashed #5b7a86;border-radius:12px;padding:4px 6px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;overflow:hidden;box-sizing:border-box;font-size:14px}
 #czVass .czC{background:#24566a;color:#fff}
 #czTasti{flex:1 0 auto;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(34px,1fr);gap:5px;padding:0 8px}
@@ -245,6 +247,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
       <button class="ib" id="czPausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
     </div>
     <div class="czBar"><i id="czProg"></i></div>
+    <div id="czStrip"></div>
     <div id="czAttesa"></div>
     <div id="czCard">
       <canvas id="czAv" width="100" height="120"></canvas>

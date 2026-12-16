@@ -52,6 +52,7 @@ const Colaz = (() => {
       const scaduto = i < L.scad, d = new Date(oggi); d.setDate(d.getDate() + (scaduto ? -1 - Math.floor(Math.random() * 2) : Math.floor(Math.random() * 3)));
       b.temp = gg(d); b.diab = !scaduto;
     });
+    letti.forEach(b => { b.digIniz = b.dig; b.diabIniz = b.diab; });
     const pari = oggi.getDate() % 2 === 0, giro = letti.map(b => b.n); if (pari) giro.reverse();
     S = { liv: livKey, L, letti, giro, pos: 0, min: INIZIO, punti: 0, err: 0, giusti: 0, errSegni: 0, attesa: [], vassoio: [], eventi: [], fase: 'foglio', pausa: false, qui: giro[0], log: [], pari };
     // eventi durante il giro: a che punto del giro scattano
@@ -128,6 +129,10 @@ const Colaz = (() => {
   function aggiornaGiro() {
     const b = letto(S.qui), inAttesa = S.attesa.find(a => a.n === S.qui);
     $('czOra').textContent = hhmm(S.min); $('czPunti').textContent = S.punti;
+    // lista attaccata al carrello: digiuni e diabetici sempre in vista, il letto attuale evidenziato
+    const num = x => x.n === S.qui ? '<u>' + x.n + '</u>' : x.n;
+    const dig = S.letti.filter(x => x.digIniz).map(num), dia = S.letti.filter(x => x.diabIniz && !x.temp).map(num), tmp = S.letti.filter(x => x.temp).map(x => num(x) + ' (' + x.temp + ')');
+    $('czStrip').innerHTML = '<div><b class="g">Digiuni</b> ' + (dig.join(' · ') || '—') + '</div><div><b class="d">Diabetici</b> ' + (dia.concat(tmp).join(' · ') || '—') + '</div>';
     $('czN').textContent = 'Letto ' + b.n;
     $('czSegni').innerHTML = (b.segno === 'G' ? '<span class="czM g">Digiuno</span>' : '') + (b.segno === 'D' ? '<span class="czM d">Diabetico</span>' : '') + (inAttesa ? '<span class="czM a">' + inAttesa.perche + '</span>' : '');
     $('czOrd').innerHTML = b.ord.map(k => '<span class="czC">' + ING[k][1] + ' ' + ING[k][0] + '</span>').join('');
