@@ -518,6 +518,31 @@ function passo(dt) {
   if (G.min >= 360) fineTurno();
 }
 
+/* ===== Luce del giorno: alba → mezzogiorno (mattino), pomeriggio → tramonto (pomeriggio) ===== */
+const LUCE = [
+  // ora, cielo, sole, intensità, altezza del sole 0..1, notte 0..1, calore 0..1
+  [5 * 60 + 30, '#1c2347', '#ff9a6a', 0.10, 0.00, 1.0, 0.0],
+  [6 * 60 + 15, '#f0a07c', '#ffb07a', 0.36, 0.10, 0.35, 0.8],
+  [7 * 60 + 30, '#cfe1f0', '#fff0dc', 0.58, 0.45, 0.0, 0.1],
+  [12 * 60, '#dde9f3', '#ffffff', 0.75, 1.00, 0.0, 0.0],
+  [16 * 60, '#e3e2d6', '#fff1d6', 0.66, 0.60, 0.0, 0.15],
+  [18 * 60 + 30, '#f2c98e', '#ffcf8a', 0.52, 0.30, 0.0, 0.6],
+  [19 * 60 + 45, '#e8835a', '#ff8450', 0.32, 0.08, 0.2, 1.0],
+  [20 * 60 + 30, '#2e3563', '#7a7fc0', 0.08, 0.00, 0.85, 0.2],
+  [21 * 60 + 30, '#161c3a', '#5a5f9a', 0.04, 0.00, 1.0, 0.0]
+];
+function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function oraDelGioco() { return (G && G.inizio !== undefined ? G.inizio : 14 * 60 + 30) + (G ? G.min : 0); }
+function luceDelGiorno(t) {
+  if (t === undefined) t = oraDelGioco();
+  let i = 0; while (i < LUCE.length - 2 && t > LUCE[i + 1][0]) i++;
+  const a = LUCE[i], b = LUCE[i + 1], k = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])));
+  const mix = (x, y) => x + (y - x) * k, mixC = (x, y) => { const p = hexRgb(x), q = hexRgb(y); return [0, 1, 2].map(j => Math.round(mix(p[j], q[j]))); };
+  return { cielo: mixC(a[1], b[1]), sole: mixC(a[2], b[2]), int: mix(a[3], b[3]), alt: mix(a[4], b[4]), notte: mix(a[5], b[5]), calore: mix(a[6], b[6]),
+    az: Math.max(-1.3, Math.min(1.3, (t - 12 * 60) / (8 * 60) * Math.PI / 2)) };
+}
+const rgbS = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a === undefined ? 1 : a) + ')';
+
 /* ===== Disegno ===== */
 const cv = $('mappa'), cx = cv.getContext('2d');
 let scala = 1, offX = 0, offY = 0;
@@ -604,6 +629,9 @@ function disegna() {
   if (G.npc) sprite(G.npc.who, G.npc.pose, 112, 480, 38, false);
   // giocatore
   if (!G.viaggio) { const [pose, flip, bob] = posaGiocatore(); sprite(prefs.pg, pose, G.p.pos[0], G.p.pos[1] + bob, 44, flip); }
+  const lu = luceDelGiorno();
+  if (lu.calore > 0.05) { cx.fillStyle = 'rgba(255,140,60,' + (lu.calore * 0.16).toFixed(3) + ')'; cx.fillRect(-60, -60, W + 120, H + 120); }
+  if (lu.notte > 0.05) { cx.fillStyle = 'rgba(12,16,48,' + (lu.notte * 0.42).toFixed(3) + ')'; cx.fillRect(-60, -60, W + 120, H + 120); }
 }
 function tazza(x, y) {
   cx.fillStyle = '#f2b84b'; cx.beginPath(); cx.arc(x, y, 9, 0, 7); cx.fill();
@@ -670,7 +698,9 @@ function disegnaCorridoio() {
   c.fillStyle = '#16404f'; c.fillRect(0, fy - 290, W2, 290);
   c.fillStyle = '#0e2c38'; c.fillRect(0, fy - 92, W2, 7);
   c.fillStyle = '#0f3442'; c.fillRect(0, 44, W2, 34);
-  for (let k = -1; k < W2 / 180 + 2; k++) { const x = k * 180 - (((px * 0.9 % 180) + 180) % 180) + 90; c.fillStyle = '#e9f3d8'; rr(x - 34, 70, 68, 8, 4); c.fill(); c.fillStyle = 'rgba(233,243,216,.06)'; c.beginPath(); c.moveTo(x - 34, 78); c.lineTo(x + 34, 78); c.lineTo(x + 80, fy - 290); c.lineTo(x - 80, fy - 290); c.closePath(); c.fill(); }
+  const lu = luceDelGiorno();
+  for (let k = -1; k < W2 / 180 + 2; k++) { const x = k * 180 - (((px * 0.9 % 180) + 180) % 180); c.fillStyle = '#0e2c38'; c.fillRect(x - 46, 94, 92, 58); c.fillStyle = rgbS(lu.cielo); c.fillRect(x - 42, 98, 84, 50); c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(x - 1, 98, 2, 50); if (lu.notte > 0.4) { c.fillStyle = 'rgba(255,255,255,.8)'; [[-30, 108], [18, 118], [-6, 130], [30, 104]].forEach(([sx, sy]) => c.fillRect(x + sx, sy, 2, 2)); } }
+  for (let k = -1; k < W2 / 180 + 2; k++) { const x = k * 180 - (((px * 0.9 % 180) + 180) % 180) + 90; c.fillStyle = lu.notte > 0.3 ? '#ffe6a8' : '#e9f3d8'; rr(x - 34, 70, 68, 8, 4); c.fill(); c.fillStyle = 'rgba(255,236,190,' + (0.06 + 0.14 * lu.notte).toFixed(3) + ')'; c.beginPath(); c.moveTo(x - 34, 78); c.lineTo(x + 34, 78); c.lineTo(x + 80, fy - 290); c.lineTo(x - 80, fy - 290); c.closePath(); c.fill(); }
   c.fillStyle = '#1b4556'; c.fillRect(0, fy, W2, Hh - fy);
   c.strokeStyle = '#24576a'; c.lineWidth = 1;
   for (let k = -2; k < W2 / 60 + 2; k++) { const x = k * 60 - (((px % 60) + 60) % 60); c.beginPath(); c.moveTo(x, fy); c.lineTo(x - 30, Hh); c.stroke(); }
