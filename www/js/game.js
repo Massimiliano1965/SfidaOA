@@ -224,7 +224,7 @@ const EV = {
   farmOMag: () => Math.random() < 0.5 ? arrivaFarmacia() : nuovoTask({ tipo: 'merce', titolo: 'Carrello magazzino', dove: 'atrio', carrelli: [{ n: 'Carrello magazzino', to: 'mono' }], fatti: 0, scad: 150, avviso: 'Carrello magazzino in atrio' }),
   parte: () => { const l = 1 + Math.floor(Math.random() * 48); nuovoTask({ tipo: 'parte', titolo: 'Vassoio da parte', dove: 'tis', letto: l, scad: 95, avviso: 'Letto ' + l + ' rientrato dalla visita' }); },
   prelievo: a => prelievo(a[0], a[1]),
-  merenda: () => nuovoTask({ tipo: 'te', titolo: 'Merenda tè e caffè', dove: 'tis', servite: new Set(), scad: 125, avviso: 'Ore 16:00: merenda' }),
+  merenda: () => nuovoTask({ tipo: 'te', titolo: 'Merenda: tè, caffè, camomilla', dove: 'tis', servite: new Set(), scad: 125, avviso: 'Ore 16:00: merenda' }),
   caffe: () => { G.gentile.push({ tipo: 'caffe', loc: 'tis', fino: 180, fatto: false }); },
   biancExtra: () => { const c = rnd(CAMERE); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: 175, avviso: c.nome + ' chiede biancheria' }); },
   cardiologia: () => nuovoTask({ tipo: 'rep', titolo: 'Farmaco in Cardiologia', dove: 'angG', fase: 0, scad: 225, avviso: 'Farmaco da portare in Cardiologia' }),
@@ -341,7 +341,7 @@ function arrivo(id) {
     // carrelli
     if (inv.carrello === 'te') {
       const t = taskAperti('te')[0];
-      if (t && !t.servite.has(id)) { t.servite.add(id); t0 += 0.3; fp = 'servizio'; FB.add('te', 1, n => 'Tè servito in ' + plur(n, 'camera', 'camere'), id, { suono: 'consegna' }); if (t.servite.size === 24) { FB.flush('te'); FB.say('Riporta il carrello in tisaneria', 'tis'); } }
+      if (t && !t.servite.has(id)) { t.servite.add(id); t0 += 0.3; fp = 'servizio'; FB.add('te', 1, n => 'Merenda servita in ' + plur(n, 'camera', 'camere'), id, { suono: 'consegna' }); if (t.servite.size === 24) { FB.flush('te'); FB.say('Riporta il carrello in tisaneria', 'tis'); } }
     }
     if (inv.carrello === 'cena' && G.cena) {
       const c = G.cena; let n = 0;
@@ -791,7 +791,7 @@ function aggiornaUI() {
   // inventario
   const inv = G.inv, ch = [];
   if (inv.carrello === 'cena' && G.cena) ch.push('Carrello cena ' + G.cena.sulCarrello.size);
-  if (inv.carrello === 'te') ch.push('Carrello tè');
+  if (inv.carrello === 'te') ch.push('Carrello merenda');
   if (inv.carrello === 'spar') ch.push('Carrello sparecchio');
   if (inv.carrello === 'merce' && inv.merce) ch.push(inv.merce.vuoto ? 'Carrello vuoto' : inv.merce.c.n);
   if (inv.biancheria) ch.push('Biancheria ' + inv.biancheria);
