@@ -10,11 +10,11 @@ const Colaz = (() => {
   const ING = {
     te: ['Tè', '🍵', 'b'], caffe: ['Caffè', '☕', 'b'], latte: ['Latte', '🥛', 'b'], cafflatte: ['Caffellatte', '☕', 'b'], camo: ['Camomilla', '🌼', 'b'], acqua: ['Acqua calda', '💧', 'b'],
     zucchero: ['Zucchero', '<b class="bz"></b>', 'z'], dolcif: ['Dolcificante', '<b class="bz d"></b>', 'z'], limone: ['Limone', '🍋', 'z'],
-    fette: ['Fette', '🍞', 'c'], integrali: ['Fette integrali', '🍞', 'c'], biscotti: ['Biscotti', '🍪', 'c'], frollini: ['Frollini', '🍪', 'c'], secchi: ['Biscotti secchi', '🍪', 'c'],
-    marmellata: ['Marmellata', '🍯', 'x'], yogurt: ['Yogurt', '🥣', 'x'], frutta: ['Frutta', '🍎', 'x'], fruttino: ['Fruttino', '🧃', 'x']
+    fette: ['Fette', '🍞', 'c'], integrali: ['Fette integrali', '🍞', 'c'], biscotti: ['Biscotti', '🍪', 'c'], secchi: ['Biscotti secchi', '🍪', 'c'],
+    marmellata: ['Marmellata', '🍯', 'x'], yogurt: ['Yogurt', '🥣', 'x'], frutta: ['Frutta', '🍎', 'x'], fruttino: ['Fruttino', '🧃', 'x'], sacchetto: ['Sacchetto aggiuntivo', '🛍️', 'x']
   };
   const BEV = ['te', 'caffe', 'latte', 'cafflatte', 'camo', 'acqua'];
-  const PANE = ['fette', 'integrali'], BISC = ['biscotti', 'frollini', 'secchi'];
+  const PANE = ['fette', 'integrali'], BISC = ['biscotti', 'secchi'];
   const LIV = {
     facile: { nome: 'Facile', letti: 24, dig: 3, diab: 2, temp: 0, scad: 0, eventi: 1, extra: 0.15 },
     normale: { nome: 'Normale', letti: 48, dig: 5, diab: 4, temp: 2, scad: 0, eventi: 2, extra: 0.3 },
@@ -37,6 +37,7 @@ const Colaz = (() => {
     else if (r < 0.9) o.push(rnd(BISC));
     if (Math.random() < L.extra * 0.4) o.push('yogurt');
     if (Math.random() < L.extra * 0.5) o.push(rnd(['frutta', 'fruttino']));
+    if (Math.random() < 0.12) o.push('sacchetto');   // preparato in cucina: va solo messo sul vassoio
     return o;
   }
 
