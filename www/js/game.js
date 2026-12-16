@@ -11,10 +11,16 @@ function vista() { return VISTE.includes(prefs.vista) ? prefs.vista : 'mappa'; }
 function salvaPrefs() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(prefs)); } catch (e) { } }
 
 const PG = { massimiliano: 'Massimiliano', gioia: 'Gioia', giuseppe: 'Giuseppe' };
-const POSE = ['fermo', 'cammina_dx_a', 'cammina_dx_b', 'verso_di_noi', 'di_spalle', 'corre', 'spinge_carrello', 'vassoi', 'lenzuola', 'consegna', 'riceve', 'saluta', 'pollice_su', 'orologio', 'cartellina', 'festa'];
+const POSE = ['fermo', 'cammina_dx_a', 'cammina_dx_b', 'verso_di_noi', 'di_spalle', 'corre', 'spinge_carrello', 'vassoi', 'lenzuola', 'consegna', 'riceve', 'saluta', 'pollice_su', 'orologio', 'cartellina', 'festa', 'servizio'];
 const CW = 100, CH = 120;
 const sheets = {};
-for (const k in ASSETS.sheet) { const im = new Image(); im.src = ASSETS.sheet[k]; sheets[k] = im; }
+// foglio a 5 righe: le 16 pose + la posa «servizio» (vassoio con tè, caffè e camomilla)
+for (const k in ASSETS.sheet) {
+  const c = document.createElement('canvas'); c.width = 400; c.height = 600; c.complete = false; sheets[k] = c;
+  const a = new Image(), b = new Image(); let n = 0;
+  const ok = () => { if (++n < 2) return; const g = c.getContext('2d'); g.drawImage(a, 0, 0); g.drawImage(b, 0, 480, 100, 120); c.complete = true; };
+  a.onload = ok; b.onload = ok; a.src = ASSETS.sheet[k]; b.src = (ASSETS.servizio || {})[k] || ASSETS.sheet[k];
+}
 
 const $ = id => document.getElementById(id);
 function fmtOra(min) { const t = Math.floor(14 * 60 + 30 + min); return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
@@ -303,7 +309,7 @@ function azioniDisponibili() {
 }
 
 function arrivo(id) {
-  const loc = LOC[id], inv = G.inv; let t0 = 0;
+  const loc = LOC[id], inv = G.inv; let t0 = 0, fp = 'consegna';
   // pacchi
   if (inv.pacchi.length) {
     const qui = inv.pacchi.filter(p => p.a === id);
@@ -319,7 +325,7 @@ function arrivo(id) {
     [['lenz', 'biancheria', 'cambio letto', 'cambi letto'], ['mono', 'monouso', 'kit monouso', 'kit monouso']].forEach(([tipo, k, s, p]) => {
       taskAperti(tipo).forEach(t => {
         if (inv[k] > 0 && t.targets.has(id)) {
-          t.targets.delete(id); inv[k]--; t0 += 0.3;
+          t.targets.delete(id); inv[k]--; t0 += 0.3; if (k === 'biancheria') fp = 'lenzuola';
           FB.add(tipo, 1, n => 'Consegnati ' + plur(n, s, p), id, { suono: 'consegna' });
           if (t.targets.size === 0) { FB.flush(tipo); chiudiTask(t, t.bonus); Suono.play('giro'); FB.say(t.titolo + ' completato', id); }
         }
@@ -327,7 +333,7 @@ function arrivo(id) {
     });
     // vassoio singolo
     if (inv.vassoio && loc.letti.includes(inv.vassoio.letto)) {
-      const v = inv.vassoio; inv.vassoio = null; t0 += 0.3;
+      const v = inv.vassoio; inv.vassoio = null; t0 += 0.3; fp = 'vassoi';
       if (v.extra && G.cena) { G.cena.serviti.add(v.letto); }
       chiudiTask(v.task, 0); Suono.play('consegna'); FB.say('Vassoio al letto ' + v.letto, id);
       if (v.extra) controllaCena();
@@ -335,7 +341,7 @@ function arrivo(id) {
     // carrelli
     if (inv.carrello === 'te') {
       const t = taskAperti('te')[0];
-      if (t && !t.servite.has(id)) { t.servite.add(id); t0 += 0.3; FB.add('te', 1, n => 'Tè servito in ' + plur(n, 'camera', 'camere'), id, { suono: 'consegna' }); if (t.servite.size === 24) { FB.flush('te'); FB.say('Riporta il carrello in tisaneria', 'tis'); } }
+      if (t && !t.servite.has(id)) { t.servite.add(id); t0 += 0.3; fp = 'servizio'; FB.add('te', 1, n => 'Tè servito in ' + plur(n, 'camera', 'camere'), id, { suono: 'consegna' }); if (t.servite.size === 24) { FB.flush('te'); FB.say('Riporta il carrello in tisaneria', 'tis'); } }
     }
     if (inv.carrello === 'cena' && G.cena) {
       const c = G.cena; let n = 0;
@@ -345,12 +351,12 @@ function arrivo(id) {
         if (!c.daServire.has(l)) { c.errati++; errore('Vassoio errato: letto ' + l, id); }
         else { c.serviti.add(l); n++; }
       });
-      if (n) { t0 += 0.4; FB.add('cena', n, k => 'Distribuiti ' + plur(k, 'vassoio', 'vassoi'), id, { suono: 'consegna' }); }
+      if (n) { t0 += 0.4; fp = 'vassoi'; FB.add('cena', n, k => 'Distribuiti ' + plur(k, 'vassoio', 'vassoi'), id, { suono: 'consegna' }); }
       controllaCena();
     }
     if (inv.carrello === 'spar') {
       const t = taskAperti('spar')[0];
-      if (t && !t.ritirate.has(id)) { t.ritirate.add(id); t0 += 0.3; FB.add('spar', 2, n => 'Ritirati ' + plur(n, 'vassoio', 'vassoi'), id, { suono: 'presa' }); if (t.ritirate.size === 24) { FB.flush('spar'); FB.say('Riporta il carrello in atrio', 'atrio'); } }
+      if (t && !t.ritirate.has(id)) { t.ritirate.add(id); t0 += 0.3; fp = 'vassoi'; FB.add('spar', 2, n => 'Ritirati ' + plur(n, 'vassoio', 'vassoi'), id, { suono: 'presa' }); if (t.ritirate.size === 24) { FB.flush('spar'); FB.say('Riporta il carrello in atrio', 'atrio'); } }
     }
   }
   // carrelli da svuotare
@@ -367,7 +373,7 @@ function arrivo(id) {
   if (id === 'tis' && inv.carrello === 'te') { const t = taskAperti('te')[0]; if (t && t.servite.size === 24) { inv.carrello = null; chiudiTask(t, 0); Suono.play('giro'); FB.say('Merenda completata', 'tis'); } }
   if (id === 'atrio' && inv.carrello === 'cena' && G.cena && G.cena.finito) { inv.carrello = null; const t = taskAperti('cena')[0]; const pulita = G.cena.errati === 0; if (t) chiudiTask(t, pulita ? 30 : 0); Suono.play('giro'); FB.say(pulita ? 'Cena perfetta: nessun vassoio errato' : 'Cena completata', 'atrio'); }
   if (id === 'atrio' && inv.carrello === 'spar') { const t = taskAperti('spar')[0]; if (t && t.ritirate.size === 24) { inv.carrello = null; chiudiTask(t, 0); Suono.play('giro'); FB.say('Sparecchio completato', 'atrio'); } }
-  if (t0 > 0) { G.busy += t0; G.p.flash = 0.7; G.p.flashPose = 'consegna'; }
+  if (t0 > 0) { G.busy += t0; G.p.flash = 0.7; G.p.flashPose = fp; }
   segnaUI();
 }
 function controllaCena() {
