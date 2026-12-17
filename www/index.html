@@ -164,6 +164,27 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 #tel .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
 #tel .tx b{font-size:16px}#tel .tx span{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #telOk{height:48px;padding:0 18px;border-radius:12px;background:#34a847;color:#fff;font-size:18px;font-weight:800;flex:none}
+/* 3D in orizzontale sul telefono: tutto schermo, compiti piccoli e trasparenti a destra */
+@media (orientation:landscape) and (max-height:560px){
+  #gioco.v3.on{display:block}
+  #gioco.v3 #stage{position:absolute;inset:0}
+  #gioco.v3 #top{position:absolute;left:0;right:0;top:0;height:42px;z-index:7;background:rgba(13,37,48,.55)}
+  #gioco.v3 #top .ib{width:38px;height:34px}
+  #gioco.v3 #sotto{position:absolute;right:8px;top:48px;width:250px;height:auto;max-height:118px;overflow:hidden;z-index:6;background:rgba(13,37,48,.38);border-radius:12px;padding:6px !important;gap:4px}
+  #gioco.v3 #sotto.aperto{max-height:calc(100% - 140px);overflow:auto;background:rgba(13,37,48,.85)}
+  #gioco.v3 #inv{height:24px;cursor:pointer}
+  #gioco.v3 #inv::after{content:'▾';margin-left:auto;padding:0 6px;font-size:16px;color:#fff}
+  #gioco.v3 #sotto.aperto #inv::after{content:'▴'}
+  #gioco.v3 .tk{height:34px;background:rgba(27,69,86,.55)}
+  #gioco.v3 .tk .t1{font-size:13px}#gioco.v3 .tk .t2{font-size:11px}#gioco.v3 .tk .sc{font-size:12px;width:46px}
+  #gioco.v3 #sotto:not(.aperto) .tk:nth-child(n+3),#gioco.v3 #sotto:not(.aperto) .vuotoTk{display:none}
+  #gioco.v3 #azioni{left:auto !important;right:8px !important;top:auto !important;bottom:8px !important;width:250px}
+  #gioco.v3 #azioni .btn{min-height:48px;font-size:16px}
+  #gioco.v3 #tel{left:50%;right:auto;width:360px;margin-left:-180px;z-index:8;top:4px}
+  #gioco.v3 #mini3{top:48px !important;left:64px !important;width:calc(100% - 340px) !important}
+  #gioco.v3 #zoom3{left:8px;right:auto !important;top:48px !important}
+  #gioco.v3 #centra3{left:8px;right:auto !important;top:100px !important}
+}
 .ov{position:absolute;inset:0;background:rgba(5,15,20,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 .ov.on{display:flex}
 .card{background:var(--pan);border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:100%;display:flex;flex-direction:column;gap:10px}
@@ -306,7 +327,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <button class="indietro" data-back>‹ Indietro</button>
     <h2>Come si gioca</h2>
     <div class="viste" id="visteCome"></div>
-    <div>Tocca una camera o un servizio: il personaggio ci va da solo. Con il tasto in alto cambi vista quando vuoi: Mappa, Corridoio o Schede. Nel Corridoio tocca una porta o la barra in alto.</div>
+    <div>Tocca una camera o un servizio: il personaggio ci va da solo. Con il tasto in alto cambi vista quando vuoi: Mappa, Schede o 3D. Nel 3D il telefono si gira in orizzontale: muoviti col joystick e tocca i compiti a destra per aprirli.</div>
     <div>Arrivato, consegna da solo quello che serve. Le altre azioni compaiono come pulsanti grandi.</div>
     <div>Tocca un compito in basso per andare subito al posto giusto.</div>
     <div><b style="color:var(--cor)">Rosso</b> = urgente. <b style="color:var(--amb)">Giallo</b> = in ritardo.</div>

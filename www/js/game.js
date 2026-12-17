@@ -6,7 +6,8 @@ const SAVE_KEY = 'sfidaoa_v1';
 function caricaPrefs() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } }
 const prefs = Object.assign({ pg: 'massimiliano', vista: 'mappa', muto: false, vibra: true, record: {} }, caricaPrefs());
 if (prefs.schede) { prefs.vista = 'schede'; delete prefs.schede; }
-const VISTE = ['mappa', 'corridoio', 'schede', 'tre'], NOMI_VISTA = { mappa: 'Mappa', corridoio: 'Corridoio', schede: 'Schede', tre: '3D' };
+const VISTE = ['mappa', 'schede', 'tre'],   // corridoio tolto (il codice resta per un altro gioco)
+      NOMI_VISTA = { mappa: 'Mappa', corridoio: 'Corridoio', schede: 'Schede', tre: '3D' };
 function vista() { return VISTE.includes(prefs.vista) ? prefs.vista : 'mappa'; }
 function salvaPrefs() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(prefs)); } catch (e) { } }
 
@@ -978,7 +979,7 @@ function sottotitolo(t) {
 }
 function aggiornaSchede() {
   const P = G.p;
-  $('st1').textContent = P.path ? 'Verso ' + LOC[P.path.to].nome : (G.viaggio ? 'In Cardiologia' : P.loc ? LOC[P.loc].nome : 'In corridoio');
+  $('st1').textContent = P.path ? 'Verso ' + LOC[P.path.to].nome : (G.viaggio ? 'In ' + (G.viaggio.t.rep || 'Cardiologia') : P.loc ? LOC[P.loc].nome : 'In corridoio');
   $('st2').textContent = G.busy > 0 ? 'Al lavoro…' : (P.path ? '' : 'Tocca una destinazione');
   $('barraI').style.width = P.path ? Math.round(100 * P.path.prog / P.path.L) + '%' : '0%';
   const ob = obiettivi();
@@ -1173,6 +1174,7 @@ function fineTurno() {
 /* ===== Schermate e navigazione ===== */
 const pila = [];
 function vai(id, sostituisci) {
+  if (id !== 'gioco') orizzontale(false);
   document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
   if (sostituisci && pila.length) pila[pila.length - 1] = id; else pila.push(id);
   if (id === 'menu') { costruisciMenuPg(); pila.length = 1; pila[0] = 'menu'; aggiornaRiprendi(); costruisciViste('visteMenu', true); }
@@ -1252,9 +1254,24 @@ function applicaVista() {
     ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'
     : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg>';
   if (v === 'mappa' || v === 'corridoio') ridimensiona(); else posizionaAzioni();
+  $('gioco').classList.toggle('v3', v === 'tre');
+  orizzontale(v === 'tre' && $('gioco').classList.contains('on'));
   if (v === 'tre' && typeof ridimensionaTre === 'function') ridimensionaTre();
   segnaUI();
 }
+// 3D in orizzontale a schermo intero (solo telefono/tablet); le altre viste restano in verticale
+let orizOn = null;
+function orizzontale(on) {
+  if (!matchMedia('(pointer:coarse)').matches || on === orizOn) return;
+  orizOn = on;
+  try {
+    const de = document.documentElement;
+    if (on && !document.fullscreenElement && de.requestFullscreen) de.requestFullscreen().catch(() => { });
+    if (!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => { });
+    if (screen.orientation && screen.orientation.lock) screen.orientation.lock(on ? 'landscape' : 'portrait').catch(() => { });
+  } catch (e) { }
+}
+window.addEventListener('resize', () => { if (G && vista() === 'tre' && typeof ridimensionaTre === 'function') setTimeout(ridimensionaTre, 120); });
 function costruisciViste(boxId, scegli) {
   const box = $(boxId); box.innerHTML = '';
   VISTE.forEach(v => {
@@ -1278,6 +1295,7 @@ document.querySelectorAll('.riga').forEach(r => r.querySelector('.sw') && r.addE
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { Suono.sblocca(); vai(b.dataset.go); }));
 $('pgOk').onclick = () => { salvaPrefs(); vai('menu'); };
 $('telOk').onclick = rispondi;
+$('inv').onclick = () => { if ($('gioco').classList.contains('v3')) { $('sotto').classList.toggle('aperto'); Suono.play('tocco'); } };
 $('bVista').onclick = () => { let i = (VISTE.indexOf(vista()) + 1) % VISTE.length; if (VISTE[i] === 'tre' && typeof T3 !== 'undefined' && T3.fallito) i = 0; prefs.vista = VISTE[i]; salvaPrefs(); applicaVista(); FB.say('Vista: ' + NOMI_VISTA[vista()], null); };
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { Suono.sblocca(); indietro(); }));
 $('bMuto').onclick = () => { prefs.muto = !prefs.muto; salvaPrefs(); Suono.sblocca(); applicaVista(); };
