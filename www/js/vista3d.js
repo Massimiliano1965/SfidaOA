@@ -203,8 +203,38 @@ function costruisciReparto() {
   g.fillStyle = '#f2b84b'; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.fillStyle = '#5a3d10'; g.fillRect(19, 22, 22, 22); g.strokeStyle = '#5a3d10'; g.lineWidth = 4; g.beginPath(); g.arc(43, 33, 7, -1.4, 1.4); g.stroke(); const tq = new Image(); tq.onload = () => { g.clearRect(0, 0, 64, 64); g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.arc(32, 32, 31, 0, 7); g.fill(); g.drawImage(tq, 6, 12, 52, 43); if (T3.tazza) T3.tazza.material.map.needsUpdate = true; }; tq.src = ASSETS.tazza;
   T3.tazza = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(ct), depthTest: false, sizeAttenuation: false })); T3.tazza.scale.set(0.05, 0.05, 1); T3.tazza.renderOrder = 6;
   { const [x, z] = w3(180, 120); T3.tazza.position.set(x + 1.2, 2.6, z); } T3.tazza.visible = false; sc.add(T3.tazza);
+  // carrelli veri: quello in mano, quello lasciato in corridoio, quelli fermi al loro posto
+  T3.cv = {}; ['mano', 'fermo', 'posto'].forEach(k => { T3.cv[k] = { pasti: carrelloPasti(), caffe: carrelloCaffe(), merce: carrello(0xe4e7ea) }; Object.values(T3.cv[k]).forEach(m => m.visible = false); });
   for (let i = 0; i < 3; i++) { const c = carrello(i === 2 ? 0xd0d5db : 0xe4e7ea); const [x, z] = w3(150 + i * 14, 500); c.position.set(x, 0, z); c.visible = false; T3.carrelliAtrio.push(c); }
 }
+// Carrello dei pasti (pranzo, cena, colazione, ritiro vassoi): armadio giallo alto come una persona
+function carrelloPasti() {
+  const g = new THREE.Group(), add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+  const giallo = mat(0xf5c42c, { roughness: 0.5, metalness: 0.05, emissive: 0x3a2a00 }), scuro = mat(0xc99a1c, { roughness: 0.5 }), acciaio = mat(0xc4cad1, { metalness: 0.25, roughness: 0.35 });
+  add(new THREE.Mesh(geoArr(1.15, 1.62, 0.72, 0.06), giallo), 0, 0.2, 0);                       // armadio
+  add(new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.06, 0.75), scuro), 0, 1.84, 0);              // tetto
+  [-0.29, 0.29].forEach(x => add(new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.45, 0.02), mat(0xf7d55a, { roughness: 0.4 })), x, 0.28, 0.37));   // ante
+  [-0.04, 0.04].forEach(x => add(new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.3, 0.04), acciaio), x, 0.95, 0.39));                             // maniglie
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.7, 8), acciaio), -0.63, 1.2, 0).rotation.x = Math.PI / 2;                    // barra di spinta
+  [-0.45, 0.45].forEach(x => [-0.26, 0.26].forEach(z => add(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.07, 14), mat(0x2c3036)), x, 0.09, z).rotation.x = Math.PI / 2));
+  T3.scene.add(g); return g;
+}
+// Carrello della merenda: basso, in metallo, all'altezza della vita, con il bollitore d'alluminio da 5 litri
+function carrelloCaffe() {
+  const g = new THREE.Group(), add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+  const acciaio = mat(0xc4cad1, { metalness: 0.25, roughness: 0.35 }), allu = mat(0xe6eaee, { metalness: 0.3, roughness: 0.25 });
+  [0.32, 0.86].forEach(y => add(new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.04, 0.58), acciaio), 0, y, 0));                                     // due ripiani
+  [-0.48, 0.48].forEach(x => [-0.27, 0.27].forEach(z => add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.8, 8), acciaio), x, 0.5, z)));
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.55, 8), acciaio), -0.56, 0.98, 0).rotation.x = Math.PI / 2;                    // maniglia
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.4, 20), allu), 0.18, 1.08, 0);                                                  // bollitore 5 litri
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.05, 20), allu), 0.18, 1.3, 0);                                                   // coperchio
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), mat(0x2c3036)), 0.18, 1.35, 0);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.09, 8), mat(0x2c3036)), 0.18, 0.95, 0.19).rotation.x = Math.PI / 2;           // rubinetto
+  [[-0.25, -0.12], [-0.25, 0.12], [-0.05, -0.12], [-0.05, 0.12]].forEach(([x, z]) => add(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.038, 0.09, 12), mat(0xffffff)), x, 0.93, z));   // tazze
+  [-0.42, 0.42].forEach(x => [-0.24, 0.24].forEach(z => add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 12), mat(0x2c3036)), x, 0.06, z).rotation.x = Math.PI / 2));
+  T3.scene.add(g); return g;
+}
+function tipoCarrello(c) { return c === 'cena' || c === 'spar' || (c === 'te' && G.mattino) ? 'pasti' : c === 'te' ? 'caffe' : 'merce'; }
 function carrello(col) {
   const g = new THREE.Group();
   const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = true; g.add(m); };
@@ -474,6 +504,23 @@ function aggiornaLuce3() {
   T3.disco.position.copy(dd.normalize().multiplyScalar(360)); T3.disco.material.color.setRGB(lu.sole[0] / 255, lu.sole[1] / 255, Math.min(1, lu.sole[2] / 255 + 0.1));
   T3.disco.visible = k < 0.8; T3.stelle.material.opacity = Math.max(0, (k - 0.3) / 0.7);
 }
+function mostraCarrelli(px, pz, mx, mz) {
+  const nascondi = k => Object.values(T3.cv[k]).forEach(m => m.visible = false);
+  ['mano', 'fermo', 'posto'].forEach(nascondi);
+  // in mano: davanti al personaggio, nella direzione in cui cammina
+  const c = G.inv.carrello;
+  if (c && !G.viaggio) {
+    if (Math.hypot(mx, mz) > 0.002) T3.vdir = [mx / Math.hypot(mx, mz), mz / Math.hypot(mx, mz)];
+    const [vx, vz] = T3.vdir || [1, 0], m = T3.cv.mano[tipoCarrello(c)];
+    m.visible = true; m.position.set(px + vx * 0.95, 0, pz + vz * 0.95); m.rotation.y = Math.atan2(-vz, vx);
+  }
+  // lasciato in corridoio
+  if (G.parcheggio) { const [x, z] = w3(G.parcheggio.pos[0], G.parcheggio.pos[1]), m = T3.cv.fermo[tipoCarrello(G.parcheggio.c)]; m.visible = true; m.position.set(x, 0, z + 0.6); m.rotation.y = 0; }
+  // fermo al suo posto: merenda/colazione in tisaneria, pasto in atrio
+  const te = taskAperti('te')[0];
+  if (te && c !== 'te' && !(G.parcheggio && G.parcheggio.c === 'te')) { const [x, z] = w3(LOC.tis.door[0], LOC.tis.door[1]), m = T3.cv.posto[G.mattino ? 'pasti' : 'caffe']; m.visible = true; m.position.set(x + 2, 0, z - 0.4); m.rotation.y = 0; }
+  else if (G.cena && !G.cena.preso && G.min >= 270 && c !== 'cena') { const [x, z] = w3(LOC.atrio.door[0], LOC.atrio.door[1]), m = T3.cv.posto.pasti; m.visible = true; m.position.set(x + 2.2, 0, z + 0.6); m.rotation.y = 0; }
+}
 function disegnaTre() {
   if (T3.perso) return;
   if (!initTre()) { prefs.vista = 'mappa'; applicaVista(); FB.say('3D non disponibile su questo telefono', null, { urg: true }); return; }
@@ -490,9 +537,10 @@ function disegnaTre() {
   }
   const salva = P.dir; P.dir = T3.dir;
   let [pose, flip, bob] = posaGiocatore(false);
+  if (pose === 'spinge_carrello') { pose = 'fermo'; flip = false; }   // nel 3D il carrello è vero, il disegno col carrello non serve
   if (T3.cammina && !P.path) {
     const fase = Math.floor(animT / 0.17) % 2; bob = fase ? -1.2 : 0;
-    if (G.inv.carrello) { pose = 'spinge_carrello'; flip = T3.dir === 'sx'; }
+    if (T3.dir === 'su') { pose = 'di_spalle'; flip = false; }
     else if (T3.dir === 'su') { pose = 'di_spalle'; flip = false; }
     else if (T3.dir === 'giu') { pose = 'verso_di_noi'; flip = false; }
     else { pose = fase ? 'cammina_dx_a' : 'cammina_dx_b'; flip = T3.dir === 'sx'; }
@@ -513,7 +561,8 @@ function disegnaTre() {
   } else T3.npc.visible = T3.npcOmbra.visible = false;
   const nCarr = taskAperti('merce').reduce((n, tk) => n + tk.carrelli.length - tk.fatti - (G.inv.merce && G.inv.merce.t === tk ? 1 : 0), 0)
     + (G.cena && !G.cena.preso && G.min >= 270 ? 1 : 0);
-  T3.carrelliAtrio.forEach((c, i) => { c.visible = i < nCarr; });
+  T3.carrelliAtrio.forEach((c, i) => { c.visible = i < nCarr - (G.cena && !G.cena.preso && G.min >= 270 ? 1 : 0); });
+  mostraCarrelli(px, pz, mx, mz);
   const ob = obiettivi(), lamp = (Math.sin(animT * 6) + 1) / 2;
   let fi = 0;
   ob.forEach((o, id) => {

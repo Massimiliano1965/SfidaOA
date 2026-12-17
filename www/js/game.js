@@ -393,6 +393,25 @@ function azioniTutte(id) {
   return A.slice(0, 3);
 }
 
+function cosaManca(id) {
+  const loc = LOC[id], inv = G.inv;
+  const altro = inv.carrello ? 'Hai in mano un altro carrello: lascialo qui e ' : '';
+  for (const t of taskAperti('lenz')) if (t.targets.has(id) && !inv.biancheria) return 'Ti serve la biancheria: prendila in magazzino biancheria';
+  for (const t of taskAperti('mono')) if (t.targets.has(id) && !inv.monouso) return 'Ti serve il monouso: prendilo in magazzino monouso';
+  for (const t of taskAperti('parte')) if (loc.letti.includes(t.letto) && !inv.vassoio) return 'Il vassoio del letto ' + t.letto + ' è in tisaneria';
+  const te = taskAperti('te')[0];
+  if (te && occupata(id) && !te.servite.has(id) && inv.carrello !== 'te') {
+    if (G.parcheggio && G.parcheggio.c === 'te') return 'Il carrello è davanti a ' + LOC[G.parcheggio.loc].nome.toLowerCase();
+    return (altro || '') + (altro ? 'prendi' : 'Prendi') + ' il carrello ' + (te.cosa || 'merenda') + ' in tisaneria';
+  }
+  const sp = taskAperti('spar')[0];
+  if (sp && occupata(id) && !sp.ritirate.has(id) && inv.carrello !== 'spar') {
+    if (G.parcheggio && G.parcheggio.c === 'spar') return 'Il carrello è davanti a ' + LOC[G.parcheggio.loc].nome.toLowerCase();
+    return (altro || '') + (altro ? 'prendi' : 'Prendi') + ' il carrello vassoi in atrio';
+  }
+  if (G.cena && inv.carrello !== 'cena' && loc.letti.some(l => G.cena.daServire.has(l) && !G.cena.serviti.has(l))) return 'Prendi il carrello ' + (G.mattino ? 'del pranzo' : 'della cena') + ' in atrio';
+  return '';
+}
 function arrivo(id) {
   const loc = LOC[id], inv = G.inv; let t0 = 0, fp = 'consegna';
   // pacchi
@@ -448,6 +467,8 @@ function arrivo(id) {
       if (t && occupata(id) && !t.ritirate.has(id)) { t.ritirate.add(id); t0 += 0.3; fp = 'vassoi'; FB.add('spar', 2, n => 'Ritirati ' + plur(n, 'vassoio', 'vassoi'), id, { suono: 'presa' }); if (t.ritirate.size >= nOcc()) { FB.flush('spar'); FB.say('Riporta il carrello in atrio', 'atrio'); } }
     }
   }
+  // camera evidenziata ma non hai quello che serve: dillo chiaro invece di non fare niente
+  if (loc.camera && t0 === 0) { const m = cosaManca(id); if (m) { FB.say(m, id); Suono.play('tocco'); } }
   if (id === 'atrio' && inv.carrello && inv.carrello !== 'merce' && taskAperti('merce').some(t => t.fatti < t.carrelli.length)) {
     const nome = { te: G.mattino ? 'della colazione' : 'della merenda', cena: G.mattino ? 'del pranzo' : 'della cena', spar: 'dei vassoi' }[inv.carrello] || '';
     FB.say(inv.carrello === 'cena' ? 'Stai servendo il pasto: prima finisci' : 'Mani occupate: lascia qui il carrello ' + nome, 'atrio');
@@ -1167,6 +1188,7 @@ function fineTurno() {
   $('fTit').textContent = stelle === 3 ? 'Turno perfetto!' : 'Fine turno · ' + fmtOra(360);
   $('fStelle').textContent = '★'.repeat(stelle) + '☆'.repeat(3 - stelle);
   $('fRis').innerHTML = [['Punti', G.punti + (nuovo ? ' · Record' : '')], ['Errori', G.errori], ['Ritardi', G.ritardi], ['Compiti non finiti', incompleti], ['Simpatia', G.simpatia], ['Km percorsi', fmtKm(k)], ['Bonus tempo', G.bonusTot + ' s']].map(r => '<span>' + r[0] + '</span><b>' + r[1] + '</b>').join('');
+  mostraClassifica(G.liv || 1, null); $('fNome').value = prefs.nome || ''; $('fSalva').disabled = false; $('fSalva').textContent = 'Salva';
   $('fBadge').innerHTML = '<div class="mut" style="font-size:16px;margin:4px 0 8px">' + giudizio + '</div>' + badge.map(b => '<span class="badge">' + b + '</span>').join('');
   Suono.play('giro');
   setTimeout(() => vai('fine', true), 900);
@@ -1296,6 +1318,18 @@ document.querySelectorAll('.riga').forEach(r => r.querySelector('.sw') && r.addE
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { Suono.sblocca(); vai(b.dataset.go); }));
 $('pgOk').onclick = () => { salvaPrefs(); vai('menu'); };
 $('telOk').onclick = rispondi;
+// Classifica sul telefono: chi gioca scrive il nome a fine turno, i migliori 10 per livello
+function mostraClassifica(liv, mio) {
+  const L = (prefs.classifica || {})['l' + liv] || [];
+  $('fLista').innerHTML = '<div class="mut" style="font-size:14px">Classifica livello ' + liv + '</div>' + (L.length ? L.map((r, i) => '<div class="clRiga' + (r === mio ? ' io' : '') + '"><b>' + (i + 1) + '</b><span>' + r.nome.replace(/</g, '') + '</span><i>' + r.punti + '</i></div>').join('') : '<div class="mut" style="font-size:14px">Ancora vuota: scrivi il tuo nome e salva</div>');
+}
+$('fSalva').onclick = () => {
+  const nome = $('fNome').value.trim().slice(0, 14); if (!nome || !G) { $('fNome').focus(); return; }
+  const k = 'l' + (G.liv || 1); prefs.classifica = prefs.classifica || {}; const L = prefs.classifica[k] = prefs.classifica[k] || [];
+  const r = { nome, punti: G.punti, pg: prefs.pg, data: Date.now() }; L.push(r); L.sort((a, b) => b.punti - a.punti); L.splice(10);
+  prefs.nome = nome; salvaPrefs(); Suono.play('giro');
+  $('fSalva').disabled = true; $('fSalva').textContent = 'Salvato'; mostraClassifica(G.liv || 1, r);
+};
 $('inv').onclick = () => { if ($('gioco').classList.contains('v3')) { $('sotto').classList.toggle('aperto'); Suono.play('tocco'); } };
 $('bVista').onclick = () => { let i = (VISTE.indexOf(vista()) + 1) % VISTE.length; if (VISTE[i] === 'tre' && typeof T3 !== 'undefined' && T3.fallito) i = 0; prefs.vista = VISTE[i]; salvaPrefs(); applicaVista(); FB.say('Vista: ' + NOMI_VISTA[vista()], null); };
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { Suono.sblocca(); indietro(); }));
