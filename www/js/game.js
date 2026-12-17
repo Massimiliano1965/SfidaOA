@@ -294,6 +294,11 @@ function prelievo(da, dest) {
   nuovoTask({ tipo: 'prel', titolo: 'Prelievo', dove: da, dest, fase: 0, scad: G.min + 15, bonus: 20, urg: true, avviso: 'Prelievo: ' + LOC[da].nome });
 }
 function avviaCena() {
+  taskAperti('te').forEach(t => {
+    const mancano = nOcc() - t.servite.size; t.stato = 'chiuso'; G.punti -= mancano * 5;
+    if (G.inv.carrello === 'te') G.inv.carrello = null;
+    FB.say((t.cosa === 'colazione' ? 'Colazione chiusa' : 'Merenda chiusa') + (mancano ? ': ' + plur(mancano, 'camera', 'camere') + ' senza' : ''), 'tis');
+  });
   const occL = lettiOcc(), letti = mescola(occL.slice());
   const righe = [
     { letto: letti[0], tipo: 'Digiuno', giusta: 'scarta' },
@@ -319,6 +324,8 @@ function azioniDisponibili() {
   taskAperti('merce').forEach(t => {
     if (id === 'atrio' && !inv.carrello && t.fatti < t.carrelli.length) { const c = t.carrelli[t.fatti]; A.push({ l: 'Prendi ' + c.n.toLowerCase(), f: () => { inv.carrello = 'merce'; inv.merce = { t, c, vuoto: false }; t.dove = c.to; Suono.play('presa'); FB.say('Portalo in ' + LOC[c.to].nome.toLowerCase(), c.to); } }); }
   });
+  if (id === 'tis' && inv.carrello === 'te') A.push({ l: 'Posa il carrello in tisaneria', alt: true, f: () => { inv.carrello = null; Suono.play('presa'); FB.say('Carrello posato: lo riprendi quando vuoi', 'tis'); } });
+  if (id === 'atrio' && inv.carrello === 'merce' && inv.merce && !inv.merce.vuoto) A.push({ l: 'Rimetti il carrello in atrio', alt: true, f: () => { inv.carrello = null; inv.merce.t.dove = 'atrio'; inv.merce = null; Suono.play('presa'); FB.say('Carrello rimesso in atrio', 'atrio'); } });
   taskAperti('farm').forEach(t => { if (id === 'atrio' && !t.diviso) A.push({ l: t.posta ? 'Dividi la posta' : 'Dividi farmaci', f: () => apriDividi(t) }); });
   taskAperti('parte').forEach(t => { if (id === 'tis' && !inv.vassoio) A.push({ l: 'Prendi vassoio letto ' + t.letto, f: () => { inv.vassoio = { letto: t.letto, task: t }; Suono.play('presa'); } }); });
   taskAperti('prel').forEach(t => {
@@ -428,6 +435,10 @@ function arrivo(id) {
       const t = taskAperti('spar')[0];
       if (t && occupata(id) && !t.ritirate.has(id)) { t.ritirate.add(id); t0 += 0.3; fp = 'vassoi'; FB.add('spar', 2, n => 'Ritirati ' + plur(n, 'vassoio', 'vassoi'), id, { suono: 'presa' }); if (t.ritirate.size >= nOcc()) { FB.flush('spar'); FB.say('Riporta il carrello in atrio', 'atrio'); } }
     }
+  }
+  if (id === 'atrio' && inv.carrello && inv.carrello !== 'merce' && taskAperti('merce').some(t => t.fatti < t.carrelli.length)) {
+    const nome = { te: G.mattino ? 'della colazione' : 'della merenda', cena: G.mattino ? 'del pranzo' : 'della cena', spar: 'dei vassoi' }[inv.carrello] || '';
+    FB.say('Mani occupate: prima posa il carrello ' + nome, 'atrio');
   }
   // carrelli da svuotare
   if (inv.carrello === 'merce' && inv.merce) {

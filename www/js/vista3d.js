@@ -19,7 +19,8 @@ const T3 = {
   joy: { x: 0, y: 0, act: false }, ultimo: null, cammina: false, dir: 'giu'
 };
 const K3 = 0.1;
-function w3(x, y) { return [(x - 180) * K3, (y - 300) * K3]; }
+const SX3 = 1.8;   // il lato alto (camere 13-36) è lungo il doppio: si allarga in orizzontale per non schiacciare le camere
+function w3(x, y) { return [(x - 180) * K3 * SX3, (y - 300) * K3]; }
 const DIST_MIN = 9, DIST_MAX = 62;
 
 /* ===== Materiali e forme arrotondate ===== */
@@ -153,7 +154,7 @@ function letto(x, z, ang, colCoperta) {
 }
 function costruisciReparto() {
   const sc = T3.scene;
-  pavimento(100, 110, C3.terreno, 0, 0, -0.03);
+  pavimento(100 * SX3, 110, C3.terreno, 0, 0, -0.03);
   costruisciPaesaggio();
   const tc = texPiastrelle(C3.corr1, C3.corr2);
   SEG.forEach(gs => {
@@ -167,25 +168,25 @@ function costruisciReparto() {
   { const [x, z] = w3(180, 492), t = tc.clone(); t.needsUpdate = true; t.repeat.set(1.3, 5); pavimento(1.6, 6.4, 0, x, z, 0.008, t); }
   // cortile
   { const [x, z] = w3(180, 296);
-    pavimento(6.8, 24, C3.prato, x, z, 0.01);
+    pavimento(6.8 * SX3, 24, C3.prato, x, z, 0.01);
     pavimento(1.2, 23, 0xcfc6b4, x, z, 0.02);
     [-7, 0, 7].forEach(dz => { pezzo(1.5, 0.14, 0.45, 0.06, 0xa47c55, x - 1.6, 0.42, z + dz); pezzo(1.5, 0.4, 0.1, 0.04, 0xa47c55, x - 1.6, 0.42, z + dz - 0.22); cil(0.04, 0.04, 0.42, 0x5b6168, x - 2.2, 0, z + dz); cil(0.04, 0.04, 0.42, 0x5b6168, x - 1.0, 0, z + dz); });
-    [-10, -4, 3.5, 9.5].forEach((dz, i) => { const ax = x + (i % 2 ? 1.9 : 1.6); cil(0.13, 0.18, 1.0, 0x6b5a4a, ax, 0, z + dz); sfera(0.95, C3.prato, ax, 1.75, z + dz, 0.85); });
+    [-10, -4, 3.5, 9.5].forEach((dz, i) => { const ax = x + (i % 2 ? 1.9 : 1.6) * SX3; cil(0.13, 0.18, 1.0, 0x6b5a4a, ax, 0, z + dz); sfera(0.95, C3.prato, ax, 1.75, z + dz, 0.85); });
     const colF = [0xf0c419, 0xffffff, 0xd94f70, 0xa998e0];
-    for (let i = 0; i < 24; i++) { const f = sfera(0.09, colF[i % 4], x - 3 + Math.random() * 6, 0.1, z - 11.5 + Math.random() * 23); f.castShadow = false; }
+    for (let i = 0; i < 24; i++) { const f = sfera(0.09, colF[i % 4], x + (-3 + Math.random() * 6) * SX3, 0.1, z - 11.5 + Math.random() * 23); f.castShadow = false; }
     etichetta('Cortile', 1.5).position.set(x, 0.6, z);
   }
   // uffici
   [115, 245].forEach(ux => {
     const [x, z] = w3(ux, 296);
-    pezzo(4.4, 1.5, 23.6, 0.2, C3.uffici, x, 0, z);
-    pezzo(4.7, 0.2, 23.9, 0.1, 0x9aa1a9, x, 1.5, z);
-    for (let k = -4; k <= 4; k++) { const fx = ux < 180 ? x + 2.22 : x - 2.22; pezzo(0.06, 0.6, 1.4, 0.03, vetro(), fx, 0.55, z + k * 2.6, false); }
+    pezzo(4.4 * SX3, 1.5, 23.6, 0.2, C3.uffici, x, 0, z);
+    pezzo(4.7 * SX3, 0.2, 23.9, 0.1, 0x9aa1a9, x, 1.5, z);
+    for (let k = -4; k <= 4; k++) { const fx = ux < 180 ? x + 2.22 * SX3 : x - 2.22 * SX3; pezzo(0.06, 0.6, 1.4, 0.03, vetro(), fx, 0.55, z + k * 2.6, false); }
     const e = etichetta('Uffici', 1.4); e.position.set(x, 2.3, z);
   });
   // camere e servizi
   Object.values(LOC).forEach(L => {
-    const [rx, ry, rw, rh] = L.rect, [cx, cz] = w3(rx + rw / 2, ry + rh / 2), W = rw * K3, D = rh * K3;
+    const [rx, ry, rw, rh] = L.rect, [cx, cz] = w3(rx + rw / 2, ry + rh / 2), W = rw * K3 * SX3, D = rh * K3;
     if (L.camera) costruisciCamera(L, cx, cz, W, D);
     else costruisciServizio(L, cx, cz, W, D);
     const hb = new THREE.Mesh(new THREE.BoxGeometry(W + 0.4, 2.6, D + 0.4), new THREE.MeshBasicMaterial({ visible: false }));
