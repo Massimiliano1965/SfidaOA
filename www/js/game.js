@@ -297,6 +297,7 @@ function avviaCena() {
   taskAperti('te').forEach(t => {
     const mancano = nOcc() - t.servite.size; t.stato = 'chiuso'; G.punti -= mancano * 5;
     if (G.inv.carrello === 'te') G.inv.carrello = null;
+    if (G.parcheggio && G.parcheggio.c === 'te') G.parcheggio = null;
     FB.say((t.cosa === 'colazione' ? 'Colazione chiusa' : 'Merenda chiusa') + (mancano ? ': ' + plur(mancano, 'camera', 'camere') + ' senza' : ''), 'tis');
   });
   const occL = lettiOcc(), letti = mescola(occL.slice());
@@ -316,6 +317,11 @@ function avviaCena() {
 function qui() { return G.p.path ? null : G.p.loc; }
 function azioniDisponibili() {
   const id = qui(); if (!id || G.busy > 0 || G.viaggio || G.finito) return [];
+  const A0 = azioniTutte(id);
+  if (G.inv.carrello === 'cena') return A0.filter(a => !/^(Vai in|Porta in|Ritira la posta|Invia provetta|Libera l)/.test(a.l));
+  return A0.filter(a => !a.nascondi);
+}
+function azioniTutte(id) {
   const A = [], inv = G.inv;
   const lenzServe = taskAperti('lenz').reduce((s, t) => s + t.targets.size, 0) - inv.biancheria;
   const monoServe = taskAperti('mono').reduce((s, t) => s + t.targets.size, 0) - inv.monouso;
@@ -324,7 +330,12 @@ function azioniDisponibili() {
   taskAperti('merce').forEach(t => {
     if (id === 'atrio' && !inv.carrello && t.fatti < t.carrelli.length) { const c = t.carrelli[t.fatti]; A.push({ l: 'Prendi ' + c.n.toLowerCase(), f: () => { inv.carrello = 'merce'; inv.merce = { t, c, vuoto: false }; t.dove = c.to; Suono.play('presa'); FB.say('Portalo in ' + LOC[c.to].nome.toLowerCase(), c.to); } }); }
   });
-  if (id === 'tis' && inv.carrello === 'te') A.push({ l: 'Posa il carrello in tisaneria', alt: true, f: () => { inv.carrello = null; Suono.play('presa'); FB.say('Carrello posato: lo riprendi quando vuoi', 'tis'); } });
+  // carrello merenda/colazione o vassoi: lo lasci in corridoio dove sei e lo riprendi dopo
+  if ((inv.carrello === 'te' || inv.carrello === 'spar') && !G.parcheggio) A.push({ l: 'Lascia qui il carrello', alt: true, f: () => {
+    G.parcheggio = { c: inv.carrello, loc: id, pos: G.p.pos.slice() }; inv.carrello = null; Suono.play('presa');
+    FB.say('Carrello lasciato davanti a ' + LOC[id].nome.toLowerCase(), id);
+  } });
+  if (G.parcheggio && G.parcheggio.loc === id && !inv.carrello) A.push({ l: 'Riprendi il carrello', f: () => { inv.carrello = G.parcheggio.c; G.parcheggio = null; Suono.play('presa'); } });
   if (id === 'atrio' && inv.carrello === 'merce' && inv.merce && !inv.merce.vuoto) A.push({ l: 'Rimetti il carrello in atrio', alt: true, f: () => { inv.carrello = null; inv.merce.t.dove = 'atrio'; inv.merce = null; Suono.play('presa'); FB.say('Carrello rimesso in atrio', 'atrio'); } });
   taskAperti('farm').forEach(t => { if (id === 'atrio' && !t.diviso) A.push({ l: t.posta ? 'Dividi la posta' : 'Dividi farmaci', f: () => apriDividi(t) }); });
   taskAperti('parte').forEach(t => { if (id === 'tis' && !inv.vassoio) A.push({ l: 'Prendi vassoio letto ' + t.letto, f: () => { inv.vassoio = { letto: t.letto, task: t }; Suono.play('presa'); } }); });
@@ -344,7 +355,7 @@ function azioniDisponibili() {
     } });
   });
   taskAperti('te').forEach(t => {
-    if (id === 'tis' && !inv.carrello && t.servite.size < nOcc()) A.push({ l: 'Prendi carrello ' + (t.cosa || 'merenda'), f: () => { inv.carrello = 'te'; Suono.play('presa'); } });
+    if (id === 'tis' && !inv.carrello && !G.parcheggio && t.servite.size < nOcc()) A.push({ l: 'Prendi carrello ' + (t.cosa || 'merenda'), f: () => { inv.carrello = 'te'; Suono.play('presa'); } });
   });
   taskAperti('rep').forEach(t => {
     if (t.verso === 'scambio' && t.fase === 2) {
@@ -373,7 +384,7 @@ function azioniDisponibili() {
     } });
   });
   taskAperti('spar').forEach(t => {
-    if (id === 'atrio' && !inv.carrello && t.ritirate.size < nOcc()) A.push({ l: G.mattino ? 'Prendi carrello vassoi' : 'Prendi carrello sparecchio', f: () => { inv.carrello = 'spar'; Suono.play('presa'); } });
+    if (id === 'atrio' && !inv.carrello && t.ritirate.size < nOcc()) A.push({ l: G.mattino ? 'Prendi carrello vassoi' : 'Prendi carrello sparecchio', nascondi: !!G.parcheggio, f: () => { inv.carrello = 'spar'; Suono.play('presa'); } });
   });
   G.gentile.forEach(g => {
     if (!g.fatto && G.min <= g.fino && id === g.loc) { const latte = g.tipo === 'latte'; A.push({ l: latte ? 'Lascia latte caldo in tisaneria' : 'Prepara caffè per gli infermieri', alt: true, f: () => { g.fatto = true; G.simpatia++; G.punti += 30; Suono.play('dieta'); FB.say(latte ? 'Latte caldo lasciato in tisaneria' : 'Caffè lasciato in tisaneria', 'tis'); } }); }
@@ -438,7 +449,7 @@ function arrivo(id) {
   }
   if (id === 'atrio' && inv.carrello && inv.carrello !== 'merce' && taskAperti('merce').some(t => t.fatti < t.carrelli.length)) {
     const nome = { te: G.mattino ? 'della colazione' : 'della merenda', cena: G.mattino ? 'del pranzo' : 'della cena', spar: 'dei vassoi' }[inv.carrello] || '';
-    FB.say('Mani occupate: prima posa il carrello ' + nome, 'atrio');
+    FB.say(inv.carrello === 'cena' ? 'Stai servendo il pasto: prima finisci' : 'Mani occupate: lascia qui il carrello ' + nome, 'atrio');
   }
   // carrelli da svuotare
   if (inv.carrello === 'merce' && inv.merce) {
@@ -741,6 +752,8 @@ function disegna() {
   cx.fillStyle = '#5f8492'; cx.font = '600 11px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
   [115, 245].forEach(x => { cx.save(); cx.translate(x, 296); cx.rotate(-Math.PI / 2); cx.fillText('Uffici', 0, 0); cx.restore(); });
   cx.fillText('Cortile', 180, 296);
+  // carrello lasciato in corridoio
+  if (G.parcheggio) { const [px, py] = G.parcheggio.pos; cx.fillStyle = '#d9a441'; rr(px - 8, py - 6, 16, 11, 2); cx.fill(); cx.fillStyle = '#26323a'; cx.beginPath(); cx.arc(px - 5, py + 6, 2, 0, 7); cx.arc(px + 5, py + 6, 2, 0, 7); cx.fill(); }
   // camere
   const c = G.cena;
   CAMERE.forEach(cam => {
@@ -940,6 +953,7 @@ function aggiornaUI() {
   if (vista() === 'schede') aggiornaSchede();
 }
 function destinazioneTask(t) {
+  if ((t.tipo === 'te' || t.tipo === 'spar') && G.parcheggio && !G.inv.carrello) return G.parcheggio.loc;
   if (t.tipo === 'farm' && t.diviso && G.inv.pacchi.length) return G.inv.pacchi[0].a;
   if ((t.tipo === 'lenz' && G.inv.biancheria > 0) || (t.tipo === 'mono' && G.inv.monouso > 0)) { const f = [...t.targets][0]; if (f) return f; }
   if (t.tipo === 'parte' && G.inv.vassoio && G.inv.vassoio.task === t) return cameraDelLetto(t.letto).id;
@@ -952,7 +966,7 @@ function sottotitolo(t) {
     case 'farm': return t.diviso ? (t.posta ? 'Posta agli angolari' : 'Ceste agli angolari') : 'Dividi tra gastro e pneumo';
     case 'parte': return 'Letto ' + t.letto + ' · Ritira in tisaneria';
     case 'prel': return t.fase === 0 ? LOC[t.dove].nome : t.fase === 1 ? 'Computer: prenota ' + t.dest : 'Invia dall\'ATL';
-    case 'te': return t.servite.size < nOcc() ? t.servite.size + '/' + nOcc() + ' camere · Carrello in tisaneria' : 'Riporta il carrello in tisaneria';
+    case 'te': return t.servite.size < nOcc() ? t.servite.size + '/' + nOcc() + ' camere · ' + (G.parcheggio && G.parcheggio.c === 'te' ? 'Carrello davanti a ' + LOC[G.parcheggio.loc].nome.toLowerCase() : G.inv.carrello === 'te' ? 'Carrello con te' : 'Carrello in tisaneria') : 'Riporta il carrello in tisaneria';
     case 'rep': if (t.verso === 'ritira' || (t.verso === 'scambio' && t.fase === 2)) return t.fase === 0 ? 'Ascensore in atrio' : 'Porta in ' + LOC[t.a].nome.toLowerCase(); return t.fase === 0 ? 'Prendi in ' + LOC[t.da || 'angG'].nome.toLowerCase() : 'Ascensore in atrio';
     case 'atl': return t.fase === 0 ? 'Suona: vai a liberarla' : t.cosa + ' in ' + LOC[t.a].nome.toLowerCase();
     case 'diete': return t.fase === 0 ? 'Stampa al computer' : 'Infermiere: A-B gastro, C-D pneumo';
@@ -1073,7 +1087,7 @@ function salvaTurno() {
     const tid = t => t ? t.id : null, inv = G.inv;
     const dati = {
       v: 1, quando: Date.now(), pg: prefs.pg,
-      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, occ: G.occ, liv: G.liv, inizio: G.inizio, mattino: G.mattino, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi, chiamate: G.chiamate || [] },
+      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, occ: G.occ, liv: G.liv, inizio: G.inizio, mattino: G.mattino, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi, chiamate: G.chiamate || [], parcheggio: G.parcheggio || null },
       p: { loc: G.p.loc, pos: G.p.pos, dir: G.p.dir, libero: !!G.p.libero, verso: G.p.path ? G.p.path.to : null },
       tasks: G.tasks.map(t => { const o = Object.assign({}, t); SET_TASK.forEach(k => { if (t[k] instanceof Set) o[k] = { set: [...t[k]] }; }); return o; }),
       cena: G.cena ? Object.assign({}, G.cena, Object.fromEntries(SET_CENA.map(k => [k, [...G.cena[k]]]))) : null,
