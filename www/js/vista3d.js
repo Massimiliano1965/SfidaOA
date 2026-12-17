@@ -22,6 +22,7 @@ const K3 = 0.1;
 const SX3 = 1.8;   // il lato alto (camere 13-36) è lungo il doppio: si allarga in orizzontale per non schiacciare le camere
 function w3(x, y) { return [(x - 180) * K3 * SX3, (y - 300) * K3]; }
 const DIST_MIN = 9, DIST_MAX = 110;
+const JOY_VEL = 0.12;   // col joystick il tempo del turno scorre più piano: si cammina lenti e precisi, ma il tempo per metro resta quello del cammino automatico
 // distanza per vedere tutto il reparto: sul telefono in verticale serve stare più lontani
 function distPanorama() { const st = document.getElementById('stage'); return st && st.clientWidth < st.clientHeight * 1.1 ? 92 : 62; }
 
@@ -428,7 +429,9 @@ function passoJoystick(dm) {
   let best = 0;
   [segmentoDi(s - 1), segmentoDi(s + 1)].forEach(g => { const a = (wx * (g.b[0] - g.a[0]) + wz * (g.b[1] - g.a[1])) / g.l; if (Math.abs(a) > Math.abs(best)) best = a; });
   if (Math.abs(best) < 0.25) { T3.cammina = false; return true; }
-  const ds = Math.sign(best) * Math.min(1, mag) * velocita() * dm;
+  // joystick: più lento del cammino automatico e progressivo (poca spinta = passo lento); sui lati allargati la stessa velocità a vista
+  const gq = segmentoDi(s), orizz = Math.abs(gq.b[0] - gq.a[0]) > Math.abs(gq.b[1] - gq.a[1]);
+  const spinta = Math.min(1, mag), ds = Math.sign(best) * spinta * spinta * velocita() * dm / (orizz ? SX3 : 1);
   s = norm(s + ds);
   P.path = null; P.loc = null; P.libero = true; G.dist += Math.abs(ds);
   P.pos = ptAt(s); T3.cammina = true;

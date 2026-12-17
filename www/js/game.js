@@ -624,6 +624,7 @@ function rispondi() {
 function passo(dt) {
   let rate = RATE;
   if (G.riserva > 0) { rate = RATE / 2; G.riserva = Math.max(0, G.riserva - dt); }
+  if (typeof T3 !== 'undefined' && T3.cammina && T3.joy && T3.joy.act) rate *= JOY_VEL;   // joystick: passo lento e controllabile
   const dm = dt * rate;
   const minPrima = Math.floor(G.min);
   G.min += dm;
