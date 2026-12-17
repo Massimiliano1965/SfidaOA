@@ -21,7 +21,9 @@ const T3 = {
 const K3 = 0.1;
 const SX3 = 1.8;   // il lato alto (camere 13-36) è lungo il doppio: si allarga in orizzontale per non schiacciare le camere
 function w3(x, y) { return [(x - 180) * K3 * SX3, (y - 300) * K3]; }
-const DIST_MIN = 9, DIST_MAX = 62;
+const DIST_MIN = 9, DIST_MAX = 110;
+// distanza per vedere tutto il reparto: sul telefono in verticale serve stare più lontani
+function distPanorama() { const st = document.getElementById('stage'); return st && st.clientWidth < st.clientHeight * 1.1 ? 92 : 62; }
 
 /* ===== Materiali e forme arrotondate ===== */
 function vetro() { if (!T3.vetro) T3.vetro = new THREE.MeshStandardMaterial({ color: 0xa9c7dc, roughness: 0.12, metalness: 0.2, emissive: 0xffd98a, emissiveIntensity: 0 }); return T3.vetro; }
@@ -124,7 +126,7 @@ function initTre() {
     T3.scene.add(T3.stelle); }
   costruisciReparto();
   attivaInputTre(r.domElement);
-  T3.tx = 0; T3.tz = -1; T3.dist = 60; T3.segui = false;
+  T3.tx = 0; T3.tz = -1; T3.dist = distPanorama(); T3.segui = false;
   T3.ok = true;
   return true;
 }
@@ -406,7 +408,7 @@ function attivaInputTre(el) {
   zona.addEventListener('pointermove', e => { if (e.pointerId === pid) muovi(e); });
   const fine = e => { if (e.pointerId !== pid) return; pid = null; T3.joy.act = false; T3.joy.x = T3.joy.y = 0; pomo.style.transform = ''; rilasciaJoy(); };
   zona.addEventListener('pointerup', fine); zona.addEventListener('pointercancel', fine);
-  $('zoom3').onclick = () => { T3.dist = T3.dist > 30 ? 16 : T3.dist > 12 ? 9.5 : 60; Suono.play('tocco'); };
+  $('zoom3').onclick = () => { T3.dist = T3.dist > 30 ? 16 : T3.dist > 12 ? 9.5 : distPanorama(); Suono.play('tocco'); };
   $('centra3').onclick = () => { T3.segui = true; Suono.play('tocco'); };
 }
 function misuraDue() {
