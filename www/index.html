@@ -189,6 +189,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 #fNome{flex:1;min-width:0;height:52px;border-radius:12px;border:2px solid var(--lil);background:#0b1f28;color:var(--txt);font-size:18px;padding:0 12px}
 .clRiga{display:flex;align-items:center;gap:10px;height:30px;font-size:16px}.clRiga b{width:28px;text-align:right;color:var(--mut)}.clRiga span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clRiga i{font-style:normal;font-weight:800;width:64px;text-align:right}
 .clRiga.io{background:var(--lil2);border-radius:8px;padding-right:6px}
+.cmH{font-size:18px;margin:10px 0 -4px;color:var(--lil)}
 .ov{position:absolute;inset:0;background:rgba(5,15,20,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 .ov.on{display:flex}
 .card{background:var(--pan);border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:100%;display:flex;flex-direction:column;gap:10px}
@@ -331,15 +332,28 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <button class="indietro" data-back>‹ Indietro</button>
     <h2>Come si gioca</h2>
     <div class="viste" id="visteCome"></div>
-    <div>Tocca una camera o un servizio: il personaggio ci va da solo. Con il tasto in alto cambi vista quando vuoi: Mappa, Schede o 3D. Nel 3D il telefono si gira in orizzontale: muoviti col joystick e tocca i compiti a destra per aprirli.</div>
-    <div>Arrivato, consegna da solo quello che serve. Le altre azioni compaiono come pulsanti grandi.</div>
-    <div>Tocca un compito in basso per andare subito al posto giusto.</div>
-    <div><b style="color:var(--cor)">Rosso</b> = urgente. <b style="color:var(--amb)">Giallo</b> = in ritardo.</div>
+    <h3 class="cmH">Muoversi</h3>
+    <div>Tocca una camera o un servizio: il personaggio ci va da solo. Con il tasto in alto cambi vista quando vuoi: Mappa, Schede o 3D.</div>
+    <div>Nel 3D il telefono si gira in orizzontale. Ti muovi col joystick: poca spinta per andare piano, tutta per andare spedito. Tocca i compiti a destra per aprirli.</div>
+    <div>Tocca un compito per andare subito al posto giusto. Se entri in una camera evidenziata e ti manca qualcosa, il gioco ti dice cosa prendere.</div>
+    <div><b style="color:var(--cor)">Rosso</b> = urgente. <b style="color:var(--amb)">Giallo</b> = in ritardo: va fatto lo stesso, costa solo qualche punto.</div>
+    <h3 class="cmH">Livelli</h3>
+    <div>1 e 2 sono pomeriggi, 14:30–20:30. 3 e 4 sono mattine, 7:45–13:45. Ogni livello si apre finendo quello prima.</div>
+    <h3 class="cmH">Telefono e ATL</h3>
+    <div>Quando squilla il telefono dell'angolare tocca Rispondi: ti dice cosa fare. Se rispondi tardi hai meno tempo.</div>
     <div>Prelievo: ritira la provetta all'angolare, prenota la destinazione al Computer, poi inviala dall'ATL.</div>
-    <div>Farmacia: in atrio dividi le confezioni, G blu per gastro e P viola per pneumo, poi porta le ceste agli angolari.</div>
+    <div>Se l'ATL suona continuo è arrivato qualcosa: vai a liberarla e porta farmaci o documenti all'angolare indicato.</div>
+    <h3 class="cmH">Carrelli</h3>
     <div>Carrelli in atrio: portali al magazzino, svuotali e riporta il vuoto in atrio.</div>
+    <div>Carrello della merenda, della colazione o dei vassoi: se ti chiamano lascialo in corridoio con «Lascia qui il carrello» e riprendilo dopo.</div>
+    <div>Durante pranzo e cena non esci dal reparto finché non hai servito.</div>
+    <h3 class="cmH">Pasti e mattino</h3>
     <div>Pranzo e cena: leggi il Foglio variazioni prima di distribuire. Un vassoio a chi è a digiuno è un errore.</div>
-    <div>Le gentilezze sono facoltative: danno punti Simpatia.</div>
+    <div>Colazione: nei giorni pari si parte da pneumo, nei dispari da gastro. Diete: stampale al Computer e verificale con le infermiere, A-B gastro e C-D pneumo.</div>
+    <div>Farmacia e posta: in atrio dividi in G blu per gastro e P viola per pneumo, poi porta agli angolari.</div>
+    <h3 class="cmH">Punti</h3>
+    <div>Le gentilezze sono facoltative: danno punti Simpatia. A fine turno scrivi il tuo nome per entrare in classifica.</div>
+    <div>Sfida Colazione è un gioco a sé: segna digiuni e diabetici sul foglio, poi componi ogni colazione. Al diabetico il dolcificante, mai biscotti e fette insieme.</div>
   </div>
 </div>
 
