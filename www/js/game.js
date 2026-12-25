@@ -247,6 +247,7 @@ const EV = {
   monoExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'mono', titolo: 'Monouso extra', dove: 'mono', targets: new Set([c.id]), tot: 1, scad: G.min + 35, avviso: c.nome + ' chiede monouso' }); },
   cena: () => avviaCena(),
   sparecchio: () => nuovoTask({ tipo: 'spar', titolo: 'Tè e sparecchio', dove: 'atrio', ritirate: new Set(), scad: 360, avviso: 'Ore 20:00: tè e sparecchio' }),
+  rientroVisita: letto => nuovoTask({ tipo: 'parte', titolo: 'Vassoio da parte', dove: 'tis', letto, scad: G.min + 25, avviso: 'Letto ' + letto + ' rientrato dalla visita' }),
   vassoioExtra: letto => {
     G.npc = { who: prossimoCollega(), pose: 'vassoi', fino: 9999 };
     nuovoTask({ tipo: 'extra', titolo: 'Vassoio extra', dove: 'atrio', letto, scad: 315, avviso: PG[G.npc.who] + ' porta il vassoio extra' });
@@ -302,15 +303,15 @@ function avviaCena() {
     FB.say((t.cosa === 'colazione' ? 'Colazione chiusa' : 'Merenda chiusa') + (mancano ? ': ' + plur(mancano, 'camera', 'camere') + ' senza' : ''), 'tis');
   });
   const occL = lettiOcc(), letti = mescola(occL.slice());
-  const righe = [
-    { letto: letti[0], tipo: 'Digiuno', giusta: 'scarta' },
-    { letto: letti[1], tipo: 'Digiuno', giusta: 'scarta' },
-    { letto: letti[2], tipo: 'Dimesso', giusta: 'scarta' },
-    { letto: letti[3], tipo: 'Nuovo ingresso', giusta: 'extra' }
-  ].sort((a, b) => a.letto - b.letto);
-  const sulCarrello = new Set(occL.filter(i => i !== letti[3]));
-  const daServire = new Set(occL.filter(i => i !== letti[0] && i !== letti[1] && i !== letti[2]));
-  G.cena = { righe, sulCarrello, daServire, serviti: new Set(), errati: 0, preso: false, finito: false, nuovo: letti[3] };
+  // foglio variazioni: ogni giorno diverso. Digiuno, dimesso e trasferito: si scarta. In visita: da parte.
+  // Cambio dieta: il vassoio sul carrello è sbagliato, si cambia con quello nuovo. Nuovo ingresso: vassoio extra.
+  const tipi = mescola([['Digiuno', 'scarta'], ['Dimesso', 'scarta'], ['Trasferito in ' + rnd(['Cardiologia', 'Medicina Interna', 'Nefrologia']), 'scarta'], ['In visita', 'parte'], ['Cambio dieta: ' + rnd(['semiliquida', 'senza glutine', 'iposodica', 'leggera']), 'cambia']]).slice(0, 4);
+  tipi.unshift(['Digiuno', 'scarta']); tipi.push(['Nuovo ingresso', 'extra']);
+  const righe = tipi.map(([tipo, giusta], i) => ({ letto: letti[i], tipo, giusta })).sort((a, b) => a.letto - b.letto);
+  const nuovo = righe.find(x => x.giusta === 'extra').letto;
+  const sulCarrello = new Set(occL.filter(i => i !== nuovo));
+  const daServire = new Set(occL.filter(i => !righe.some(x => x.letto === i && (x.giusta === 'scarta' || x.giusta === 'parte'))));   // chi è in visita lo servi quando rientra
+  G.cena = { righe, sulCarrello, daServire, serviti: new Set(), errati: 0, preso: false, finito: false, nuovo };
   nuovoTask({ tipo: 'cena', titolo: G.mattino ? 'Pranzo' : 'Cena', dove: 'atrio', scad: 315, avviso: 'Foglio variazioni ' + (G.mattino ? 'pranzo' : 'cena') + ' pronto' });
 }
 
@@ -339,7 +340,7 @@ function azioniTutte(id) {
   if (G.parcheggio && G.parcheggio.loc === id && !inv.carrello) A.push({ l: 'Riprendi il carrello', f: () => { inv.carrello = G.parcheggio.c; G.parcheggio = null; Suono.play('presa'); } });
   if (id === 'atrio' && inv.carrello === 'merce' && inv.merce && !inv.merce.vuoto) A.push({ l: 'Rimetti il carrello in atrio', alt: true, f: () => { inv.carrello = null; inv.merce.t.dove = 'atrio'; inv.merce = null; Suono.play('presa'); FB.say('Carrello rimesso in atrio', 'atrio'); } });
   taskAperti('farm').forEach(t => { if (id === 'atrio' && !t.diviso) A.push({ l: t.posta ? 'Dividi la posta' : 'Dividi farmaci', f: () => apriDividi(t) }); });
-  taskAperti('parte').forEach(t => { if (id === 'tis' && !inv.vassoio) A.push({ l: 'Prendi vassoio letto ' + t.letto, f: () => { inv.vassoio = { letto: t.letto, task: t }; Suono.play('presa'); } }); });
+  taskAperti('parte').forEach(t => { if (id === 'tis' && !inv.vassoio) A.push({ l: 'Prendi vassoio letto ' + t.letto, f: () => { inv.vassoio = { letto: t.letto, task: t, extra: !!t.cena }; Suono.play('presa'); } }); });
   taskAperti('prel').forEach(t => {
     if (t.fase === 0 && id === t.dove && !inv.provetta) A.push({ l: 'Ritira provetta', f: () => { inv.provetta = t; t.fase = 1; t.dove = 'pc'; Suono.play('presa'); FB.say('Destinazione: ' + t.dest, null); } });
     if (t.fase === 1 && id === 'pc') A.push({ l: 'Prenota destinazione', f: () => apriPc(t) });
@@ -375,7 +376,11 @@ function azioniTutte(id) {
     const c = G.cena, tc = taskAperti('cena')[0];
     if (tc && id === 'atrio' && !c.preso && !inv.carrello && G.min >= 270) A.push({ l: 'Prendi carrello ' + (G.mattino ? 'pranzo' : 'cena'), f: () => { c.preso = true; inv.carrello = 'cena'; Suono.play('presa'); apriFoglio(); } });
     if (tc && (id === 'atrio' || inv.carrello === 'cena')) A.push({ l: 'Foglio variazioni', alt: true, f: apriFoglio });
-    taskAperti('extra').forEach(t => { if (id === 'atrio' && !inv.vassoio && G.npc) A.push({ l: 'Ritira vassoio extra', f: () => { inv.vassoio = { letto: t.letto, task: t, extra: true }; t.dove = cameraDelLetto(t.letto).id; Suono.play('presa'); FB.say('Grazie ' + PG[G.npc.who] + '!', 'atrio'); G.npc.fino = G.min + 3; G.npc.pose = 'saluta'; } }); });
+    taskAperti('extra').forEach(t => { if (id === 'atrio' && t.dove === 'atrio' && !inv.vassoio) A.push({ l: 'Ritira vassoio letto ' + t.letto, f: () => {
+      inv.vassoio = { letto: t.letto, task: t, extra: true }; t.dove = cameraDelLetto(t.letto).id; Suono.play('presa');
+      const altri = taskAperti('extra').some(x => x !== t && x.dove === 'atrio');
+      if (G.npc) { FB.say('Grazie ' + PG[G.npc.who] + '!', 'atrio'); if (!altri) { G.npc.fino = G.min + 3; G.npc.pose = 'saluta'; } }
+    } }); });
   }
   taskAperti('diete').forEach(t => {
     if (t.fase === 0 && id === 'pc') A.push({ l: 'Stampa le diete', f: () => {
@@ -506,7 +511,7 @@ function apriFoglio() { $('fvTit').textContent = 'Foglio variazioni ' + (G.matti
     const d = document.createElement('div'); d.className = 'fr' + (r.scelta ? (r.scelta === r.giusta ? ' chiusa' : ' errata') : '');
     d.innerHTML = '<div class="t">Letto ' + r.letto + ' · ' + r.tipo + '</div>';
     const bb = document.createElement('div'); bb.className = 'bb';
-    [['scarta', 'Scarta'], ['parte', 'Da parte'], ['extra', 'Chiedi extra']].forEach(([k, lab]) => {
+    [['scarta', 'Scarta'], ['parte', 'Da parte'], ['cambia', 'Cambia'], ['extra', 'Extra']].forEach(([k, lab]) => {
       const b = document.createElement('button'); b.textContent = lab;
       if (r.scelta) { if (k === r.giusta) b.className = 'si'; else if (k === r.scelta) b.className = 'no'; }
       else if (puo) b.onclick = () => { sceltaFoglio(r, k); apriFoglio(); };
@@ -520,10 +525,10 @@ function sceltaFoglio(r, k) {
   const c = G.cena; r.scelta = k;
   if (k !== r.giusta) errore('Letto ' + r.letto + ': scelta sbagliata', null); else Suono.play('dieta');
   if (r.giusta === 'scarta') { c.sulCarrello.delete(r.letto); FB.add('scarta', 1, n => 'Scartati ' + plur(n, 'vassoio', 'vassoi'), 'atrio'); }
-  if (r.giusta === 'extra') {
-    const letto = r.letto;
-    G.eventi.push({ t: G.min + 10, nome: 'vassoioExtra', arg: letto });
-  }
+  if (r.giusta === 'extra') G.eventi.push({ t: G.min + 10, nome: 'vassoioExtra', arg: r.letto });
+  if (r.giusta === 'cambia') { c.sulCarrello.delete(r.letto); FB.say('Vassoio sbagliato tolto: arriva quello nuovo', 'atrio'); G.eventi.push({ t: G.min + 8, nome: 'vassoioExtra', arg: r.letto }); }
+  if (r.giusta === 'parte') { c.sulCarrello.delete(r.letto); FB.say('Vassoio letto ' + r.letto + ' messo da parte in tisaneria', 'tis'); G.eventi.push({ t: G.min + 20 + Math.round(Math.random() * 15), nome: 'rientroVisita', arg: r.letto }); }
+  G.eventi.sort((a, b) => a.t - b.t);
 }
 
 /* ===== Dividi farmacia ===== */
@@ -596,7 +601,14 @@ function vaiA(id) {
   if (!G || G.finito || G.viaggio || G.pausa) return;
   Suono.sblocca();
   if (G.busy > 0) { G.dopo = id; return; }
-  if (!G.p.path && G.p.loc === id) { FB.say(giroFatto(id) ? LOC[id].corto + ': già servita' : 'Sei già qui', id); segnaUI(); return; }
+  if (!G.p.path && G.p.loc === id) {
+    // toccare dove sei già rifà l'arrivo (es. dopo aver ripreso il turno): consegna se c'è qualcosa da consegnare
+    const prima = JSON.stringify([G.inv.biancheria, G.inv.monouso, G.inv.carrello, G.inv.pacchi.length, !!G.inv.vassoio, G.punti, G.tasks.filter(t => t.stato === 'fatto').length]);
+    arrivo(id);
+    if (prima === JSON.stringify([G.inv.biancheria, G.inv.monouso, G.inv.carrello, G.inv.pacchi.length, !!G.inv.vassoio, G.punti, G.tasks.filter(t => t.stato === 'fatto').length]))
+      FB.say(giroFatto(id) ? LOC[id].corto + ': già servita' : 'Sei già qui', id);
+    segnaUI(); return;
+  }
   let inizio, s;
   if (G.p.path || G.p.libero || !G.p.loc) { s = proietta(G.p.pos); inizio = [G.p.pos.slice(), ptAt(s)]; G.p.libero = false; }
   else { const a = LOC[G.p.loc]; s = a.s; inizio = [a.door.slice(), ptAt(a.s)]; }
@@ -1212,7 +1224,7 @@ function indietro() {
   if (typeof Colaz !== 'undefined' && Colaz.indietro()) return;
   if (G && $('gioco').classList.contains('on')) {
     if ($('ovReg').classList.contains('on')) { mostraOv('ovReg', false); return; }
-    if ($('ovFoglio').classList.contains('on')) { mostraOv('ovFoglio', false); return; }
+    if ($('ovFoglio').classList.contains('on')) { mostraOv('ovFoglio', false); FB.flush('scarta'); return; }
     if ($('ovDividi').classList.contains('on')) { mostraOv('ovDividi', false); G.pcAperto = false; return; }
     if ($('ovPc').classList.contains('on')) { mostraOv('ovPc', false); G.pcAperto = false; return; }
     if ($('ovPausa').classList.contains('on')) { riprendi(); return; }
@@ -1340,7 +1352,7 @@ $('pEsci').onclick = () => { salvaTurno(); mostraOv('ovPausa', false); G = null;
 $('bRiprendi').onclick = riprendiTurno;
 $('pReg').onclick = () => { $('regList').innerHTML = FB.log.slice().reverse().map(r => '<div><b>' + r.ora + '</b>' + r.text + '</div>').join('') || '<div>Ancora niente.</div>'; mostraOv('ovReg', true); };
 $('regChiudi').onclick = () => mostraOv('ovReg', false);
-$('fChiudi').onclick = () => { mostraOv('ovFoglio', false); segnaUI(); };
+$('fChiudi').onclick = () => { mostraOv('ovFoglio', false); FB.flush('scarta'); segnaUI(); };
 $('dChiudi').onclick = () => { mostraOv('ovDividi', false); G.pcAperto = false; };
 $('pcChiudi').onclick = () => { mostraOv('ovPc', false); G.pcAperto = false; };
 document.querySelectorAll('[data-dest]').forEach(b => b.onclick = () => sceltaPc(b.dataset.dest));
