@@ -1266,6 +1266,7 @@ function vai(id, sostituisci) {
   if (id === 'livelli') costruisciLivelli();
   if (id === 'menu') mostraSfidaIn();
   if (id === 'stat') costruisciStatistiche();
+  if (id === 'pose') costruisciPose();
   if (id === 'sino' && typeof Sino !== 'undefined') Sino.apri();
   if (id !== 'sino' && typeof Sino !== 'undefined') Sino.esci();
   if (id === 'impo') aggiornaSw();
@@ -1316,6 +1317,25 @@ function costruisciScelta() {
   });
 }
 const NOMI_LIV = ['Pomeriggio tranquillo', 'Pomeriggio pieno', 'Turno mattutino', 'Mattino pieno', 'Master'];
+// schermata di controllo delle pose: 5 tocchi sul titolo delle statistiche
+(() => { let n = 0, t0 = 0; const el = $('statTit'); if (el) el.addEventListener('click', () => { const t = Date.now(); n = t - t0 < 1500 ? n + 1 : 1; t0 = t; if (n >= 5) { n = 0; vai('pose'); } }); })();
+function costruisciPose() {
+  const box = $('poseBox'); box.innerHTML = '';
+  Object.keys(sheets).forEach(who => {
+    const im = sheets[who], col = 6, cw = 56, ch = 86, rig = Math.ceil(POSE.length / col);
+    const tit = document.createElement('div'); tit.style.cssText = 'font-weight:800;font-size:17px'; tit.textContent = PG[who] + (im.nuove ? '' : ' · camminata e consegne nuove: mancano'); box.appendChild(tit);
+    const c = document.createElement('canvas'); c.width = col * cw * 2; c.height = rig * ch * 2; c.style.cssText = 'width:100%;background:#2a5566;border-radius:12px';
+    const g = c.getContext('2d'); g.scale(2, 2); g.font = '7.5px system-ui'; g.textAlign = 'center'; g.fillStyle = '#cfe3ea';
+    POSE.forEach((p, i) => {
+      const x = (i % col) * cw + cw / 2, y = Math.floor(i / col) * ch;
+      const nuova = /^(passo|porta)_/.test(p);
+      if (nuova && !im.nuove) { g.fillStyle = '#e8735a'; g.fillText('manca', x, y + 40); }
+      else { const j = POSE.indexOf(p); g.drawImage(im, (j % 4) * CW, Math.floor(j / 4) * CH, CW, CH, x - 31, y + 2, 62, 74); }
+      g.fillStyle = '#cfe3ea'; g.fillText(p.replace(/_/g, ' '), x, y + ch - 3);
+    });
+    box.appendChild(c);
+  });
+}
 function costruisciStatistiche() {
   const box = $('statList'); box.innerHTML = '';
   const prese = prefs.medaglie || {}, md = document.createElement('div'); md.className = 'statCard';
