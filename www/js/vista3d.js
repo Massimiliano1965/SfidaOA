@@ -545,7 +545,7 @@ function disegnaTre() {
     if (T3.dir === 'su') { pose = 'di_spalle'; flip = false; }
     else if (T3.dir === 'su') { pose = 'di_spalle'; flip = false; }
     else if (T3.dir === 'giu') { pose = 'verso_di_noi'; flip = false; }
-    else { pose = fase ? 'cammina_dx_a' : 'cammina_dx_b'; flip = T3.dir === 'sx'; }
+    else { pose = T3.dir === 'sx' ? 'cammina_sx' : 'cammina_dx_a'; flip = false; }
   }
   P.dir = salva;
   const t = texPosa(prefs.pg, pose, flip);

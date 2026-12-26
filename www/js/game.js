@@ -873,7 +873,7 @@ function posaGiocatore(lato) {
     if (taskAperti('prel').length) return ['corre', P.dir === 'sx', bob];
     if (!lato && P.dir === 'su') return ['di_spalle', false, bob];
     if (!lato && P.dir === 'giu') return ['verso_di_noi', false, bob];
-    return [fase ? 'cammina_dx_a' : 'cammina_dx_b', P.dir === 'sx', 0];
+    return [P.dir === 'sx' ? 'cammina_sx' : 'cammina_dx_a', false, bob];
   }
   if (inv.carrello) return ['spinge_carrello', P.dir === 'sx', 0];
   if (inv.farmaco && inv.farmaco.cosa === 'Acqua') return ['acqua_carrello', P.dir === 'sx', 0];
@@ -1103,7 +1103,7 @@ function disegnaViaggio() {
     if (t < 0.6) {
       $('vTxt').textContent = 'Vi venite incontro…';
       const k = (t - 0.22) / 0.38;
-      sprite(prefs.pg, passo ? 'cammina_dx_a' : 'cammina_dx_b', lerp(40, XA, k), 166, 150, false, c);
+      sprite(prefs.pg, 'cammina_dx_a', lerp(40, XA, k), 166 + (passo ? 0 : -3), 150, false, c);
       if (acq) sprite(v.who, 'acqua_carrello', lerp(370, XB + 20, k), 166 + (passo ? 0 : -3), 150, true, c);
       else sprite(v.who, cart ? 'cart_cammina' : 'tiene_pacco', lerp(370, XB, k), 166 + (passo ? 0 : -3), 150, false, c);
     } else if (t < 0.78) {
