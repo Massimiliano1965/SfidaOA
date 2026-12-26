@@ -76,6 +76,7 @@ function texPosa(who, pose, flip) {
   const k = who + '|' + pose + '|' + (flip ? 1 : 0);
   if (T3.tex[k]) return T3.tex[k];
   const im = sheets[who]; if (!im || !im.complete) return null;
+  [pose, flip] = posaVera(who, pose, flip);
   const c = document.createElement('canvas'); c.width = CW; c.height = CH;
   const g = c.getContext('2d'), i = POSE.indexOf(pose);
   if (flip) { g.translate(CW, 0); g.scale(-1, 1); }
@@ -545,7 +546,7 @@ function disegnaTre() {
     if (T3.dir === 'su') { pose = 'di_spalle'; flip = false; }
     else if (T3.dir === 'su') { pose = 'di_spalle'; flip = false; }
     else if (T3.dir === 'giu') { pose = 'verso_di_noi'; flip = false; }
-    else { pose = T3.dir === 'sx' ? 'cammina_sx' : 'cammina_dx_a'; flip = false; }
+    else { pose = framePasso(); flip = T3.dir === 'sx'; }
   }
   P.dir = salva;
   const t = texPosa(prefs.pg, pose, flip);

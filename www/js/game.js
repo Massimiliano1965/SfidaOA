@@ -12,14 +12,16 @@ function vista() { return VISTE.includes(prefs.vista) ? prefs.vista : 'mappa'; }
 function salvaPrefs() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(prefs)); } catch (e) { } }
 
 const PG = { massimiliano: 'Massimiliano', gioia: 'Gioia', giuseppe: 'Giuseppe' };
-const POSE = ['fermo', 'cammina_dx_a', 'cammina_dx_b', 'verso_di_noi', 'di_spalle', 'corre', 'spinge_carrello', 'vassoi', 'lenzuola', 'consegna', 'riceve', 'saluta', 'pollice_su', 'orologio', 'cartellina', 'festa', 'servizio', 'cammina_sx', 'tende', 'tiene_pacco', 'cart_cammina', 'cart_porge', 'cart_tiene', 'acqua_carrello'];
+const POSE = ['fermo', 'cammina_dx_a', 'cammina_dx_b', 'verso_di_noi', 'di_spalle', 'corre', 'spinge_carrello', 'vassoi', 'lenzuola', 'consegna', 'riceve', 'saluta', 'pollice_su', 'orologio', 'cartellina', 'festa', 'servizio', 'cammina_sx', 'tende', 'tiene_pacco', 'cart_cammina', 'cart_porge', 'cart_tiene', 'acqua_carrello',
+  'passo_1', 'passo_2', 'passo_3', 'passo_4', 'porta_pacco', 'porta_posta', 'porta_cartella', 'porta_sacchetto'];   // righe 7-8: di lato, guardano a destra
 const CW = 100, CH = 120;
 const sheets = {};
 // foglio a 5 righe: le 16 pose + servizio (vassoio tè/caffè/camomilla), cammina a sinistra, mani tese, tiene il pacco
 for (const k in ASSETS.sheet) {
-  const c = document.createElement('canvas'); c.width = 400; c.height = 720; c.complete = false; sheets[k] = c;
-  const src = [ASSETS.sheet[k], (ASSETS.riga5 || {})[k], (ASSETS.riga6 || {})[k]], im = []; let n = 0;
-  const ok = () => { if (++n < src.length) return; const g = c.getContext('2d'); g.drawImage(im[0], 0, 0); if (im[1].naturalWidth) g.drawImage(im[1], 0, 480, 400, 120); if (im[2].naturalWidth) g.drawImage(im[2], 0, 600, 400, 120); c.complete = true; };
+  const c = document.createElement('canvas'); c.width = 400; c.height = 960; c.complete = false; sheets[k] = c;
+  c.nuove = !!((ASSETS.riga7 || {})[k] && (ASSETS.riga8 || {})[k]);   // camminata a 4 passi e consegne di lato
+  const src = [ASSETS.sheet[k], (ASSETS.riga5 || {})[k], (ASSETS.riga6 || {})[k], (ASSETS.riga7 || {})[k], (ASSETS.riga8 || {})[k]], im = []; let n = 0;
+  const ok = () => { if (++n < src.length) return; const g = c.getContext('2d'); g.drawImage(im[0], 0, 0); [1, 2, 3, 4].forEach(j => { if (src[j] && im[j].naturalWidth) g.drawImage(im[j], 0, 360 + j * 120, 400, 120); }); c.complete = true; };
   src.forEach((u, i) => { im[i] = new Image(); im[i].onload = im[i].onerror = ok; im[i].src = u || ASSETS.sheet[k]; });
 }
 
@@ -852,8 +854,18 @@ function tazza(x, y) {
   cx.fillStyle = '#f2b84b'; cx.beginPath(); cx.arc(x, y, 9, 0, 7); cx.fill();
   cx.fillStyle = '#5a3d10'; cx.fillRect(x - 4, y - 3, 7, 7); cx.strokeStyle = '#5a3d10'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(x + 4, y + 0.5, 2.5, -1.4, 1.4); cx.stroke();
 }
+// pose nuove (di lato): se un personaggio non le ha ancora, usa quelle vecchie
+function posaVera(who, pose, flip) {
+  const im = sheets[who]; if (!/^(passo|porta)_/.test(pose) || (im && im.nuove)) return [pose, flip];
+  if (pose.startsWith('passo')) return [flip ? 'cammina_sx' : 'cammina_dx_a', false];
+  if (pose === 'porta_cartella') return ['cart_cammina', !flip];
+  return ['tiene_pacco', flip];
+}
+function framePasso(t) { return 'passo_' + (1 + Math.floor((t === undefined ? animT : t) / 0.15) % 4); }
+function portaPer(cosa) { cosa = String(cosa || '').toLowerCase(); return cosa === 'posta' ? 'porta_posta' : cosa === 'cartella' || cosa === 'richiesta' ? 'porta_cartella' : cosa === 'farmaco' ? 'porta_sacchetto' : 'porta_pacco'; }
 function sprite(who, pose, x, y, hgt, flip, ctx) {
   ctx = ctx || cx; const im = sheets[who]; if (!im || !im.complete) return;
+  [pose, flip] = posaVera(who, pose, flip);
   const i = POSE.indexOf(pose), sx = (i % 4) * CW, sy = Math.floor(i / 4) * CH;
   const w = hgt * CW / CH;
   ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
@@ -868,12 +880,12 @@ function posaGiocatore(lato) {
     if (inv.carrello) return ['spinge_carrello', P.dir === 'sx', bob];
     if (inv.biancheria > 0 || inv.monouso > 0) return ['lenzuola', P.dir === 'sx', bob];
     if (inv.vassoio || inv.pacchi.length) return ['vassoi', P.dir === 'sx', bob];
-    if (inv.farmaco && inv.farmaco.cosa === 'Cartella') return ['cart_cammina', P.dir !== 'sx', bob];
     if (inv.farmaco && inv.farmaco.cosa === 'Acqua') return ['acqua_carrello', P.dir === 'sx', bob];
+    if (inv.farmaco) return [portaPer(inv.farmaco.cosa), P.dir === 'sx', bob];
     if (taskAperti('prel').length) return ['corre', P.dir === 'sx', bob];
     if (!lato && P.dir === 'su') return ['di_spalle', false, bob];
     if (!lato && P.dir === 'giu') return ['verso_di_noi', false, bob];
-    return [P.dir === 'sx' ? 'cammina_sx' : 'cammina_dx_a', false, bob];
+    return [framePasso(), P.dir === 'sx', bob];
   }
   if (inv.carrello) return ['spinge_carrello', P.dir === 'sx', 0];
   if (inv.farmaco && inv.farmaco.cosa === 'Acqua') return ['acqua_carrello', P.dir === 'sx', 0];
@@ -1095,7 +1107,7 @@ function disegnaViaggio() {
   // corridoio dell'altro reparto
   c.fillStyle = '#16404f'; c.fillRect(0, 0, 400, 150); c.fillStyle = '#1b4556'; c.fillRect(0, 150, 400, 20);
   c.fillStyle = '#0e2c38'; c.fillRect(0, 118, 400, 5);
-  const t = Math.min(1, (G.min - v.inizio) / (v.fine - v.inizio)), passo = Math.floor(performance.now() / 170) % 2;
+  const t = Math.min(1, (G.min - v.inizio) / (v.fine - v.inizio)), pas = Math.floor(performance.now() / 170) % 2;
   const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
   const XA = 150, XB = 254, cartP = !!(v.t && v.t.cosa === 'Cartella' && v.t.verso === 'porta');                       // dove si incontrano, uno di fronte all'altro
   if (v.t && v.t.verso === 'ritira' && t >= 0.22) {           // ritiro: il collega ti porta il pacco
@@ -1103,9 +1115,9 @@ function disegnaViaggio() {
     if (t < 0.6) {
       $('vTxt').textContent = 'Vi venite incontro…';
       const k = (t - 0.22) / 0.38;
-      sprite(prefs.pg, 'cammina_dx_a', lerp(40, XA, k), 166 + (passo ? 0 : -3), 150, false, c);
-      if (acq) sprite(v.who, 'acqua_carrello', lerp(370, XB + 20, k), 166 + (passo ? 0 : -3), 150, true, c);
-      else sprite(v.who, cart ? 'cart_cammina' : 'tiene_pacco', lerp(370, XB, k), 166 + (passo ? 0 : -3), 150, false, c);
+      sprite(prefs.pg, framePasso(performance.now() / 1000), lerp(40, XA, k), 166 + (pas ? 0 : -3), 150, false, c);
+      if (acq) sprite(v.who, 'acqua_carrello', lerp(370, XB + 20, k), 166 + (pas ? 0 : -3), 150, true, c);
+      else sprite(v.who, portaPer(cosa), lerp(370, XB, k), 166 + (pas ? 0 : -3), 150, true, c);
     } else if (t < 0.78) {
       $('vTxt').textContent = chi + ' ti dà ' + (cosa === 'cartella' ? 'la cartella' : cosa === 'posta' ? 'la posta' : cosa === 'acqua' ? 'le 32 bottiglie d\'acqua' : 'la scatola del farmaco');
       sprite(prefs.pg, 'tende', XA, 166, 150, true, c);
@@ -1126,9 +1138,9 @@ function disegnaViaggio() {
     c.strokeStyle = '#4c5d64'; c.lineWidth = 3; c.strokeRect(124, 16, 152, 136);
   } else if (t < 0.6) {
     $('vTxt').textContent = 'Vi venite incontro…';
-    const k = (t - 0.22) / 0.38, bob = passo ? -3 : 0;
-    sprite(prefs.pg, cartP ? 'cart_cammina' : 'riceve', lerp(40, XA, k), 166 + bob, 150, true, c);                         // tu, con il pacco, verso destra
-    sprite(v.who, 'cammina_sx', lerp(370, XB, k), 166 + (passo ? 0 : -3), 150, false, c);          // il collega, verso sinistra
+    const k = (t - 0.22) / 0.38, bob = pas ? -3 : 0;
+    sprite(prefs.pg, portaPer(v.t && v.t.cosa), lerp(40, XA, k), 166 + bob, 150, false, c);                         // tu, con il pacco, verso destra
+    sprite(v.who, framePasso(performance.now() / 1000), lerp(370, XB, k), 166 + (pas ? 0 : -3), 150, true, c);          // il collega, verso sinistra
   } else if (t < 0.78) {
     $('vTxt').textContent = 'Consegna a ' + PG[v.who];
     sprite(prefs.pg, cartP ? 'cart_porge' : 'consegna', XA, 166, 150, cartP, c);                                         // allunghi il pacco
