@@ -132,6 +132,8 @@ const Colaz = (() => {
     $('czN').textContent = 'Letto ' + b.n;
     $('czSegni').innerHTML = (b.segno === 'G' ? '<span class="czM g">Digiuno</span>' : '') + (b.segno === 'D' ? '<span class="czM d">Diabetico</span>' : '') + (inAttesa ? '<span class="czM a">' + inAttesa.perche + '</span>' : '');
     $('czOrd').innerHTML = b.ord.map(k => '<span class="czC">' + ING[k][1] + ' ' + ING[k][0] + '</span>').join('');
+    // sicurezza: tutto quello che c'è sul foglio deve vedersi, se non ci sta si rimpicciolisce
+    const o = $('czOrd'); o.classList.remove('stretto'); if (o.scrollHeight > o.clientHeight + 1) o.classList.add('stretto');
     const fatti = S.pos, tot = S.giro.length;
     $('czProg').style.width = (100 * Math.min(fatti, tot) / tot) + '%';
     $('czGiroTxt').textContent = S.pos < tot ? 'Giro ' + fatti + '/' + tot : 'Giro finito';
