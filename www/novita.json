@@ -1,26 +1,138 @@
 {
  "versioni": [
-  { "build": 33, "voci": [
-   { "tipo": "nuovo", "titolo": "Aggiornamenti nell'app", "testo": "Quando esce una versione nuova te lo dice da solo all'apertura, con le novità e il pulsante Aggiorna.", "dove": "Impostazioni → Aggiornamenti" } ] },
-  { "build": 32, "voci": [
-   { "tipo": "correzione", "titolo": "Colazione: si vede tutto il foglio", "testo": "Sul letto compaiono sempre tutti gli ingredienti scritti, anche i più lunghi: niente più marmellata nascosta.", "dove": "Sfida Colazione" } ] },
-  { "build": 30, "voci": [
-   { "tipo": "nuovo", "titolo": "Livello Master", "testo": "Tutto il reparto al mattino, stupefacenti dal coordinatore alla farmacia interna e 32 bottiglie d'acqua dalla cucina.", "dove": "Gioca → livello 5" },
-   { "tipo": "miglioramento", "titolo": "Giri completi", "testo": "Monouso al mattino e biancheria al pomeriggio in tutte le camere. I chilometri sono ricalibrati: un turno pieno fatto bene sta sui 10-11 km.", "dove": "" } ] },
-  { "build": 28, "voci": [
-   { "tipo": "nuovo", "titolo": "Foglio variazioni più vero", "testo": "Ogni giorno è diverso: in visita (vassoio da parte), cambio dieta (cambia il vassoio), trasferiti, dimessi, digiuni e nuovi ingressi.", "dove": "Pranzo e cena" } ] },
-  { "build": 25, "voci": [
-   { "tipo": "nuovo", "titolo": "Classifica", "testo": "A fine turno scrivi il tuo nome: i migliori 10 di ogni livello.", "dove": "Schermata di fine turno" },
-   { "tipo": "nuovo", "titolo": "Carrelli veri nel 3D", "testo": "Carrello dei pasti giallo alto come una persona, carrello della merenda basso con il bollitore.", "dove": "Vista 3D" },
-   { "tipo": "miglioramento", "titolo": "Le camere ti dicono cosa manca", "testo": "Se entri in una camera evidenziata senza la cosa giusta, il gioco ti dice cosa prendere e dove.", "dove": "" } ] },
-  { "build": 21, "voci": [
-   { "tipo": "nuovo", "titolo": "3D in orizzontale", "testo": "Il 3D va a schermo intero in orizzontale, con i compiti piccoli e trasparenti che si aprono con un tocco. Joystick lento e preciso.", "dove": "Vista 3D" },
-   { "tipo": "nuovo", "titolo": "Lascia qui il carrello", "testo": "Il carrello della merenda, della colazione o dei vassoi si lascia in corridoio e si riprende dopo.", "dove": "" } ] },
-  { "build": 18, "voci": [
-   { "tipo": "nuovo", "titolo": "Telefono e ATL", "testo": "Il telefono dell'angolare squilla finché non rispondi. L'ATL suona quando arrivano farmaci urgenti o documenti.", "dove": "" } ] },
-  { "build": 14, "voci": [
-   { "tipo": "nuovo", "titolo": "Turni del mattino", "testo": "Colazione, diete con le infermiere, posta alle 11, CAD, cartelle al 4° piano, farmacia dimissioni e centro stampa.", "dove": "Gioca → livelli 3 e 4" } ] },
-  { "build": 10, "voci": [
-   { "tipo": "nuovo", "titolo": "Sfida Colazione", "testo": "Un gioco a sé: segni digiuni e diabetici e componi ogni colazione letto per letto.", "dove": "Menu → Sfida Colazione" } ] }
+  {
+   "build": 35,
+   "voci": [
+    {
+     "tipo": "correzione",
+     "titolo": "Paziente trasferito: si sceglie Cambia",
+     "testo": "Il vassoio del paziente trasferito cambia reparto: non si scarta.",
+     "dove": "Foglio variazioni di pranzo e cena"
+    }
+   ]
+  },
+  {
+   "build": 33,
+   "voci": [
+    {
+     "tipo": "nuovo",
+     "titolo": "Aggiornamenti nell'app",
+     "testo": "Quando esce una versione nuova te lo dice da solo all'apertura, con le novità e il pulsante Aggiorna.",
+     "dove": "Impostazioni → Aggiornamenti"
+    }
+   ]
+  },
+  {
+   "build": 32,
+   "voci": [
+    {
+     "tipo": "correzione",
+     "titolo": "Colazione: si vede tutto il foglio",
+     "testo": "Sul letto compaiono sempre tutti gli ingredienti scritti, anche i più lunghi: niente più marmellata nascosta.",
+     "dove": "Sfida Colazione"
+    }
+   ]
+  },
+  {
+   "build": 30,
+   "voci": [
+    {
+     "tipo": "nuovo",
+     "titolo": "Livello Master",
+     "testo": "Tutto il reparto al mattino, stupefacenti dal coordinatore alla farmacia interna e 32 bottiglie d'acqua dalla cucina.",
+     "dove": "Gioca → livello 5"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "Giri completi",
+     "testo": "Monouso al mattino e biancheria al pomeriggio in tutte le camere. I chilometri sono ricalibrati: un turno pieno fatto bene sta sui 10-11 km.",
+     "dove": ""
+    }
+   ]
+  },
+  {
+   "build": 28,
+   "voci": [
+    {
+     "tipo": "nuovo",
+     "titolo": "Foglio variazioni più vero",
+     "testo": "Ogni giorno è diverso: in visita (vassoio da parte), cambio dieta e trasferiti (cambia), dimessi e digiuni (scarta), nuovi ingressi (extra).",
+     "dove": "Pranzo e cena"
+    }
+   ]
+  },
+  {
+   "build": 25,
+   "voci": [
+    {
+     "tipo": "nuovo",
+     "titolo": "Classifica",
+     "testo": "A fine turno scrivi il tuo nome: i migliori 10 di ogni livello.",
+     "dove": "Schermata di fine turno"
+    },
+    {
+     "tipo": "nuovo",
+     "titolo": "Carrelli veri nel 3D",
+     "testo": "Carrello dei pasti giallo alto come una persona, carrello della merenda basso con il bollitore.",
+     "dove": "Vista 3D"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "Le camere ti dicono cosa manca",
+     "testo": "Se entri in una camera evidenziata senza la cosa giusta, il gioco ti dice cosa prendere e dove.",
+     "dove": ""
+    }
+   ]
+  },
+  {
+   "build": 21,
+   "voci": [
+    {
+     "tipo": "nuovo",
+     "titolo": "3D in orizzontale",
+     "testo": "Il 3D va a schermo intero in orizzontale, con i compiti piccoli e trasparenti che si aprono con un tocco. Joystick lento e preciso.",
+     "dove": "Vista 3D"
+    },
+    {
+     "tipo": "nuovo",
+     "titolo": "Lascia qui il carrello",
+     "testo": "Il carrello della merenda, della colazione o dei vassoi si lascia in corridoio e si riprende dopo.",
+     "dove": ""
+    }
+   ]
+  },
+  {
+   "build": 18,
+   "voci": [
+    {
+     "tipo": "nuovo",
+     "titolo": "Telefono e ATL",
+     "testo": "Il telefono dell'angolare squilla finché non rispondi. L'ATL suona quando arrivano farmaci urgenti o documenti.",
+     "dove": ""
+    }
+   ]
+  },
+  {
+   "build": 14,
+   "voci": [
+    {
+     "tipo": "nuovo",
+     "titolo": "Turni del mattino",
+     "testo": "Colazione, diete con le infermiere, posta alle 11, CAD, cartelle al 4° piano, farmacia dimissioni e centro stampa.",
+     "dove": "Gioca → livelli 3 e 4"
+    }
+   ]
+  },
+  {
+   "build": 10,
+   "voci": [
+    {
+     "tipo": "nuovo",
+     "titolo": "Sfida Colazione",
+     "testo": "Un gioco a sé: segni digiuni e diabetici e componi ogni colazione letto per letto.",
+     "dove": "Menu → Sfida Colazione"
+    }
+   ]
+  }
  ]
 }

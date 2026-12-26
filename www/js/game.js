@@ -306,14 +306,15 @@ function avviaCena() {
     FB.say((t.cosa === 'colazione' ? 'Colazione chiusa' : 'Merenda chiusa') + (mancano ? ': ' + plur(mancano, 'camera', 'camere') + ' senza' : ''), 'tis');
   });
   const occL = lettiOcc(), letti = mescola(occL.slice());
-  // foglio variazioni: ogni giorno diverso. Digiuno, dimesso e trasferito: si scarta. In visita: da parte.
+  // foglio variazioni: ogni giorno diverso. Digiuno e dimesso: si scarta. Trasferito: cambia (il vassoio va al reparto nuovo). In visita: da parte.
   // Cambio dieta: il vassoio sul carrello è sbagliato, si cambia con quello nuovo. Nuovo ingresso: vassoio extra.
-  const tipi = mescola([['Digiuno', 'scarta'], ['Dimesso', 'scarta'], ['Trasferito in ' + rnd(['Cardiologia', 'Medicina Interna', 'Nefrologia']), 'scarta'], ['In visita', 'parte'], ['Cambio dieta: ' + rnd(['semiliquida', 'senza glutine', 'iposodica', 'leggera']), 'cambia']]).slice(0, 4);
+  // Trasferito: «Cambia», il vassoio cambia reparto (va al reparto nuovo, qui nessun vassoio sostitutivo)
+  const tipi = mescola([['Digiuno', 'scarta'], ['Dimesso', 'scarta'], ['Trasferito in ' + rnd(['Cardiologia', 'Medicina Interna', 'Nefrologia']), 'cambia'], ['In visita', 'parte'], ['Cambio dieta: ' + rnd(['semiliquida', 'senza glutine', 'iposodica', 'leggera']), 'cambia']]).slice(0, 4);
   tipi.unshift(['Digiuno', 'scarta']); tipi.push(['Nuovo ingresso', 'extra']);
   const righe = tipi.map(([tipo, giusta], i) => ({ letto: letti[i], tipo, giusta })).sort((a, b) => a.letto - b.letto);
   const nuovo = righe.find(x => x.giusta === 'extra').letto;
   const sulCarrello = new Set(occL.filter(i => i !== nuovo));
-  const daServire = new Set(occL.filter(i => !righe.some(x => x.letto === i && (x.giusta === 'scarta' || x.giusta === 'parte'))));   // chi è in visita lo servi quando rientra
+  const daServire = new Set(occL.filter(i => !righe.some(x => x.letto === i && (x.giusta === 'scarta' || x.giusta === 'parte' || /^Trasferito/.test(x.tipo)))));   // chi è in visita lo servi quando rientra
   G.cena = { righe, sulCarrello, daServire, serviti: new Set(), errati: 0, preso: false, finito: false, nuovo };
   nuovoTask({ tipo: 'cena', titolo: G.mattino ? 'Pranzo' : 'Cena', dove: 'atrio', scad: 315, avviso: 'Foglio variazioni ' + (G.mattino ? 'pranzo' : 'cena') + ' pronto' });
 }
@@ -529,7 +530,8 @@ function sceltaFoglio(r, k) {
   if (k !== r.giusta) errore('Letto ' + r.letto + ': scelta sbagliata', null); else Suono.play('dieta');
   if (r.giusta === 'scarta') { c.sulCarrello.delete(r.letto); FB.add('scarta', 1, n => 'Scartati ' + plur(n, 'vassoio', 'vassoi'), 'atrio'); }
   if (r.giusta === 'extra') G.eventi.push({ t: G.min + 10, nome: 'vassoioExtra', arg: r.letto });
-  if (r.giusta === 'cambia') { c.sulCarrello.delete(r.letto); FB.say('Vassoio sbagliato tolto: arriva quello nuovo', 'atrio'); G.eventi.push({ t: G.min + 8, nome: 'vassoioExtra', arg: r.letto }); }
+  if (r.giusta === 'cambia' && /^Trasferito/.test(r.tipo)) { c.sulCarrello.delete(r.letto); FB.say('Vassoio letto ' + r.letto + ' mandato in ' + r.tipo.replace('Trasferito in ', ''), 'atrio'); }
+  else if (r.giusta === 'cambia') { c.sulCarrello.delete(r.letto); FB.say('Vassoio sbagliato tolto: arriva quello nuovo', 'atrio'); G.eventi.push({ t: G.min + 8, nome: 'vassoioExtra', arg: r.letto }); }
   if (r.giusta === 'parte') { c.sulCarrello.delete(r.letto); FB.say('Vassoio letto ' + r.letto + ' messo da parte in tisaneria', 'tis'); G.eventi.push({ t: G.min + 20 + Math.round(Math.random() * 15), nome: 'rientroVisita', arg: r.letto }); }
   G.eventi.sort((a, b) => a.t - b.t);
 }
