@@ -1,6 +1,29 @@
 {
  "versioni": [
   {
+   "build": 45,
+   "voci": [
+    {
+     "tipo": "miglioramento",
+     "titolo": "Personaggi tutti nello stesso stile",
+     "testo": "Il carrello dell'acqua ora ha i personaggi disegnati come gli altri.",
+     "dove": "Master"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "Camminata nuova",
+     "testo": "Il personaggio cammina di lato a 4 passi e non si gira più a ogni passo.",
+     "dove": "Mappa, 3D e consegne"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Consegne con la cosa giusta in mano",
+     "testo": "Mentre cammini porti pacco, posta, cartella o il sacchetto della farmacia.",
+     "dove": "Mappa, 3D e consegne"
+    }
+   ]
+  },
+  {
    "build": 44,
    "voci": [
     {
