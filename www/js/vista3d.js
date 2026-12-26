@@ -424,7 +424,9 @@ function attivaInputTre(el) {
     T3.ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     T3.ray.setFromCamera(T3.ptr, T3.cam);
     const h = T3.ray.intersectObjects(T3.hit, false);
-    if (h.length) { T3.segui = true; vaiA(h[0].object.userData.id); }
+    if (h.length) { const L = LOC[h[0].object.userData.id];
+      if (L && L.camera && L.rect[1] < 100) { sceltaCamera(CAMERE.filter(c => c.rect[1] < 100), L); return; }
+      T3.segui = true; vaiA(L ? L.id : h[0].object.userData.id); }
   };
   el.addEventListener('pointerup', su);
   el.addEventListener('pointercancel', e => { D.delete(e.pointerId); T3.gesto = null; });

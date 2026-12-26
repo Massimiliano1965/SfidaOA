@@ -107,6 +107,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 .tk .t2{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tk .sc{width:58px;text-align:right;font-size:13px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
 .tk.rit .sc{color:var(--amb)}
+.tk.att{opacity:.45}.tk.att i{background:#6b7c84}
 .vuotoTk{font-size:14px;color:var(--mut);padding:10px 4px}
 /* overlay */
 #czFoglio h2,#czInizio h2{margin:0}
@@ -115,7 +116,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 #czGriglia{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
 .czCel{height:46px;border-radius:9px;background:var(--pan2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;line-height:1.05}
 .czCel span{font-size:10px;height:11px;font-weight:700}
-.czCel.sG{background:#c0563f}.czCel.sD{background:#2f73b8}
+.czCel.sG{background:#c0563f}.czCel.sD{background:#2f73b8}.czCel.sF{background:#8a6d1f}
 .czTop{height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 8px;background:var(--pan);font-size:15px}
 .czTop #czOra{font-size:24px;font-variant-numeric:tabular-nums;width:72px}
 .czTop #czGiroTxt{flex:1;text-align:right;white-space:nowrap}
@@ -131,17 +132,26 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 #czOrd.stretto .czC{font-size:11px;height:18px;line-height:15px;padding:1px 4px}
 .czC{background:rgba(0,0,0,.08);border-radius:8px;padding:2px 7px;font-size:14px;font-weight:600;white-space:nowrap;height:24px;line-height:20px;box-sizing:border-box}
 .czM{border-radius:8px;padding:2px 7px;font-size:13px;font-weight:800;color:#fff;margin-left:2px;white-space:nowrap}
-.czM.g{background:#c0563f}.czM.d{background:#2f73b8}.czM.a{background:#8a5a2b}
+.czM.g{background:#c0563f}.czM.d{background:#2f73b8}.czM.a{background:#8a5a2b}.czM.f{background:#8a6d1f}
 #czStrip{height:44px;flex:none;margin:6px 8px 0;background:#f4efe3;color:#26323a;border-radius:10px;padding:3px 10px;font-size:14px;line-height:19px;box-sizing:border-box;overflow:hidden}
-#czStrip div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#czStrip b{display:inline-block;width:72px;font-size:13px}#czStrip b.g{color:#c0563f}#czStrip b.d{color:#2f73b8}#czStrip u{background:#26323a;color:#fff;text-decoration:none;border-radius:4px;padding:0 4px}
+#czStrip div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#czStrip b{display:inline-block;width:72px;font-size:13px}#czStrip b.g{color:#c0563f}#czStrip b.d{color:#2f73b8}#czStrip b.f{color:#8a6d1f}#czStrip.tre{height:63px}#czStrip u{background:#26323a;color:#fff;text-decoration:none;border-radius:4px;padding:0 4px}
 #czVass{height:64px;flex:none;margin:6px 8px;border:2px dashed #5b7a86;border-radius:12px;padding:4px 6px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;overflow:hidden;box-sizing:border-box;font-size:14px}
 #czVass .czC{background:#24566a;color:#fff}
-#czTasti{flex:1 0 auto;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(34px,1fr);gap:5px;padding:0 8px}
+#czTasti{flex:1 0 auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(34px,1fr);gap:5px;padding:0 8px}
 .czT{border-radius:11px;background:var(--pan2);font-size:14px;font-weight:700;display:flex;align-items:center;gap:5px;padding:0 6px;text-align:left;line-height:1.1;border:3px solid transparent;min-height:0}
 .czT i{font-style:normal;font-size:18px}
 .czT.cb{background:#3d3566}.czT.cz{background:#2e4b5a}.czT.cc{background:#5a4024}.czT.cx{background:#2c4d3a}
 .czGiro2{}
 #colaz{max-width:560px;margin:0 auto}
+#sino{max-width:560px;margin:0 auto}#snInizio,#snFine{display:none}
+#snGioco{display:none;flex-direction:column;height:100%;gap:8px;padding:8px;box-sizing:border-box;position:relative}
+.snBar{display:flex;align-items:center;height:40px;font-size:22px;font-variant-numeric:tabular-nums}.snBar b:first-child{width:80px}.snBar span{flex:1;text-align:center;color:#f2c230;font-weight:800;font-size:17px}.snBar b:last-child{width:80px;text-align:right}
+#snCv{width:100%;height:auto;aspect-ratio:360/250;border-radius:14px;flex:none}
+.snCard{background:#f4efe3;color:#26323a;border-radius:14px;padding:12px 14px;height:150px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;flex:none}
+#snTesta{display:flex;align-items:center;gap:6px;font-size:18px;height:26px}#snTesto{font-size:18px;font-weight:700;line-height:1.3;flex:1;overflow:hidden}#snDom{font-size:15px;color:#5b6a72;height:20px}
+.snTasti{display:flex;gap:10px;margin-top:auto}.snTasti button{flex:1;height:86px;border-radius:16px;font-size:30px;font-weight:800;color:#fff}#snSi{background:#34a847}#snNo{background:#c0563f}
+#snToast{position:absolute;left:12px;right:12px;top:56px;background:#1b4556;color:#fff;border-radius:12px;padding:10px 12px;font-size:17px;font-weight:700;text-align:center;display:none;z-index:5}
+#snToast.on{display:block}#snToast.err{background:#a8402d}
 @media (max-height:700px){#czCard{height:128px}#czOrd{height:72px}#czVass{height:46px;margin:4px 8px}#czAttesa{height:34px}}
 #czGiro{overflow:auto}
 .czT.on{border-color:#fff;filter:brightness(1.35)}
@@ -190,6 +200,11 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 #fClass{background:var(--pan);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
 #fNome{flex:1;min-width:0;height:52px;border-radius:12px;border:2px solid var(--lil);background:#0b1f28;color:var(--txt);font-size:18px;padding:0 12px}
 .clRiga{display:flex;align-items:center;gap:10px;height:30px;font-size:16px}.clRiga b{width:28px;text-align:right;color:var(--mut)}.clRiga span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clRiga i{font-style:normal;font-weight:800;width:64px;text-align:right}
+.clTab{display:flex;gap:6px}.clTab button{flex:1;height:40px;border-radius:10px;background:var(--pan2);color:var(--mut);font-size:15px;font-weight:700}.clTab button.sel{background:var(--lil);color:#fff}
+.statCard{background:var(--pan);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.statTit{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800}.statTit b{width:30px;height:30px;border-radius:8px;background:var(--lil);display:flex;align-items:center;justify-content:center}
+.statGr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:15px}.statGr span{color:var(--mut)}.statGr i{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.riga.allena{margin-top:6px;cursor:pointer;min-height:64px}
 .clRiga.io{background:var(--lil2);border-radius:8px;padding-right:6px}
 .cmH{font-size:18px;margin:10px 0 -4px;color:var(--lil)}
 .agV{background:#f4efe3;color:#26323a;border-radius:14px;padding:12px;margin-bottom:10px}
@@ -252,6 +267,8 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <button class="btn ok" id="bRiprendi" style="display:none">Riprendi turno</button>
     <button class="btn pri" data-go="livelli">Gioca</button>
     <button class="btn" data-go="colaz" style="background:#8a5a2b">Sfida Colazione</button>
+    <button class="btn" data-go="sino" style="background:#2c6e57">Vassoio Giusto?</button>
+    <button class="btn" data-go="stat">Le mie Statistiche</button>
     <button class="btn" data-go="impo">Impostazioni</button>
     <button class="btn" data-go="come">Come si gioca</button>
     <div style="font-size:16px;font-weight:700;margin-top:4px">Scegli la vista</div>
@@ -270,12 +287,35 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
   </div>
 </div>
 
+<div id="sino" class="scr">
+  <div id="snInizio" class="col" style="overflow:auto">
+    <button class="indietro" data-back>‹ Indietro</button>
+    <h2>Vassoio Giusto?</h2>
+    <div class="mut" style="font-size:16px">60 secondi davanti alle camere: il vassoio va bene? E le regole del reparto? Rispondi Sì o No il più veloce possibile.</div>
+    <div class="mut" id="snRec" style="font-size:16px;font-weight:700"></div>
+    <button class="btn pri" id="snVia">Inizia</button>
+  </div>
+  <div id="snGioco">
+    <div class="snBar"><b id="snOra">60 s</b><span id="snSerie"></span><b id="snPunti">0</b></div>
+    <canvas id="snCv" width="360" height="250"></canvas>
+    <div class="snCard"><div id="snTesta"></div><div id="snTesto"></div><div id="snDom"></div></div>
+    <div class="snTasti"><button id="snNo">No</button><button id="snSi">Sì</button></div>
+    <div id="snToast"></div>
+  </div>
+  <div id="snFine" class="col">
+    <h2>Tempo scaduto</h2>
+    <div class="ris" id="snRis"></div>
+    <button class="btn pri" id="snAncora">Rigioca</button>
+    <button class="btn" data-back>Menu</button>
+  </div>
+</div>
+
 <div id="colaz" class="scr">
   <div id="czInizio" class="col" style="overflow:auto">
     <button class="indietro" data-back>‹ Indietro</button>
     <h2>Sfida Colazione</h2>
     <img id="czImg" alt="" style="width:200px;height:120px;object-fit:contain;align-self:center">
-    <div class="mut" style="font-size:15px">Segna digiuni e diabetici sul foglio, poi componi la colazione letto per letto. Al diabetico il dolcificante, mai biscotti e fette insieme.</div>
+    <div class="mut" style="font-size:15px">Segna digiuni e diabetici sul foglio, poi componi la colazione letto per letto. Al diabetico il dolcificante, al disfagico tutto morbido con l'addensante, mai biscotti e fette insieme.</div>
     <div id="czLiv" style="display:flex;flex-direction:column;gap:12px"></div>
   </div>
   <div id="czFoglio" class="col" style="display:none;overflow:auto;gap:8px;padding-top:12px">
@@ -334,6 +374,10 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
   <div class="col"><button class="indietro" data-back>‹ Indietro</button><div id="livList" style="display:flex;flex-direction:column;gap:12px"></div></div>
 </div>
 
+<div id="stat" class="scr">
+  <div class="col" style="overflow:auto;max-height:100%"><button class="indietro" data-back>‹ Indietro</button><h2>Le mie Statistiche</h2><div id="statList" style="display:flex;flex-direction:column;gap:10px"></div></div>
+</div>
+
 <div id="impo" class="scr">
   <div class="col" style="overflow:auto;max-height:100%">
     <button class="indietro" data-back>‹ Indietro</button>
@@ -381,6 +425,8 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <div>Carrelli in atrio: portali al magazzino, svuotali e riporta il vuoto in atrio.</div>
     <div>Carrello della merenda, della colazione o dei vassoi: se ti chiamano lascialo in corridoio con «Lascia qui il carrello» e riprendilo dopo.</div>
     <div>Durante pranzo e cena sei vestito per servire i pasti: non esci dal reparto. Esami e consegne fuori aspettano senza penalità.</div>
+    <div>Allenamento: nella pagina dei livelli. Tempo più lento e niente ritardi, non conta per record e classifica.</div>
+    <div>Vassoio Giusto?: 60 secondi di domande Sì o No sui vassoi e sulle regole del reparto.</div>
     <div>Durante pranzo e cena non esci dal reparto finché non hai servito.</div>
     <h3 class="cmH">Pasti e mattino</h3>
     <div>Pranzo e cena: leggi il Foglio variazioni prima di distribuire. Un vassoio a chi è a digiuno è un errore.</div>
@@ -480,7 +526,9 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <div class="stelle" id="fStelle"></div>
     <div class="ris" id="fRis"></div>
     <div id="fBadge"></div>
+    <div id="fAllena" class="mut" style="display:none;font-size:15px;text-align:center">Allenamento: non conta per record e classifica</div>
     <div id="fClass">
+      <div class="clTab"><button data-cl="tel" class="sel">Sul Telefono</button><button data-cl="web">Tra Colleghi</button></div>
       <div style="display:flex;gap:8px"><input id="fNome" maxlength="14" placeholder="Il tuo nome" autocomplete="off"><button class="btn" id="fSalva" style="flex:0 0 110px;font-size:17px">Salva</button></div>
       <div id="fLista"></div>
     </div>
@@ -497,6 +545,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 <script src="js/game.js"></script>
 <script src="js/vista3d.js"></script>
 <script src="js/colazione.js"></script>
+<script src="js/sino.js"></script>
 <script src="js/aggiornamenti.js"></script>
 </body>
 </html>

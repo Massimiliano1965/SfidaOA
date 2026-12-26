@@ -496,6 +496,7 @@ function arrivo(id) {
   if (id === 'tis' && inv.carrello === 'te') { const t = taskAperti('te')[0]; if (t && t.servite.size >= nOcc()) { inv.carrello = null; chiudiTask(t, 0); Suono.play('giro'); FB.say(t.cosa === 'colazione' ? 'Colazione completata' : 'Merenda completata', 'tis'); } }
   if (id === 'atrio' && inv.carrello === 'cena' && G.cena && G.cena.finito) { inv.carrello = null; const t = taskAperti('cena')[0]; const pulita = G.cena.errati === 0; if (t) chiudiTask(t, pulita ? 30 : 0); Suono.play('giro'); FB.say(pulita ? (G.mattino ? 'Pranzo perfetto' : 'Cena perfetta') + ': nessun vassoio errato' : (G.mattino ? 'Pranzo completato' : 'Cena completata'), 'atrio');
     const att = G.tasks.filter(x => x.stato === 'attivo' && x.inAttesa).length + (G.chiamate || []).filter(c => c.fuori).length;
+    if ((G.chiamate || []).length) { ultimoSquillo = 0; Vibra.go('dopoPasto', [120, 80, 120, 80, 120, 80, 500]); }
     if (att) { FB.say('Pasto finito: ' + (att === 1 ? '1 cosa in attesa ti aspetta' : att + ' cose in attesa ti aspettano'), 'atrio', { urg: true }); } }
   if (id === 'atrio' && inv.carrello === 'spar') { const t = taskAperti('spar')[0]; if (t && t.ritirate.size >= nOcc()) { inv.carrello = null; chiudiTask(t, 0); Suono.play('giro'); FB.say(G.mattino ? 'Vassoi ritirati' : 'Sparecchio completato', 'atrio'); } }
   if (t0 > 0) { G.busy += t0; G.p.flash = 0.7; G.p.flashPose = fp; }
@@ -670,6 +671,7 @@ function rispondi() {
 }
 function passo(dt) {
   let rate = RATE;
+  if (G.allena) rate *= 0.6;   // allenamento: tempo più lento
   if (G.riserva > 0) { rate = RATE / 2; G.riserva = Math.max(0, G.riserva - dt); }
   if (typeof T3 !== 'undefined' && T3.cammina && T3.joy && T3.joy.act) rate *= JOY_VEL;   // joystick: passo lento e controllabile
   const dm = dt * rate;
@@ -691,7 +693,7 @@ function passo(dt) {
     (G.chiamate || []).forEach(c => { c.dal += dm; });
   } else G.tasks.forEach(t => { t.inAttesa = false; });
   // ritardi
-  G.tasks.forEach(t => { if (t.stato === 'attivo' && G.min > t.scad) { t.stato = 'ritardo'; G.ritardi++; G.punti -= 20; FB.say('In ritardo: ' + t.titolo, t.dove, { urg: true }); Vibra.go('rit' + t.id, [300, 120, 300]); segnaUI(); } });
+  if (!G.allena) G.tasks.forEach(t => { if (t.stato === 'attivo' && G.min > t.scad) { t.stato = 'ritardo'; G.ritardi++; G.punti -= 20; FB.say('In ritardo: ' + t.titolo, t.dove, { urg: true }); Vibra.go('rit' + t.id, [300, 120, 300]); segnaUI(); } });
   // npc
   if (G.npc && G.min > G.npc.fino) { G.npc = null; segnaUI(); }
   // viaggio
@@ -995,7 +997,7 @@ function aggiornaUI() {
   if (!ap.length) C.innerHTML = '<div class="vuotoTk">Nessun compito. Prossimo alle ' + (G.eventi.length ? fmtOra(G.eventi[0].t) : fmtOra(360)) + '.</div>';
   ap.slice(0, 3).forEach(t => {
     const b = document.createElement('button');
-    b.className = 'tk' + (t.urg ? ' urg' : '') + (t.stato === 'ritardo' ? ' rit' : '');
+    b.className = 'tk' + (t.urg ? ' urg' : '') + (t.stato === 'ritardo' ? ' rit' : '') + (t.inAttesa && inPasto() ? ' att' : '');
     b.innerHTML = '<i></i><div class="tt"><div class="t1">' + t.titolo + '</div><div class="t2">' + sottotitolo(t) + '</div></div><div class="sc">' + (t.stato === 'ritardo' ? 'Ritardo' : 'Entro ' + fmtOra(t.scad)) + '</div>';
     b.onclick = () => { if (t.tipo === 'cena' && (G.inv.carrello === 'cena' || qui() === 'atrio')) apriFoglio(); else vaiA(destinazioneTask(t)); };
     C.appendChild(b);
@@ -1142,7 +1144,7 @@ function salvaTurno() {
     const tid = t => t ? t.id : null, inv = G.inv;
     const dati = {
       v: 1, quando: Date.now(), pg: prefs.pg,
-      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, occ: G.occ, liv: G.liv, inizio: G.inizio, mattino: G.mattino, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi, chiamate: G.chiamate || [], parcheggio: G.parcheggio || null },
+      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, occ: G.occ, liv: G.liv, inizio: G.inizio, mattino: G.mattino, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi, chiamate: G.chiamate || [], parcheggio: G.parcheggio || null, allena: !!G.allena },
       p: { loc: G.p.loc, pos: G.p.pos, dir: G.p.dir, libero: !!G.p.libero, verso: G.p.path ? G.p.path.to : null },
       tasks: G.tasks.map(t => { const o = Object.assign({}, t); SET_TASK.forEach(k => { if (t[k] instanceof Set) o[k] = { set: [...t[k]] }; }); return o; }),
       cena: G.cena ? Object.assign({}, G.cena, Object.fromEntries(SET_CENA.map(k => [k, [...G.cena[k]]]))) : null,
@@ -1215,12 +1217,18 @@ function fineTurno() {
   const fk = 0.6 + 0.4 * nOcc() / 24;
   if (k <= 11.5 * fk && incompleti === 0) badge.push('Passo da veterano');
   const giudizio = k <= 11.5 * fk ? 'Passo da veterano' : k <= 13.5 * fk ? 'Nella media' : 'Ti sei perso come un neoassunto!';
-  const rk = 'l' + (G.liv || 1), rec = prefs.record[rk] || 0; const nuovo = G.punti > rec;
-  if (nuovo) { prefs.record[rk] = G.punti; salvaPrefs(); }
-  $('fTit').textContent = stelle === 3 ? 'Turno perfetto!' : 'Fine turno · ' + fmtOra(360);
+  const rk = 'l' + (G.liv || 1), rec = prefs.record[rk] || 0; const nuovo = !G.allena && G.punti > rec;
+  if (nuovo) prefs.record[rk] = G.punti;
+  if (!G.allena) {   // le mie statistiche
+    prefs.stat = prefs.stat || {}; const st = prefs.stat[rk] = prefs.stat[rk] || { n: 0, best: 0, km: 0, puliti: 0 };
+    st.n++; st.best = Math.max(st.best || 0, G.punti); st.km += k; if (incompleti === 0 && G.errori === 0 && G.ritardi === 0) st.puliti++;
+  }
+  salvaPrefs();
+  $('fTit').textContent = G.allena ? 'Fine allenamento' : stelle === 3 ? 'Turno perfetto!' : 'Fine turno · ' + fmtOra(360);
+  $('fClass').style.display = G.allena ? 'none' : ''; $('fAllena').style.display = G.allena ? '' : 'none';
   $('fStelle').textContent = '★'.repeat(stelle) + '☆'.repeat(3 - stelle);
   $('fRis').innerHTML = [['Punti', G.punti + (nuovo ? ' · Record' : '')], ['Errori', G.errori], ['Ritardi', G.ritardi], ['Compiti non finiti', incompleti], ['Simpatia', G.simpatia], ['Km percorsi', fmtKm(k)], ['Bonus tempo', G.bonusTot + ' s']].map(r => '<span>' + r[0] + '</span><b>' + r[1] + '</b>').join('');
-  mostraClassifica(G.liv || 1, null); $('fNome').value = prefs.nome || ''; $('fSalva').disabled = false; $('fSalva').textContent = 'Salva';
+  vistaCl = 'tel'; mostraClassifica(G.liv || 1, null); $('fNome').value = prefs.nome || ''; $('fSalva').disabled = false; $('fSalva').textContent = 'Salva';
   $('fBadge').innerHTML = '<div class="mut" style="font-size:16px;margin:4px 0 8px">' + giudizio + '</div>' + badge.map(b => '<span class="badge">' + b + '</span>').join('');
   Suono.play('giro');
   setTimeout(() => vai('fine', true), 900);
@@ -1235,6 +1243,9 @@ function vai(id, sostituisci) {
   if (id === 'menu') { costruisciMenuPg(); pila.length = 1; pila[0] = 'menu'; aggiornaRiprendi(); costruisciViste('visteMenu', true); }
   if (id === 'scelta') costruisciScelta();
   if (id === 'livelli') costruisciLivelli();
+  if (id === 'stat') costruisciStatistiche();
+  if (id === 'sino' && typeof Sino !== 'undefined') Sino.apri();
+  if (id !== 'sino' && typeof Sino !== 'undefined') Sino.esci();
   if (id === 'impo') aggiornaSw();
   if (id === 'come') costruisciViste('visteCome', false);
   if (id === 'agg' && window.costruisciAggiornamenti) costruisciAggiornamenti();
@@ -1282,6 +1293,17 @@ function costruisciScelta() {
     box.appendChild(b);
   });
 }
+const NOMI_LIV = ['Pomeriggio tranquillo', 'Pomeriggio pieno', 'Turno mattutino', 'Mattino pieno', 'Master'];
+function costruisciStatistiche() {
+  const box = $('statList'); box.innerHTML = '';
+  NOMI_LIV.forEach((nome, i) => {
+    const st = (prefs.stat || {})['l' + (i + 1)], d = document.createElement('div'); d.className = 'statCard';
+    d.innerHTML = '<div class="statTit"><b>' + (i + 1) + '</b>' + nome + '</div>' + (st && st.n
+      ? '<div class="statGr"><span>Turni giocati</span><i>' + st.n + '</i><span>Punteggio migliore</span><i>' + st.best + '</i><span>Km fatti</span><i>' + fmtKm(st.km) + '</i><span>Senza errori</span><i>' + st.puliti + '</i></div>'
+      : '<div class="mut" style="font-size:14px">Non ancora giocato</div>');
+    box.appendChild(d);
+  });
+}
 function costruisciLivelli() {
   const L = $('livList'); L.innerHTML = '';
   const h = document.createElement('h2'); h.style.userSelect = 'none'; h.textContent = prefs.tuttiLiv ? 'Livelli · Tutti aperti' : 'Livelli'; L.appendChild(h);
@@ -1297,8 +1319,12 @@ function costruisciLivelli() {
     if (ok) b.onclick = () => avviaGioco(+n);
     L.appendChild(b);
   });
+  const al = document.createElement('div'); al.className = 'riga allena';
+  al.innerHTML = '<div><div>Allenamento</div><div class="mut" style="font-size:13px">Tempo più lento, niente ritardi. Non conta per record e classifica</div></div><div class="sw' + (prefs.allena ? ' on' : '') + '"></div>';
+  al.onclick = () => { prefs.allena = !prefs.allena; salvaPrefs(); Suono.sblocca(); Suono.play('tocco'); costruisciLivelli(); };
+  L.appendChild(al);
 }
-function avviaGioco(liv) { Suono.sblocca(); cancellaTurno(); nuovaPartita(liv); costruisciSchede(); ['ovPausa', 'ovReg', 'ovFoglio', 'ovPc', 'ovDividi', 'viaggio'].forEach(o => mostraOv(o, false)); vai('gioco'); FB.say(G.mattino ? 'Turno del mattino: buon lavoro!' : G.liv === 2 ? 'Pomeriggio pieno: 18 camere' : 'Turno pomeridiano: buon lavoro!', 'atrio'); segnaUI(); }
+function avviaGioco(liv) { Suono.sblocca(); cancellaTurno(); nuovaPartita(liv); G.allena = !!prefs.allena; costruisciSchede(); ['ovPausa', 'ovReg', 'ovFoglio', 'ovPc', 'ovDividi', 'viaggio'].forEach(o => mostraOv(o, false)); vai('gioco'); FB.say(G.mattino ? 'Turno del mattino: buon lavoro!' : G.liv === 2 ? 'Pomeriggio pieno: 18 camere' : 'Turno pomeridiano: buon lavoro!', 'atrio'); if (G.allena) FB.say('Allenamento: tempo più lento, niente ritardi', 'atrio'); segnaUI(); }
 function applicaVista() {
   const v = vista();
   $('schede').classList.toggle('on', v === 'schede'); cv.style.display = (v === 'schede' || v === 'tre') ? 'none' : 'block';
@@ -1355,16 +1381,43 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 $('pgOk').onclick = () => { salvaPrefs(); vai('menu'); };
 $('telOk').onclick = rispondi;
 // Classifica sul telefono: chi gioca scrive il nome a fine turno, i migliori 10 per livello
+const CL_WEB = 'https://turnup.trovareparti.workers.dev/api/sfida/classifica';
+let vistaCl = 'tel', clWeb = null, clMio = null;
+function righeCl(L, eMio) { return L.slice(0, 10).map((r, i) => '<div class="clRiga' + (eMio(r) ? ' io' : '') + '"><b>' + (i + 1) + '</b><span>' + String(r.nome).replace(/</g, '') + '</span><i>' + r.punti + '</i></div>').join(''); }
 function mostraClassifica(liv, mio) {
-  const L = (prefs.classifica || {})['l' + liv] || [];
-  $('fLista').innerHTML = '<div class="mut" style="font-size:14px">Classifica livello ' + liv + '</div>' + (L.length ? L.map((r, i) => '<div class="clRiga' + (r === mio ? ' io' : '') + '"><b>' + (i + 1) + '</b><span>' + r.nome.replace(/</g, '') + '</span><i>' + r.punti + '</i></div>').join('') : '<div class="mut" style="font-size:14px">Ancora vuota: scrivi il tuo nome e salva</div>');
+  if (mio) clMio = mio;
+  document.querySelectorAll('#fClass [data-cl]').forEach(b => b.classList.toggle('sel', b.dataset.cl === vistaCl));
+  const tit = '<div class="mut" style="font-size:14px">Livello ' + liv + (vistaCl === 'web' ? ' · Tra colleghi' : ' · Sul telefono') + '</div>';
+  if (vistaCl === 'tel') {
+    const L = (prefs.classifica || {})['l' + liv] || [];
+    $('fLista').innerHTML = tit + (L.length ? righeCl(L, r => r === mio) : '<div class="mut" style="font-size:14px">Ancora vuota: scrivi il tuo nome e salva</div>');
+    return;
+  }
+  const disegna = d => {
+    if (!d) { $('fLista').innerHTML = tit + '<div class="mut" style="font-size:14px">Serve internet per vedere la classifica dei colleghi</div>'; return; }
+    const nm = (prefs.nome || '').toLowerCase();
+    let h = d.lista.length ? righeCl(d.lista, r => nm && r.nome.toLowerCase() === nm) : '<div class="mut" style="font-size:14px">Ancora vuota: sii il primo</div>';
+    const i = nm ? d.lista.findIndex(r => r.nome.toLowerCase() === nm) : -1;
+    if (i >= 10) h += '<div class="clRiga io"><b>' + (i + 1) + '</b><span>' + d.lista[i].nome.replace(/</g, '') + '</span><i>' + d.lista[i].punti + '</i></div>';
+    $('fLista').innerHTML = tit + h;
+  };
+  if (clWeb && clWeb.liv === liv) { disegna(clWeb.d); return; }
+  $('fLista').innerHTML = tit + '<div class="mut" style="font-size:14px">Caricamento…</div>';
+  fetch(CL_WEB + '?liv=' + liv, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(d => { if (d && d.lista) clWeb = { liv, d }; if (vistaCl === 'web') disegna(d && d.lista ? d : null); });
 }
+document.querySelectorAll('#fClass [data-cl]').forEach(b => b.onclick = () => { vistaCl = b.dataset.cl; Suono.play('tocco'); mostraClassifica(G ? G.liv || 1 : 1, clMio); });
 $('fSalva').onclick = () => {
   const nome = $('fNome').value.trim().slice(0, 14); if (!nome || !G) { $('fNome').focus(); return; }
   const k = 'l' + (G.liv || 1); prefs.classifica = prefs.classifica || {}; const L = prefs.classifica[k] = prefs.classifica[k] || [];
   const r = { nome, punti: G.punti, pg: prefs.pg, data: Date.now() }; L.push(r); L.sort((a, b) => b.punti - a.punti); L.splice(10);
   prefs.nome = nome; salvaPrefs(); Suono.play('giro');
   $('fSalva').disabled = true; $('fSalva').textContent = 'Salvato'; mostraClassifica(G.liv || 1, r);
+  // anche nella classifica tra colleghi (se c'è internet)
+  const liv = G.liv || 1;
+  fetch(CL_WEB, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ liv, nome, punti: r.punti, pg: prefs.pg }) })
+    .then(x => x.ok ? x.json() : null).catch(() => null)
+    .then(d => { if (d && d.lista) { clWeb = { liv, d }; if (vistaCl === 'web') mostraClassifica(liv, r); } else FB.say('Senza internet: salvato solo sul telefono', null); });
 };
 $('inv').onclick = () => { if ($('gioco').classList.contains('v3')) { $('sotto').classList.toggle('aperto'); Suono.play('tocco'); } };
 $('bVista').onclick = () => { let i = (VISTE.indexOf(vista()) + 1) % VISTE.length; if (VISTE[i] === 'tre' && typeof T3 !== 'undefined' && T3.fallito) i = 0; prefs.vista = VISTE[i]; salvaPrefs(); applicaVista(); FB.say('Vista: ' + NOMI_VISTA[vista()], null); };

@@ -14,6 +14,48 @@
      "titolo": "Pranzo e cena: prima i pasti",
      "testo": "Mentre servi pranzo o cena non puoi uscire dal reparto: esami e consegne fuori aspettano senza penalità e le chiamate per uscire restano in attesa. Riportato il carrello, un messaggio ti dice quante cose ti aspettano.",
      "dove": "Turno"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Vassoio Giusto?",
+     "testo": "Nuovo gioco veloce dal menu: 60 secondi di domande Sì o No sui vassoi e sulle regole del reparto.",
+     "dove": "Menu"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Classifica tra colleghi",
+     "testo": "A fine turno salva il tuo nome: il punteggio va anche nella classifica comune. Con «Tra Colleghi» la vedi.",
+     "dove": "Fine turno"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Le mie Statistiche",
+     "testo": "Per ogni livello: turni giocati, punteggio migliore, km fatti e turni senza errori.",
+     "dove": "Menu"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Allenamento",
+     "testo": "Tempo più lento e niente ritardi per imparare i giri con calma. Non conta per record e classifica.",
+     "dove": "Livelli"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Disfagici nella colazione",
+     "testo": "Livelli Normale e Difficile: al disfagico bevanda con l'addensante, crema di biscotti al posto di fette e biscotti, mousse al posto della frutta.",
+     "dove": "Sfida Colazione"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "Pasto e cose in attesa",
+     "testo": "Durante pranzo e cena i compiti fuori reparto si vedono in grigio; a fine pasto le chiamate in coda squillano subito.",
+     "dove": "Turno"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "Camere in alto anche in 3D",
+     "testo": "Nella vista 3D un tocco sulla fila in alto apre le camere 13-36 grandi.",
+     "dove": "Vista 3D"
     }
    ]
   },
