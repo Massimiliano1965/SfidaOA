@@ -494,7 +494,9 @@ function arrivo(id) {
   }
   // riconsegna carrelli
   if (id === 'tis' && inv.carrello === 'te') { const t = taskAperti('te')[0]; if (t && t.servite.size >= nOcc()) { inv.carrello = null; chiudiTask(t, 0); Suono.play('giro'); FB.say(t.cosa === 'colazione' ? 'Colazione completata' : 'Merenda completata', 'tis'); } }
-  if (id === 'atrio' && inv.carrello === 'cena' && G.cena && G.cena.finito) { inv.carrello = null; const t = taskAperti('cena')[0]; const pulita = G.cena.errati === 0; if (t) chiudiTask(t, pulita ? 30 : 0); Suono.play('giro'); FB.say(pulita ? (G.mattino ? 'Pranzo perfetto' : 'Cena perfetta') + ': nessun vassoio errato' : (G.mattino ? 'Pranzo completato' : 'Cena completata'), 'atrio'); }
+  if (id === 'atrio' && inv.carrello === 'cena' && G.cena && G.cena.finito) { inv.carrello = null; const t = taskAperti('cena')[0]; const pulita = G.cena.errati === 0; if (t) chiudiTask(t, pulita ? 30 : 0); Suono.play('giro'); FB.say(pulita ? (G.mattino ? 'Pranzo perfetto' : 'Cena perfetta') + ': nessun vassoio errato' : (G.mattino ? 'Pranzo completato' : 'Cena completata'), 'atrio');
+    const att = G.tasks.filter(x => x.stato === 'attivo' && x.inAttesa).length + (G.chiamate || []).filter(c => c.fuori).length;
+    if (att) { FB.say('Pasto finito: ' + (att === 1 ? '1 cosa in attesa ti aspetta' : att + ' cose in attesa ti aspettano'), 'atrio', { urg: true }); } }
   if (id === 'atrio' && inv.carrello === 'spar') { const t = taskAperti('spar')[0]; if (t && t.ritirate.size >= nOcc()) { inv.carrello = null; chiudiTask(t, 0); Suono.play('giro'); FB.say(G.mattino ? 'Vassoi ritirati' : 'Sparecchio completato', 'atrio'); } }
   if (t0 > 0) { G.busy += t0; G.p.flash = 0.7; G.p.flashPose = fp; }
   segnaUI();
