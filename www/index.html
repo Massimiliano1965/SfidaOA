@@ -203,11 +203,13 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 #agScheda h2{margin:0}#agScheda .agLista{overflow:auto;flex:1;min-height:0}
 #agFascia{position:fixed;top:max(8px,env(safe-area-inset-top));left:10px;right:10px;z-index:99998;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#E8590C;color:#fff;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #agFascia button{border:0;border-radius:10px;padding:8px 14px;background:#fff;color:#E8590C;font-size:15px;font-weight:800}#agFascia button.x{background:none;color:#fff;font-size:22px;padding:4px 6px}
-#sceltaCam{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:7;display:none;align-items:center;gap:8px;padding:8px 10px;background:#0f3442;border:2px solid var(--lil);border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
-#sceltaCam .scT{font-size:15px;font-weight:700;white-space:nowrap}
-#sceltaCam .scB{width:84px;height:52px;border-radius:12px;background:#1d6a8a;color:#fff;font-size:20px;font-weight:800;border:3px solid transparent}
-#sceltaCam .scB.P{background:#5a4aa8}#sceltaCam .scB.ob{border-color:#f2c230}
-#sceltaCam .scX{width:40px;height:40px;border-radius:10px;background:transparent;color:#fff;font-size:20px}
+#sceltaCam{position:absolute;left:8px;right:8px;top:8px;z-index:7;display:none;flex-direction:column;gap:8px;padding:10px;background:#0f3442;border:2px solid var(--lil);border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#sceltaCam .scTesta{display:flex;align-items:center;height:36px}#sceltaCam .scT{flex:1;font-size:17px;font-weight:800}
+#sceltaCam .scX{width:40px;height:36px;border-radius:10px;background:transparent;color:#fff;font-size:22px}
+#sceltaCam .scGriglia{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#sceltaCam .scB{height:78px;border-radius:12px;background:#1d6a8a;color:#fff;font-size:20px;font-weight:800;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1}
+#sceltaCam .scB.P{background:#5a4aa8}#sceltaCam .scB.spento{background:#2b3b43;color:#6b7c84}
+#sceltaCam .scB.ob{border-color:#f2c230}#sceltaCam .scB.qui{outline:3px solid #fff;outline-offset:1px}
 .ov{position:absolute;inset:0;background:rgba(5,15,20,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 .ov.on{display:flex}
 .card{background:var(--pan);border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:100%;display:flex;flex-direction:column;gap:10px}
@@ -378,6 +380,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <h3 class="cmH">Carrelli</h3>
     <div>Carrelli in atrio: portali al magazzino, svuotali e riporta il vuoto in atrio.</div>
     <div>Carrello della merenda, della colazione o dei vassoi: se ti chiamano lascialo in corridoio con «Lascia qui il carrello» e riprendilo dopo.</div>
+    <div>Durante pranzo e cena sei vestito per servire i pasti: non esci dal reparto. Esami e consegne fuori aspettano senza penalità.</div>
     <div>Durante pranzo e cena non esci dal reparto finché non hai servito.</div>
     <h3 class="cmH">Pasti e mattino</h3>
     <div>Pranzo e cena: leggi il Foglio variazioni prima di distribuire. Un vassoio a chi è a digiuno è un errore.</div>

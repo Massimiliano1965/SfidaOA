@@ -324,7 +324,7 @@ function qui() { return G.p.path ? null : G.p.loc; }
 function azioniDisponibili() {
   const id = qui(); if (!id || G.busy > 0 || G.viaggio || G.finito) return [];
   const A0 = azioniTutte(id);
-  if (G.inv.carrello === 'cena') return A0.filter(a => !/^(Vai in|Porta in|Ritira la posta|Invia provetta|Libera l)/.test(a.l));
+  if (inPasto()) return A0.filter(a => !/^(Vai in|Porta in|Ritira la posta|Invia provetta|Libera l)/.test(a.l));
   return A0.filter(a => !a.nascondi);
 }
 function azioniTutte(id) {
@@ -647,9 +647,11 @@ function tick(now) {
 // Telefono: squilla finché non rispondi; l'ATL in arrivo suona finché non la liberi
 const CHIAMATA = ['prelievo', 'cardiologia', 'cadPorta', 'cartelle4'];
 let ultimoSquillo = 0, ultimoAtl = 0;
+const ATTESA_PASTO = ['prelievo', 'atl', 'rep'];
+function inPasto() { return !!(G && G.cena && G.cena.preso && taskAperti('cena').length); }
 function suoniContinui() {
   const ora = performance.now();
-  if (G.chiamate && G.chiamate.length && ora - ultimoSquillo > 2200) { ultimoSquillo = ora; Suono.play('squillo'); Vibra.go('tel', [250, 120, 250]); }
+  if (G.chiamate && G.chiamate.some(c => !(c.fuori && inPasto())) && ora - ultimoSquillo > 2200) { ultimoSquillo = ora; Suono.play('squillo'); Vibra.go('tel', [250, 120, 250]); }
   if (taskAperti('atl').some(t => t.fase === 0) && ora - ultimoAtl > 1700) { ultimoAtl = ora; Suono.play('atlArriva'); }
 }
 function chiChiama(c) {
@@ -658,7 +660,7 @@ function chiChiama(c) {
 }
 function rispondi() {
   if (!G || !G.chiamate || !G.chiamate.length) return;
-  const c = G.chiamate.shift(), n = G.tasks.length, attesa = G.min - c.dal;
+  const i = Math.max(0, G.chiamate.findIndex(c => !(c.fuori && inPasto()))), c = G.chiamate.splice(i, 1)[0], n = G.tasks.length, attesa = G.min - c.dal;
   Suono.play('tocco'); EV[c.nome](c.arg);
   const t = G.tasks[n];
   if (t && attesa > 2) t.scad -= Math.round(attesa - 2);   // chi risponde tardi ha meno tempo
@@ -677,10 +679,15 @@ function passo(dt) {
   G.eventi.sort((a, b) => a.t - b.t);
   while (G.eventi.length && G.eventi[0].t <= G.min) {
     const e = G.eventi.shift();
-    if (CHIAMATA.includes(e.nome)) { (G.chiamate = G.chiamate || []).push({ nome: e.nome, arg: e.arg, dal: G.min }); segnaUI(); }
+    if (CHIAMATA.includes(e.nome)) { (G.chiamate = G.chiamate || []).push({ nome: e.nome, arg: e.arg, dal: G.min, fuori: e.nome !== 'prelievo' }); segnaUI(); }
     else EV[e.nome](e.arg);
   }
   suoniContinui();
+  // pranzo/cena col carrello aperto (cuffia e grembiule): niente uscite dal reparto; esami e consegne fuori aspettano senza penalità
+  if (inPasto()) {
+    G.tasks.forEach(t => { if (t.stato === 'attivo' && ATTESA_PASTO.includes(t.tipo)) { t.scad += dm; t.inAttesa = true; } });
+    (G.chiamate || []).forEach(c => { c.dal += dm; });
+  } else G.tasks.forEach(t => { t.inAttesa = false; });
   // ritardi
   G.tasks.forEach(t => { if (t.stato === 'attivo' && G.min > t.scad) { t.stato = 'ritardo'; G.ritardi++; G.punti -= 20; FB.say('In ritardo: ' + t.titolo, t.dove, { urg: true }); Vibra.go('rit' + t.id, [300, 120, 300]); segnaUI(); } });
   // npc
@@ -962,7 +969,7 @@ function disegnaStato() {
 /* ===== Interfaccia ===== */
 function mostraOv(id, on) { $(id).classList.toggle('on', on); if (id === 'ovFoglio' && !on) G && (G.foglioAperto = false); }
 function aggiornaUI() {
-  const nCh = G.chiamate && G.chiamate.length; $('tel').style.display = nCh ? 'flex' : 'none'; if (nCh) $('telChi').textContent = chiChiama(G.chiamate[0]) + (G.chiamate.length > 1 ? ' · +' + (G.chiamate.length - 1) : '');
+  const nCh = G.chiamate && G.chiamate.filter(c => !(c.fuori && inPasto())).length; $('tel').style.display = nCh ? 'flex' : 'none'; if (nCh) { const vis = G.chiamate.filter(c => !(c.fuori && inPasto())); $('telChi').textContent = chiChiama(vis[0]) + (vis.length > 1 ? ' · +' + (vis.length - 1) : ''); }
   if (!G) return;
   $('ora').textContent = fmtOra(Math.min(G.min, 360));
   $('riserva').textContent = G.riserva > 0 ? '+' + Math.ceil(G.riserva) + ' s' : '';
@@ -1005,6 +1012,7 @@ function destinazioneTask(t) {
   return t.dove;
 }
 function sottotitolo(t) {
+  if (t.inAttesa && inPasto()) return 'In attesa: stai servendo il pasto';
   switch (t.tipo) {
     case 'lenz': case 'mono': return (t.tot - t.targets.size) + '/' + t.tot + ' · ' + (t.tot === 1 ? [...t.targets].map(id => LOC[id].nome).join('') : 'Camere evidenziate');
     case 'merce': { const m = G.inv.merce && G.inv.merce.t === t ? G.inv.merce : null; return t.fatti + '/' + t.carrelli.length + ' · ' + (m ? (m.vuoto ? 'Riporta il vuoto in atrio' : 'Svuota in ' + LOC[m.c.to].nome.toLowerCase()) : 'Prendilo in atrio'); }
@@ -1384,20 +1392,22 @@ cv.addEventListener('pointerdown', e => {
     if (d < bd) { bd = d; best = L; }
   });
   if (!(best && bd < 14)) return;
-  // camere in alto (13-36) strette: se il dito cade vicino al bordo tra due camere, chiedi quale delle due
-  if (best.camera && best.rect[1] < 100) {
-    const [rx, , rw] = best.rect, f = (x - rx) / rw;
-    if (f < 0.22 || f > 0.78) {
-      const i = CAMERE.indexOf(best), vic = CAMERE[f < 0.22 ? i - 1 : i + 1];
-      if (vic && vic.rect[1] < 100) { sceltaCamera(f < 0.22 ? [vic, best] : [best, vic]); return; }
-    }
-  }
+  // camere in alto (13-36) strette: un tocco sulla fila apre lo zoom con le 12 camere grandi
+  if (best.camera && best.rect[1] < 100) { sceltaCamera(CAMERE.filter(c => c.rect[1] < 100), best); return; }
   chiudiSceltaCamera(); vaiA(best.id);
 });
-function sceltaCamera(due) {
-  const ob = obiettivi(), box = $('sceltaCam'); box.innerHTML = '<div class="scT">Quale camera?</div>';
-  due.forEach(L => { const b = document.createElement('button'); b.className = 'scB ' + L.lato + (ob.has(L.id) ? ' ob' : ''); b.textContent = L.corto; b.onclick = ev => { ev.stopPropagation(); chiudiSceltaCamera(); vaiA(L.id); }; box.appendChild(b); });
-  const x = document.createElement('button'); x.className = 'scX'; x.textContent = '✕'; x.onclick = ev => { ev.stopPropagation(); chiudiSceltaCamera(); }; box.appendChild(x);
+function sceltaCamera(lista, toccata) {
+  const ob = obiettivi(), box = $('sceltaCam');
+  box.innerHTML = '<div class="scTesta"><div class="scT">Camere 13-36</div><button class="scX">✕</button></div><div class="scGriglia"></div>';
+  box.querySelector('.scX').onclick = ev => { ev.stopPropagation(); chiudiSceltaCamera(); };
+  const g = box.querySelector('.scGriglia');
+  lista.forEach(L => {
+    const b = document.createElement('button');
+    b.className = 'scB ' + L.lato + (ob.has(L.id) ? ' ob' : '') + (giroFatto(L.id) || !occupata(L.id) ? ' spento' : '') + (L === toccata ? ' qui' : '');
+    b.innerHTML = '<b>' + (L.letti[1]) + '</b><b>' + L.letti[0] + '</b>';
+    b.onclick = ev => { ev.stopPropagation(); chiudiSceltaCamera(); vaiA(L.id); };
+    g.appendChild(b);
+  });
   box.style.display = 'flex'; Suono.play('tocco');
 }
 function chiudiSceltaCamera() { const b = $('sceltaCam'); if (b) b.style.display = 'none'; }

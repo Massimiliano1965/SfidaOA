@@ -6,8 +6,14 @@
     {
      "tipo": "miglioramento",
      "titolo": "Camere in alto più facili da toccare",
-     "testo": "Sulla mappa le camere dalla 13 alla 36 sono strette: se tocchi vicino al bordo tra due camere compare «Quale camera?» con due pulsanti grandi.",
+     "testo": "Tocca la fila in alto della mappa: si apre un riquadro con le camere dalla 13 alla 36 grandi. Quelle da servire hanno il bordo giallo.",
      "dove": "Vista Mappa"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Pranzo e cena: prima i pasti",
+     "testo": "Mentre servi pranzo o cena non puoi uscire dal reparto: esami e consegne fuori aspettano senza penalità e le chiamate per uscire restano in attesa.",
+     "dove": "Turno"
     }
    ]
   },
