@@ -4,10 +4,10 @@
    "build": 35,
    "voci": [
     {
-     "tipo": "correzione",
-     "titolo": "Paziente trasferito: si sceglie Cambia",
-     "testo": "Il vassoio del paziente trasferito cambia reparto: non si scarta.",
-     "dove": "Foglio variazioni di pranzo e cena"
+     "tipo": "miglioramento",
+     "titolo": "Paziente trasferito: il vassoio cambia reparto",
+     "testo": "Sul foglio variazioni si sceglie Cambia: il vassoio va messo da parte in atrio e, finito il giro del pasto, lo porti tu al reparto nuovo con l'ascensore.",
+     "dove": "Pranzo e cena → Foglio variazioni"
     }
    ]
   },

@@ -530,7 +530,12 @@ function sceltaFoglio(r, k) {
   if (k !== r.giusta) errore('Letto ' + r.letto + ': scelta sbagliata', null); else Suono.play('dieta');
   if (r.giusta === 'scarta') { c.sulCarrello.delete(r.letto); FB.add('scarta', 1, n => 'Scartati ' + plur(n, 'vassoio', 'vassoi'), 'atrio'); }
   if (r.giusta === 'extra') G.eventi.push({ t: G.min + 10, nome: 'vassoioExtra', arg: r.letto });
-  if (r.giusta === 'cambia' && /^Trasferito/.test(r.tipo)) { c.sulCarrello.delete(r.letto); FB.say('Vassoio letto ' + r.letto + ' mandato in ' + r.tipo.replace('Trasferito in ', ''), 'atrio'); }
+  if (r.giusta === 'cambia' && /^Trasferito/.test(r.tipo)) {
+    // il vassoio cambia reparto: lo metti da parte in atrio e, finito il giro del pasto, lo porti al reparto nuovo
+    const rep = r.tipo.replace('Trasferito in ', ''), piano = { Cardiologia: 'Piano 2', 'Medicina Interna': 'Piano 5', Nefrologia: 'Piano 1' }[rep] || 'Piano 2';
+    c.sulCarrello.delete(r.letto);
+    nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Vassoio', rep, piano, da: 'atrio', letto: r.letto, titolo: 'Vassoio in ' + rep, dove: 'atrio', fase: 0, scad: G.min + 60, avviso: 'Vassoio letto ' + r.letto + ' da portare in ' + rep });
+  }
   else if (r.giusta === 'cambia') { c.sulCarrello.delete(r.letto); FB.say('Vassoio sbagliato tolto: arriva quello nuovo', 'atrio'); G.eventi.push({ t: G.min + 8, nome: 'vassoioExtra', arg: r.letto }); }
   if (r.giusta === 'parte') { c.sulCarrello.delete(r.letto); FB.say('Vassoio letto ' + r.letto + ' messo da parte in tisaneria', 'tis'); G.eventi.push({ t: G.min + 20 + Math.round(Math.random() * 15), nome: 'rientroVisita', arg: r.letto }); }
   G.eventi.sort((a, b) => a.t - b.t);
@@ -595,7 +600,7 @@ function fineViaggio() {
   } else if (v.t.verso === 'ritira') {
     const t = v.t; t.fase = 2; t.dove = t.a; G.inv.farmaco = t; Suono.play('presa');
     FB.say(t.cosa + ' ritirat' + (/^(Cartella|Acqua)$/.test(t.cosa) ? 'a' : 'o') + ': portal' + (/^(Cartella|Acqua)$/.test(t.cosa) ? 'a' : 'o') + ' in ' + LOC[t.a].nome.toLowerCase(), t.a);
-  } else { chiudiTask(v.t, 0); Suono.play('consegna'); FB.say((v.t.cosa === 'Cartella' ? 'Cartella consegnata a ' : 'Farmaco consegnato a ') + PG[v.who], 'atrio'); }
+  } else { chiudiTask(v.t, 0); Suono.play('consegna'); FB.say((v.t.cosa === 'Cartella' ? 'Cartella consegnata a ' : v.t.cosa === 'Vassoio' ? 'Vassoio consegnato a ' : 'Farmaco consegnato a ') + PG[v.who], 'atrio'); }
   G.p.loc = 'atrio'; G.p.pos = LOC.atrio.door.slice();
   G.kmExtra = (G.kmExtra || 0) + 0.4;
   segnaUI();
