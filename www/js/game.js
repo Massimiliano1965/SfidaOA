@@ -1082,6 +1082,8 @@ function aggiornaBolle() {
       if (i === 1 && FB.bolle[0].el) y = Math.min(y, parseFloat(FB.bolle[0].el.style.top) - 34 || y);
       const mz = (b.el.offsetWidth || 200) / 2 + 6; x = Math.max(mz, Math.min(st.width - mz, x)); y = Math.max(36, y);
     }
+    const sc = $('sceltaCam');   // riquadro camere aperto: i messaggi vanno sotto, non nascosti dietro
+    if (sc && sc.style.display === 'flex') { const lim = sc.offsetTop + sc.offsetHeight + 46 + i * 40; if (y < lim) y = lim; }
     b.el.style.left = x + 'px'; b.el.style.top = y + 'px';
     b.el.style.opacity = now - b.nato > b.dur - 300 ? '0.5' : '1';
   });
@@ -1566,21 +1568,32 @@ cv.addEventListener('pointerdown', e => {
   if (best.camera && best.rect[1] < 100) { sceltaCamera(CAMERE.filter(c => c.rect[1] < 100), best); return; }
   chiudiSceltaCamera(); vaiA(best.id);
 });
+let scLista = null, scScelta = null, scTimer = 0;
+// riquadro delle camere 13-36: resta aperto mentre scegli e cammini; si chiude solo con la ✕ o il tasto indietro
 function sceltaCamera(lista, toccata) {
-  const ob = obiettivi(), box = $('sceltaCam');
+  const box = $('sceltaCam'), giaAperto = box.style.display === 'flex';
+  scLista = lista; if (!giaAperto) scScelta = null;
   box.innerHTML = '<div class="scTesta"><div class="scT">Camere 13-36</div><button class="scX">✕</button></div><div class="scGriglia"></div>';
   box.querySelector('.scX').onclick = ev => { ev.stopPropagation(); chiudiSceltaCamera(); };
   const g = box.querySelector('.scGriglia');
   lista.forEach(L => {
-    const b = document.createElement('button');
-    b.className = 'scB ' + L.lato + (ob.has(L.id) ? ' ob' : '') + (giroFatto(L.id) || !occupata(L.id) ? ' spento' : '') + (L === toccata ? ' qui' : '');
+    const b = document.createElement('button'); b.className = 'scB'; b.dataset.id = L.id;
     b.innerHTML = '<b>' + (L.letti[1]) + '</b><b>' + L.letti[0] + '</b>';
-    b.onclick = ev => { ev.stopPropagation(); chiudiSceltaCamera(); vaiA(L.id); };
+    b.onclick = ev => { ev.stopPropagation(); scScelta = L.id; Suono.play('tocco'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(12); vaiA(L.id); aggiornaSceltaCamera(); };
     g.appendChild(b);
   });
-  box.style.display = 'flex'; Suono.play('tocco');
+  box.style.display = 'flex'; if (!giaAperto) Suono.play('tocco');
+  aggiornaSceltaCamera();
+  clearInterval(scTimer); scTimer = setInterval(() => { if (box.style.display !== 'flex' || !G) { clearInterval(scTimer); return; } aggiornaSceltaCamera(); }, 600);
 }
-function chiudiSceltaCamera() { const b = $('sceltaCam'); if (b) b.style.display = 'none'; }
+function aggiornaSceltaCamera() {
+  if (!scLista || !G) return; const ob = obiettivi(), qui = G.p.loc;
+  document.querySelectorAll('#sceltaCam .scB').forEach(b => {
+    const L = LOC[b.dataset.id];
+    b.className = 'scB ' + L.lato + (ob.has(L.id) ? ' ob' : '') + (giroFatto(L.id) || !occupata(L.id) ? ' spento' : '') + (L.id === scScelta || (!scScelta && L.id === qui) ? ' qui' : '');
+  });
+}
+function chiudiSceltaCamera() { const b = $('sceltaCam'); if (b) b.style.display = 'none'; clearInterval(scTimer); scScelta = null; }
 window.addEventListener('resize', () => { if ($('gioco').classList.contains('on')) { ridimensiona(); if (typeof ridimensionaTre === 'function') ridimensionaTre(); } });
 
 /* ===== Installazione come app (web) ===== */

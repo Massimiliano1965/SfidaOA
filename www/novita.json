@@ -1,6 +1,17 @@
 {
  "versioni": [
   {
+   "build": 44,
+   "voci": [
+    {
+     "tipo": "miglioramento",
+     "titolo": "Riquadro camere 13-36 sempre aperto",
+     "testo": "Scegli una camera e il riquadro resta aperto: vedi dove stai andando e quali camere hai già fatto. Si chiude con la ✕ o col tasto indietro.",
+     "dove": "Vista Mappa e 3D"
+    }
+   ]
+  },
+  {
    "build": 42,
    "voci": [
     {
