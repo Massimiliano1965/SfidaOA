@@ -12,7 +12,7 @@ function vista() { return VISTE.includes(prefs.vista) ? prefs.vista : 'mappa'; }
 function salvaPrefs() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(prefs)); } catch (e) { } }
 
 const PG = { massimiliano: 'Massimiliano', gioia: 'Gioia', giuseppe: 'Giuseppe' };
-const POSE = ['fermo', 'cammina_dx_a', 'cammina_dx_b', 'verso_di_noi', 'di_spalle', 'corre', 'spinge_carrello', 'vassoi', 'lenzuola', 'consegna', 'riceve', 'saluta', 'pollice_su', 'orologio', 'cartellina', 'festa', 'servizio', 'cammina_sx', 'tende', 'tiene_pacco', 'cart_cammina', 'cart_porge', 'cart_tiene'];
+const POSE = ['fermo', 'cammina_dx_a', 'cammina_dx_b', 'verso_di_noi', 'di_spalle', 'corre', 'spinge_carrello', 'vassoi', 'lenzuola', 'consegna', 'riceve', 'saluta', 'pollice_su', 'orologio', 'cartellina', 'festa', 'servizio', 'cammina_sx', 'tende', 'tiene_pacco', 'cart_cammina', 'cart_porge', 'cart_tiene', 'acqua_carrello'];
 const CW = 100, CH = 120;
 const sheets = {};
 // foglio a 5 righe: le 16 pose + servizio (vassoio tè/caffè/camomilla), cammina a sinistra, mani tese, tiene il pacco
@@ -868,12 +868,14 @@ function posaGiocatore(lato) {
     if (inv.biancheria > 0 || inv.monouso > 0) return ['lenzuola', P.dir === 'sx', bob];
     if (inv.vassoio || inv.pacchi.length) return ['vassoi', P.dir === 'sx', bob];
     if (inv.farmaco && inv.farmaco.cosa === 'Cartella') return ['cart_cammina', P.dir !== 'sx', bob];
+    if (inv.farmaco && inv.farmaco.cosa === 'Acqua') return ['acqua_carrello', P.dir === 'sx', bob];
     if (taskAperti('prel').length) return ['corre', P.dir === 'sx', bob];
     if (!lato && P.dir === 'su') return ['di_spalle', false, bob];
     if (!lato && P.dir === 'giu') return ['verso_di_noi', false, bob];
     return [fase ? 'cammina_dx_a' : 'cammina_dx_b', P.dir === 'sx', 0];
   }
   if (inv.carrello) return ['spinge_carrello', P.dir === 'sx', 0];
+  if (inv.farmaco && inv.farmaco.cosa === 'Acqua') return ['acqua_carrello', P.dir === 'sx', 0];
   if (G.foglioAperto || G.pcAperto) return ['cartellina', false, 0];
   if (taskAperti().some(t => t.stato === 'ritardo')) return ['orologio', false, 0];
   return ['fermo', false, 0];
@@ -1094,19 +1096,20 @@ function disegnaViaggio() {
   const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
   const XA = 150, XB = 254, cartP = !!(v.t && v.t.cosa === 'Cartella' && v.t.verso === 'porta');                       // dove si incontrano, uno di fronte all'altro
   if (v.t && v.t.verso === 'ritira' && t >= 0.22) {           // ritiro: il collega ti porta il pacco
-    const chi = PG[v.who], cosa = v.t.cosa.toLowerCase(), cart = cosa === 'cartella';
+    const chi = PG[v.who], cosa = v.t.cosa.toLowerCase(), cart = cosa === 'cartella', acq = cosa === 'acqua';
     if (t < 0.6) {
       $('vTxt').textContent = 'Vi venite incontro…';
       const k = (t - 0.22) / 0.38;
       sprite(prefs.pg, passo ? 'cammina_dx_a' : 'cammina_dx_b', lerp(40, XA, k), 166, 150, false, c);
-      sprite(v.who, cart ? 'cart_cammina' : 'tiene_pacco', lerp(370, XB, k), 166 + (passo ? 0 : -3), 150, false, c);
+      if (acq) sprite(v.who, 'acqua_carrello', lerp(370, XB + 20, k), 166 + (passo ? 0 : -3), 150, true, c);
+      else sprite(v.who, cart ? 'cart_cammina' : 'tiene_pacco', lerp(370, XB, k), 166 + (passo ? 0 : -3), 150, false, c);
     } else if (t < 0.78) {
       $('vTxt').textContent = chi + ' ti dà ' + (cosa === 'cartella' ? 'la cartella' : cosa === 'posta' ? 'la posta' : cosa === 'acqua' ? 'le 32 bottiglie d\'acqua' : 'la scatola del farmaco');
       sprite(prefs.pg, 'tende', XA, 166, 150, true, c);
-      sprite(v.who, cart ? 'cart_porge' : 'riceve', XB, 166, 150, false, c);
+      if (acq) sprite(v.who, 'acqua_carrello', XB + 20, 166, 150, true, c); else sprite(v.who, cart ? 'cart_porge' : 'riceve', XB, 166, 150, false, c);
     } else {
       $('vTxt').textContent = (cosa === 'cartella' ? 'Cartella ritirata!' : cosa === 'posta' ? 'Posta ritirata!' : cosa === 'acqua' ? 'Acqua caricata sul carrello!' : 'Farmaco ritirato!');
-      sprite(prefs.pg, cart ? 'cart_tiene' : 'tiene_pacco', XA, 166, 150, true, c);
+      if (acq) sprite(prefs.pg, 'acqua_carrello', XA, 166, 150, false, c); else sprite(prefs.pg, cart ? 'cart_tiene' : 'tiene_pacco', XA, 166, 150, true, c);
       sprite(v.who, 'saluta', XB, 166, 150, false, c);
     }
     return;
@@ -1230,6 +1233,8 @@ function fineTurno() {
   $('fRis').innerHTML = [['Punti', G.punti + (nuovo ? ' · Record' : '')], ['Errori', G.errori], ['Ritardi', G.ritardi], ['Compiti non finiti', incompleti], ['Simpatia', G.simpatia], ['Km percorsi', fmtKm(k)], ['Bonus tempo', G.bonusTot + ' s']].map(r => '<span>' + r[0] + '</span><b>' + r[1] + '</b>').join('');
   vistaCl = 'tel'; mostraClassifica(G.liv || 1, null); $('fNome').value = prefs.nome || ''; $('fSalva').disabled = false; $('fSalva').textContent = 'Salva';
   G.salvato = false; nomeFisso(); if (!G.allena && prefs.nome) salvaRisultato(prefs.nome);
+  $('fSfida').innerHTML = G.allena ? '' : htmlSfida('turno', G.liv || 1, G.punti);
+  controllaMedaglie();
   $('fBadge').innerHTML = '<div class="mut" style="font-size:16px;margin:4px 0 8px">' + giudizio + '</div>' + badge.map(b => '<span class="badge">' + b + '</span>').join('');
   Suono.play('giro');
   setTimeout(() => vai('fine', true), 900);
@@ -1244,6 +1249,7 @@ function vai(id, sostituisci) {
   if (id === 'menu') { costruisciMenuPg(); pila.length = 1; pila[0] = 'menu'; aggiornaRiprendi(); costruisciViste('visteMenu', true); }
   if (id === 'scelta') costruisciScelta();
   if (id === 'livelli') costruisciLivelli();
+  if (id === 'menu') mostraSfidaIn();
   if (id === 'stat') costruisciStatistiche();
   if (id === 'sino' && typeof Sino !== 'undefined') Sino.apri();
   if (id !== 'sino' && typeof Sino !== 'undefined') Sino.esci();
@@ -1297,6 +1303,10 @@ function costruisciScelta() {
 const NOMI_LIV = ['Pomeriggio tranquillo', 'Pomeriggio pieno', 'Turno mattutino', 'Mattino pieno', 'Master'];
 function costruisciStatistiche() {
   const box = $('statList'); box.innerHTML = '';
+  const prese = prefs.medaglie || {}, md = document.createElement('div'); md.className = 'statCard';
+  md.innerHTML = '<div class="statTit">Medaglie · ' + MEDAGLIE.filter(m => prese[m[0]]).length + ' di ' + MEDAGLIE.length + '</div><div class="medGr">' +
+    MEDAGLIE.map(m => '<div class="med' + (prese[m[0]] ? '' : ' off') + '">' + ICONA_MED(!!prese[m[0]]) + '<b>' + m[1] + '</b><span>' + m[2] + '</span></div>').join('') + '</div>';
+  box.appendChild(md);
   NOMI_LIV.forEach((nome, i) => {
     const st = (prefs.stat || {})['l' + (i + 1)], d = document.createElement('div'); d.className = 'statCard';
     d.innerHTML = '<div class="statTit"><b>' + (i + 1) + '</b>' + nome + '</div>' + (st && st.n
@@ -1313,6 +1323,30 @@ function costruisciStatistiche() {
     box.appendChild(d);
   });
 }
+const MEDAGLIE = [
+  ['primo', 'Primo Turno', 'Finisci un turno', st => tot(st, 'n') >= 1],
+  ['pulito', 'Turno Pulito', 'Un turno senza errori né ritardi', st => tot(st, 'puliti') >= 1],
+  ['dieci', 'Dieci Puliti', '10 turni senza errori', st => tot(st, 'puliti') >= 10],
+  ['km', '100 Km', '100 km percorsi in reparto', st => tot(st, 'km') >= 100],
+  ['master', 'Master', 'Finisci il livello Master', st => !!(st.l5 && st.l5.n)],
+  ['masterp', 'Master Pulito', 'Il Master senza errori', st => !!(st.l5 && st.l5.puliti)],
+  ['colaz', 'Colazione da Veterano', 'Un giro di colazione senza errori', st => ['cz_facile', 'cz_normale', 'cz_difficile'].some(k => st[k] && st[k].puliti)],
+  ['colazd', 'Colazione Difficile', 'Il Difficile senza errori', st => !!(st.cz_difficile && st.cz_difficile.puliti)],
+  ['serie', 'Serie da 10', '10 risposte giuste di fila a Vassoio Giusto?', st => !!(st.sino && st.sino.serie >= 10)],
+  ['sino', 'Occhio Esperto', '200 punti a Vassoio Giusto?', st => !!(st.sino && st.sino.best >= 200)]
+];
+function tot(st, c) { let n = 0; for (let i = 1; i <= 5; i++) { const x = st['l' + i]; if (x) n += x[c] || 0; } return n; }
+function controllaMedaglie() {
+  const st = prefs.stat || {}, prese = prefs.medaglie = prefs.medaglie || {}; const nuove = [];
+  MEDAGLIE.forEach(m => { if (!prese[m[0]] && m[3](st)) { prese[m[0]] = Date.now(); nuove.push(m[1]); } });
+  if (nuove.length) { salvaPrefs(); setTimeout(() => { Suono.play('giro'); mostraMedaglia(nuove); }, 900); }
+}
+function mostraMedaglia(nomi) {
+  let el = $('medToast'); if (!el) { el = document.createElement('div'); el.id = 'medToast'; document.body.appendChild(el); }
+  el.innerHTML = ICONA_MED(true) + '<div><div style="font-size:13px;opacity:.8">Nuova medaglia</div><b>' + nomi.join(' · ') + '</b></div>'; el.className = 'on';
+  clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 3500);
+}
+const ICONA_MED = on => '<svg viewBox="0 0 40 48" width="34" height="40"><path d="M12 2h6l4 14h-6zM28 2h-6l-4 14h6z" fill="' + (on ? '#7d6bd0' : '#3a4a52') + '"/><circle cx="20" cy="30" r="14" fill="' + (on ? '#f2c230' : '#3a4a52') + '" stroke="' + (on ? '#b8891a' : '#2b3940') + '" stroke-width="3"/><path d="M20 22l2.4 5 5.4.6-4 3.7 1.1 5.3-4.9-2.7-4.9 2.7 1.1-5.3-4-3.7 5.4-.6z" fill="' + (on ? '#fff6d0' : '#4b5a62') + '"/></svg>';
 function segnaStat(k, punti, puliti) { prefs.stat = prefs.stat || {}; const st = prefs.stat[k] = prefs.stat[k] || { n: 0, best: 0, puliti: 0 }; st.n++; st.best = Math.max(st.best, punti); st.puliti += puliti; salvaPrefs(); }
 function costruisciLivelli() {
   const L = $('livList'); L.innerHTML = '';
@@ -1397,7 +1431,7 @@ function righeCl(L, eMio) { return L.slice(0, 10).map((r, i) => '<div class="clR
 function mostraClassifica(liv, mio) {
   if (mio) clMio = mio;
   document.querySelectorAll('#fClass [data-cl]').forEach(b => b.classList.toggle('sel', b.dataset.cl === vistaCl));
-  const tit = '<div class="mut" style="font-size:14px">Livello ' + liv + (vistaCl === 'web' ? ' · Tra colleghi' : ' · Sul telefono') + '</div>';
+  const tit = '<div class="mut" style="font-size:14px">Livello ' + liv + (vistaCl === 'web' ? ' · Di sempre' : vistaCl === 'sett' ? ' · Questa settimana (riparte il lunedì)' : ' · Sul telefono') + '</div>';
   if (vistaCl === 'tel') {
     const L = (prefs.classifica || {})['l' + liv] || [];
     $('fLista').innerHTML = tit + (L.length ? righeCl(L, r => r === mio) : '<div class="mut" style="font-size:14px">Ancora vuota: scrivi il tuo nome e salva</div>');
@@ -1411,10 +1445,12 @@ function mostraClassifica(liv, mio) {
     if (i >= 10) h += '<div class="clRiga io"><b>' + (i + 1) + '</b><span>' + d.lista[i].nome.replace(/</g, '') + '</span><i>' + d.lista[i].punti + '</i></div>';
     $('fLista').innerHTML = tit + h;
   };
-  if (clWeb && clWeb.liv === liv) { disegna(clWeb.d); return; }
+  const ch = vistaCl + liv;
+  if (clWeb && clWeb[ch]) { disegna(clWeb[ch]); return; }
   $('fLista').innerHTML = tit + '<div class="mut" style="font-size:14px">Caricamento…</div>';
-  fetch(CL_WEB + '?liv=' + liv, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
-    .then(d => { if (d && d.lista) clWeb = { liv, d }; if (vistaCl === 'web') disegna(d && d.lista ? d : null); });
+  const vv = vistaCl;
+  fetch(CL_WEB + '?liv=' + liv + (vv === 'sett' ? '&sett=1' : ''), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(d => { if (d && d.lista) { clWeb = clWeb || {}; clWeb[vv + liv] = d; } if (vistaCl === vv) disegna(d && d.lista ? d : null); });
 }
 document.querySelectorAll('#fClass [data-cl]').forEach(b => b.onclick = () => { vistaCl = b.dataset.cl; Suono.play('tocco'); mostraClassifica(G ? G.liv || 1 : 1, clMio); });
 function nomeFisso() {   // nome fisso per la classifica: chiesto una volta sola
@@ -1436,7 +1472,7 @@ function salvaRisultato(nome) {
   const liv = G.liv || 1;
   fetch(CL_WEB, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ liv, nome, punti: r.punti, pg: prefs.pg }) })
     .then(x => x.ok ? x.json() : null).catch(() => null)
-    .then(d => { if (d && d.lista) { clWeb = { liv, d }; if (vistaCl === 'web') mostraClassifica(liv, r); } else FB.say('Senza internet: salvato solo sul telefono', null); });
+    .then(d => { if (d && d.lista) { clWeb = { ['web' + liv]: { lista: d.lista }, ['sett' + liv]: { lista: d.sett || [] } }; if (vistaCl !== 'tel') mostraClassifica(liv, r); } else FB.say('Senza internet: salvato solo sul telefono', null); });
   nomeFisso();
 }
 /* classifica tra colleghi per Sfida Colazione (6, 7, 8) e Vassoio Giusto? (9) */
@@ -1447,7 +1483,7 @@ function classificaMini(box, chiave, punti) {
   const disegna = d => {
     if (!d) { box.innerHTML = '<div class="mut" style="font-size:14px">Classifica tra colleghi: serve internet</div>'; return; }
     const i = nm ? d.lista.findIndex(x => x.nome.toLowerCase() === nm) : -1;
-    box.innerHTML = '<div class="mut" style="font-size:14px">Tra colleghi</div>' + (d.lista.length ? righeCl(d.lista.slice(0, 5), x => nm && x.nome.toLowerCase() === nm) : '<div class="mut" style="font-size:14px">Ancora vuota</div>') +
+    box.innerHTML = '<div class="mut" style="font-size:14px">Questa settimana tra colleghi</div>' + (d.lista.length ? righeCl(d.lista.slice(0, 5), x => nm && x.nome.toLowerCase() === nm) : '<div class="mut" style="font-size:14px">Ancora vuota</div>') +
       (i >= 5 ? '<div class="clRiga io"><b>' + (i + 1) + '</b><span>' + d.lista[i].nome.replace(/</g, '') + '</span><i>' + d.lista[i].punti + '</i></div>' : '');
   };
   if (!prefs.nome) {   // prima volta: chiede il nome
@@ -1457,7 +1493,46 @@ function classificaMini(box, chiave, punti) {
   }
   box.innerHTML = '<div class="mut" style="font-size:14px">Tra colleghi · Caricamento…</div>';
   fetch(CL_WEB, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ liv, nome: prefs.nome, punti, pg: prefs.pg }) })
-    .then(x => x.ok ? x.json() : null).catch(() => null).then(d => disegna(d && d.lista ? d : null));
+    .then(x => x.ok ? x.json() : null).catch(() => null).then(d => disegna(d && d.lista ? { lista: d.sett || d.lista } : null));
+}
+
+/* ===== Sfida a un collega: link su WhatsApp, chi lo apre gioca per battere il punteggio ===== */
+const SFIDA_URL = 'https://massimiliano1965.github.io/SfidaOA/';
+const NOMI_GIOCO = { turno: l => 'nel livello ' + l + ' (' + NOMI_LIV[l - 1] + ')', colaz: l => 'nella Sfida Colazione (' + l + ')', sino: () => 'a Vassoio Giusto?' };
+let sfidaIn = null, sfidaAttiva = null;
+try {
+  const q = new URLSearchParams(location.search).get('sfida');
+  if (q) { const [g, l, p, ...n] = q.split('|'); if (NOMI_GIOCO[g] && +p >= 0) sfidaIn = { g, l: g === 'turno' ? Math.min(5, Math.max(1, +l || 1)) : l, p: +p, nome: n.join('|').replace(/[<>&]/g, '').slice(0, 14) || 'Un collega' }; }
+} catch (e) { }
+function sfidaCollega(g, l, punti) {
+  const chi = prefs.nome || 'Un collega';
+  const link = SFIDA_URL + '?sfida=' + encodeURIComponent([g, l, punti, chi].join('|'));
+  const testo = chi + ' ti sfida a Sfida OA: ' + punti + ' punti ' + NOMI_GIOCO[g](l) + '. Riesci a fare meglio? ' + link;
+  const wa = 'https://wa.me/?text=' + encodeURIComponent(testo);
+  if (window.cordova) window.open(wa, '_system'); else window.open(wa, '_blank');
+}
+function htmlSfida(g, l, punti) {
+  let h = '';
+  if (sfidaAttiva && sfidaAttiva.g === g && String(sfidaAttiva.l) === String(l)) {
+    const d = punti - sfidaAttiva.p;
+    h += '<div class="sfEsito ' + (d > 0 ? 'si' : 'no') + '">' + (d > 0 ? 'Hai battuto ' + sfidaAttiva.nome + ' di ' + d + ' punti!' : sfidaAttiva.nome + ' resta davanti: ' + sfidaAttiva.p + ' punti contro ' + punti) + '</div>';
+    sfidaAttiva = null;
+  }
+  return h + '<button class="btn sfBtn" data-sf="' + g + '|' + l + '|' + punti + '">Sfida un Collega</button>';
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-sf]'); if (!b) return; const [g, l, p] = b.dataset.sf.split('|'); Suono.play('tocco'); sfidaCollega(g, l, +p); });
+function mostraSfidaIn() {
+  const box = $('sfidaIn'); if (!box) return;
+  if (!sfidaIn) { box.style.display = 'none'; return; }
+  box.style.display = 'flex';
+  box.innerHTML = '<div><b>' + sfidaIn.nome + ' ti sfida!</b></div><div class="mut" style="font-size:15px">' + sfidaIn.p + ' punti ' + NOMI_GIOCO[sfidaIn.g](sfidaIn.l) + '</div><div style="display:flex;gap:8px"><button class="btn" id="sfNo" style="flex:1">Più Tardi</button><button class="btn ok" id="sfSi" style="flex:1">Accetta</button></div>';
+  $('sfNo').onclick = () => { sfidaIn = null; mostraSfidaIn(); };
+  $('sfSi').onclick = () => {
+    Suono.sblocca(); sfidaAttiva = sfidaIn; sfidaIn = null; mostraSfidaIn();
+    if (sfidaAttiva.g === 'turno') avviaGioco(sfidaAttiva.l);
+    else if (sfidaAttiva.g === 'sino') { vai('sino'); $('snVia').click(); }
+    else { vai('colaz'); const i = ['facile', 'normale', 'difficile'].indexOf(sfidaAttiva.l); const b = document.querySelectorAll('#czLiv .liv')[Math.max(0, i)]; if (b) b.click(); }
+  };
 }
 $('inv').onclick = () => { if ($('gioco').classList.contains('v3')) { $('sotto').classList.toggle('aperto'); Suono.play('tocco'); } };
 $('bVista').onclick = () => { let i = (VISTE.indexOf(vista()) + 1) % VISTE.length; if (VISTE[i] === 'tre' && typeof T3 !== 'undefined' && T3.fallito) i = 0; prefs.vista = VISTE[i]; salvaPrefs(); applicaVista(); FB.say('Vista: ' + NOMI_VISTA[vista()], null); };

@@ -1,6 +1,41 @@
 {
  "versioni": [
   {
+   "build": 42,
+   "voci": [
+    {
+     "tipo": "novita",
+     "titolo": "Carrello dell'acqua",
+     "testo": "Le 32 bottiglie dalla cucina arrivano su un carrello vero: lo vedi quando te le portano e mentre le spingi in reparto.",
+     "dove": "Master"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Classifica della settimana",
+     "testo": "A fine turno: Telefono, Settimana e Di Sempre. Quella della settimana riparte ogni lunedì.",
+     "dove": "Fine turno"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Sfida un Collega",
+     "testo": "A fine partita mandi il tuo punteggio su WhatsApp: chi apre il link gioca per batterlo e alla fine vede chi ha vinto.",
+     "dove": "Fine partita"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Vassoio Giusto? a livelli",
+     "testo": "Ogni 5 risposte giuste sale il livello: arrivano disfagici e regole, poi sbagli più sottili, poi 5 secondi per rispondere.",
+     "dove": "Vassoio Giusto?"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Medaglie",
+     "testo": "Dieci medaglie da conquistare: turni puliti, 100 km, Master, colazioni perfette e serie a Vassoio Giusto?.",
+     "dove": "Le mie Statistiche"
+    }
+   ]
+  },
+  {
    "build": 40,
    "voci": [
     {

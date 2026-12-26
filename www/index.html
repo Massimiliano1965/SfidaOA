@@ -154,7 +154,14 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 #snFine{overflow:auto}.clMini{display:flex;flex-direction:column;gap:4px}.clMini input{flex:1;height:48px;border-radius:12px;border:2px solid var(--lil);background:#0f2a35;color:#fff;font-size:17px;padding:0 12px;min-width:0}
 .snE{background:var(--pan);border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:15px}.snE b{font-size:16px;align-self:center}.snE b.si{color:#34a847}.snE b.no{color:#e8735a}.snE span{grid-column:1/3;color:var(--mut);font-size:14px}
 .statTit b.c{background:#8a5a2b}.statTit b.v{background:#2c6e57}
-#snToast.on{display:block}#snToast.err{background:#a8402d}
+#snToast.on{display:block}
+#sfidaIn{display:none;flex-direction:column;gap:8px;background:#2c6e57;border-radius:14px;padding:12px;font-size:18px}
+.sfEsito{border-radius:12px;padding:10px 12px;font-size:17px;font-weight:800;text-align:center}.sfEsito.si{background:#34a847}.sfEsito.no{background:#8a5a2b}
+.sfBtn{background:#2c6e57}
+.medGr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.med{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;background:var(--pan2);border-radius:12px;padding:8px 6px;min-height:104px}
+.med b{font-size:14px}.med span{font-size:12px;color:var(--mut);line-height:1.2}.med.off b{color:var(--mut)}
+#medToast{position:fixed;left:50%;top:14px;transform:translateX(-50%);display:none;align-items:center;gap:10px;background:#1b4556;border:2px solid #f2c230;color:#fff;border-radius:14px;padding:8px 14px;z-index:99;font-size:16px;max-width:90%}
+#medToast.on{display:flex}#snToast.err{background:#a8402d}
 @media (max-height:700px){#czCard{height:128px}#czOrd{height:72px}#czVass{height:46px;margin:4px 8px}#czAttesa{height:34px}}
 #czGiro{overflow:auto}
 .czT.on{border-color:#fff;filter:brightness(1.35)}
@@ -267,6 +274,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <div class="mut" style="margin-bottom:10px">Torre 4 · Piano 3 · Gastro e Pneumo</div>
     <div style="font-size:16px;font-weight:700;text-align:center">Scegli il personaggio</div>
     <div id="menuPg"></div>
+    <div id="sfidaIn"></div>
     <button class="btn ok" id="bRiprendi" style="display:none">Riprendi turno</button>
     <button class="btn pri" data-go="livelli">Gioca</button>
     <button class="btn" data-go="colaz" style="background:#8a5a2b">Sfida Colazione</button>
@@ -309,6 +317,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <h2>Tempo scaduto</h2>
     <div class="ris" id="snRis"></div>
     <div id="snWeb" class="clMini"></div>
+    <div id="snSfida" style="display:flex;flex-direction:column;gap:8px"></div>
     <div id="snErr" style="display:flex;flex-direction:column;gap:6px"></div>
     <button class="btn pri" id="snAncora">Rigioca</button>
     <button class="btn" data-back>Menu</button>
@@ -533,11 +542,12 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <div id="fBadge"></div>
     <div id="fAllena" class="mut" style="display:none;font-size:15px;text-align:center">Allenamento: non conta per record e classifica</div>
     <div id="fClass">
-      <div class="clTab"><button data-cl="tel" class="sel">Sul Telefono</button><button data-cl="web">Tra Colleghi</button></div>
+      <div class="clTab"><button data-cl="tel" class="sel">Telefono</button><button data-cl="sett">Settimana</button><button data-cl="web">Di Sempre</button></div>
       <div id="fNomeRiga" style="display:flex;gap:8px"><input id="fNome" maxlength="14" placeholder="Il tuo nome" autocomplete="off"><button class="btn" id="fSalva" style="flex:0 0 110px;font-size:17px">Salva</button></div>
       <div id="fFisso" style="display:none;align-items:center;gap:8px;height:48px;font-size:16px"><span style="flex:1">Salvato come <b id="fFissoNome"></b></span><button class="btn" id="fCambia" style="flex:0 0 150px;height:44px;font-size:16px;white-space:nowrap">Cambia Nome</button></div>
       <div id="fLista"></div>
     </div>
+    <div id="fSfida" style="display:flex;flex-direction:column;gap:8px"></div>
     <button class="btn pri" id="fRigioca">Rigioca</button>
     <button class="btn" id="fMenu">Menu</button>
   </div>

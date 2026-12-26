@@ -34,11 +34,15 @@ const Sino = (() => {
     return v;
   }
   // domanda sul vassoio: paziente con una condizione e un vassoio, giusto o sbagliato
+  // livello: sale ogni 5 risposte giuste di fila (1-4). 1: vassoi semplici; 2: + disfagici e regole; 3: sbagli sottili; 4: 5 secondi per rispondere
+  const livello = () => Math.min(4, 1 + Math.floor(S.giuste / 5));
   function domandaVassoio() {
-    const letto = 1 + Math.floor(Math.random() * 48), tipo = rnd(['normale', 'normale', 'diabetico', 'digiuno', 'disfagico']);
+    const lv = livello(), letto = 1 + Math.floor(Math.random() * 48), tipo = rnd(lv === 1 ? ['normale', 'normale', 'diabetico', 'digiuno'] : ['normale', 'normale', 'diabetico', 'digiuno', 'disfagico']);
     let v = vassoio(), ok = true, perche = '';
     const sbaglia = Math.random() < 0.5;
-    if (tipo === 'normale') {
+    if (tipo === 'normale' && sbaglia && lv >= 3 && Math.random() < 0.5) {   // sbaglio sottile: biscotti secchi con fette integrali
+      v = v.filter(x => !SOLIDO.includes(x)); v.push('Fette integrali', 'Biscotti secchi'); ok = false; perche = 'O biscotti o fette, anche se integrali o secchi';
+    } else if (tipo === 'normale') {
       if (sbaglia) { if (Math.random() < 0.5) { v = v.filter(x => !SOLIDO.includes(x)); v.push('Fette', 'Biscotti'); perche = 'O biscotti o fette, mai insieme'; } else { v = v.filter(x => x !== 'Zucchero'); v.push('Dolcificante'); perche = 'Il dolcificante solo ai diabetici'; } ok = false; }
     } else if (tipo === 'diabetico') {
       v = v.filter(x => x !== 'Zucchero'); v.splice(1, 0, sbaglia ? 'Zucchero' : 'Dolcificante');
@@ -55,14 +59,15 @@ const Sino = (() => {
     return { letto, tag, testo: v.join(' · '), ok, perche };
   }
   function prossima() {
-    if (Math.random() < 0.35) { const r = rnd(REGOLE); S.q = { regola: true, testo: r[0], ok: r[1], perche: r[2] }; }
+    const lv = livello(); S.lv = lv; S.tQ = lv >= 4 ? 5 : 0;
+    if (lv >= 2 && Math.random() < (lv >= 3 ? 0.4 : 0.25)) { const r = rnd(REGOLE); S.q = { regola: true, testo: r[0], ok: r[1], perche: r[2] }; }
     else S.q = domandaVassoio();
     disegna();
   }
   function disegna() {
     const q = S.q;
     $('snOra').textContent = Math.max(0, Math.ceil(S.resto)) + ' s'; $('snPunti').textContent = S.punti;
-    $('snSerie').textContent = S.serie >= 3 ? 'Serie ' + S.serie : '';
+    $('snSerie').textContent = 'Livello ' + S.lv + (S.serie >= 3 ? ' · Serie ' + S.serie : '');
     if (q.regola) { $('snTesta').innerHTML = '<b>Regola del reparto</b>'; $('snTesto').textContent = q.testo; $('snDom').textContent = ''; }
     else {
       $('snTesta').innerHTML = '<b>Letto ' + q.letto + '</b>' + (q.tag ? '<span class="czM ' + ({ Diabetico: 'd', Digiuno: 'g', Disfagico: 'f' }[q.tag]) + '">' + q.tag + '</span>' : '');
@@ -85,20 +90,23 @@ const Sino = (() => {
     g.fillStyle = '#e8f1f4'; g.fillRect(dx + dw / 2 - 44, fy - dh - 34, 88, 28); g.fillStyle = '#0d2530'; g.fillText(lab, dx + dw / 2, fy - dh - 20);
     sprite(prefs.pg, letto ? 'servizio' : 'cartellina', W * 0.3, fy + 6, H - 20, false, g);
   }
-  function rispondi(si) {
+  function rispondi(si, scaduto) {
     if (!S || S.finito) return;
+    if (scaduto) S.q.perche = 'Tempo scaduto · ' + (S.q.perche || (S.q.ok ? 'andava bene' : 'non andava bene'));
     const giusto = si === S.q.ok;
-    if (giusto) { S.serie++; S.giuste++; S.punti += 10 + (S.serie >= 3 ? 5 : 0); Suono.play('consegna'); toast(S.serie >= 3 ? 'Giusto · Serie ' + S.serie : 'Giusto'); }
+    if (giusto) { S.serie++; S.giuste++; S.serieMax = Math.max(S.serieMax || 0, S.serie); S.punti += 10 * S.lv + (S.serie >= 3 ? 5 : 0); if (livello() > S.lv) setTimeout(() => toast('Livello ' + livello() + (livello() === 4 ? ': 5 secondi per rispondere' : '')), 950); Suono.play('consegna'); toast(S.serie >= 3 ? 'Giusto · Serie ' + S.serie : 'Giusto'); }
     else { S.serie = 0; S.sbagliate++; S.errori.push({ q: S.q.regola ? S.q.testo : 'Letto ' + S.q.letto + (S.q.tag ? ' (' + S.q.tag + ')' : '') + ': ' + S.q.testo, ok: S.q.ok, perche: S.q.perche }); S.punti = Math.max(0, S.punti - 5); Suono.play('errore'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(100); toast('Sbagliato: ' + (S.q.perche || (S.q.ok ? 'andava bene' : 'non andava bene')), true); }
     prossima();
   }
   function toast(t, err) { const el = $('snToast'); el.textContent = t; el.className = err ? 'err on' : 'on'; clearTimeout(toastT); toastT = setTimeout(() => { el.className = ''; }, err ? 2000 : 900); }
   function inizia() {
-    Suono.sblocca(); S = { resto: DURATA, punti: 0, serie: 0, giuste: 0, sbagliate: 0, finito: false, errori: [] };
+    Suono.sblocca(); S = { resto: DURATA, punti: 0, serie: 0, serieMax: 0, giuste: 0, sbagliate: 0, finito: false, errori: [], lv: 1, tQ: 0 };
     $('snGioco').style.display = 'flex'; $('snFine').style.display = 'none';
     prossima(); clearInterval(timer); let t0 = performance.now();
     timer = setInterval(() => {
-      const t = performance.now(); if (!S.pausa) S.resto -= (t - t0) / 1000; t0 = t;
+      const t = performance.now(), dt = (t - t0) / 1000; if (!S.pausa) S.resto -= dt; t0 = t;
+      if (S.tQ > 0) { S.tQ -= dt; if (S.tQ <= 0) { S.tQ = 0; rispondi(!S.q.ok, true); } }
+      if (S.lv >= 4 && S.tQ > 0) $('snSerie').textContent = 'Livello 4 · ' + Math.ceil(S.tQ) + ' s' + (S.serie >= 3 ? ' · Serie ' + S.serie : '');
       $('snOra').textContent = Math.max(0, Math.ceil(S.resto)) + ' s';
       if (S.resto <= 0) fine();
     }, 200);
@@ -109,7 +117,8 @@ const Sino = (() => {
     $('snGioco').style.display = 'none'; $('snFine').style.display = 'flex';
     $('snRis').innerHTML = '<span>Punti</span><b>' + S.punti + (nuovo ? ' · Record' : '') + '</b><span>Giuste</span><b>' + S.giuste + '</b><span>Sbagliate</span><b>' + S.sbagliate + '</b><span>Record</span><b>' + Math.max(rec, S.punti) + '</b>';
     $('snErr').innerHTML = S.errori.length ? '<div class="mut" style="font-size:14px">Da ripassare</div>' + S.errori.map(e => '<div class="snE"><div>' + e.q + '</div><b class="' + (e.ok ? 'si' : 'no') + '">' + (e.ok ? 'Sì' : 'No') + '</b>' + (e.perche ? '<span>' + e.perche + '</span>' : '') + '</div>').join('') : '';
-    segnaStat('sino', S.punti, S.giuste); classificaMini($('snWeb'), 'sino', S.punti);
+    segnaStat('sino', S.punti, S.giuste); prefs.stat.sino.serie = Math.max(prefs.stat.sino.serie || 0, S.serieMax || 0); salvaPrefs();
+    classificaMini($('snWeb'), 'sino', S.punti); $('snSfida').innerHTML = htmlSfida('sino', 'x', S.punti); controllaMedaglie();
   }
   function apri() { $('snRec').textContent = prefs.recordSino ? 'Record ' + prefs.recordSino : ''; $('snGioco').style.display = 'none'; $('snFine').style.display = 'none'; $('snInizio').style.display = 'flex'; }
   function esci() { clearInterval(timer); S = null; }

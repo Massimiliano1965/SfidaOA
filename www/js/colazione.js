@@ -263,9 +263,9 @@ const Colaz = (() => {
       '<div class="riga"><span>Bonus tempo</span><b>+' + bonusT + '</b></div>' +
       '<div class="riga"><span>Punti</span><b>' + tot + (nuovoR ? ' · Record!' : '') + '</b></div>' +
       (S.log.length ? '<div class="czLog">' + S.log.slice(-8).join('<br>') + '</div>' : '') +
-      '<div id="czWeb" class="clMini"></div>';
+      '<div id="czWeb" class="clMini"></div>' + htmlSfida('colaz', S.liv, tot);
     segnaStat('cz_' + S.liv, tot, S.err === 0 && S.errSegni === 0 ? 1 : 0);
-    Suono.play('giro'); fase('czFine'); classificaMini($('czWeb'), S.liv, tot);
+    Suono.play('giro'); fase('czFine'); classificaMini($('czWeb'), S.liv, tot); controllaMedaglie();
   }
   function pausa(on) {
     if (!S || S.fase !== 'giro') return false;
