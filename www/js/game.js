@@ -1229,6 +1229,7 @@ function fineTurno() {
   $('fStelle').textContent = '★'.repeat(stelle) + '☆'.repeat(3 - stelle);
   $('fRis').innerHTML = [['Punti', G.punti + (nuovo ? ' · Record' : '')], ['Errori', G.errori], ['Ritardi', G.ritardi], ['Compiti non finiti', incompleti], ['Simpatia', G.simpatia], ['Km percorsi', fmtKm(k)], ['Bonus tempo', G.bonusTot + ' s']].map(r => '<span>' + r[0] + '</span><b>' + r[1] + '</b>').join('');
   vistaCl = 'tel'; mostraClassifica(G.liv || 1, null); $('fNome').value = prefs.nome || ''; $('fSalva').disabled = false; $('fSalva').textContent = 'Salva';
+  G.salvato = false; nomeFisso(); if (!G.allena && prefs.nome) salvaRisultato(prefs.nome);
   $('fBadge').innerHTML = '<div class="mut" style="font-size:16px;margin:4px 0 8px">' + giudizio + '</div>' + badge.map(b => '<span class="badge">' + b + '</span>').join('');
   Suono.play('giro');
   setTimeout(() => vai('fine', true), 900);
@@ -1303,7 +1304,16 @@ function costruisciStatistiche() {
       : '<div class="mut" style="font-size:14px">Non ancora giocato</div>');
     box.appendChild(d);
   });
+  const extra = [['Sfida Colazione · Facile', 'cz_facile'], ['Sfida Colazione · Normale', 'cz_normale'], ['Sfida Colazione · Difficile', 'cz_difficile'], ['Vassoio Giusto?', 'sino']];
+  extra.forEach(([nome, k]) => {
+    const st = (prefs.stat || {})[k], d = document.createElement('div'); d.className = 'statCard';
+    d.innerHTML = '<div class="statTit"><b class="' + (k === 'sino' ? 'v' : 'c') + '">' + (k === 'sino' ? '?' : 'C') + '</b>' + nome + '</div>' + (st && st.n
+      ? '<div class="statGr"><span>Partite</span><i>' + st.n + '</i><span>Punteggio migliore</span><i>' + st.best + '</i><span>' + (k === 'sino' ? 'Risposte giuste' : 'Giri senza errori') + '</span><i>' + st.puliti + '</i></div>'
+      : '<div class="mut" style="font-size:14px">Non ancora giocato</div>');
+    box.appendChild(d);
+  });
 }
+function segnaStat(k, punti, puliti) { prefs.stat = prefs.stat || {}; const st = prefs.stat[k] = prefs.stat[k] || { n: 0, best: 0, puliti: 0 }; st.n++; st.best = Math.max(st.best, punti); st.puliti += puliti; salvaPrefs(); }
 function costruisciLivelli() {
   const L = $('livList'); L.innerHTML = '';
   const h = document.createElement('h2'); h.style.userSelect = 'none'; h.textContent = prefs.tuttiLiv ? 'Livelli · Tutti aperti' : 'Livelli'; L.appendChild(h);
@@ -1407,8 +1417,17 @@ function mostraClassifica(liv, mio) {
     .then(d => { if (d && d.lista) clWeb = { liv, d }; if (vistaCl === 'web') disegna(d && d.lista ? d : null); });
 }
 document.querySelectorAll('#fClass [data-cl]').forEach(b => b.onclick = () => { vistaCl = b.dataset.cl; Suono.play('tocco'); mostraClassifica(G ? G.liv || 1 : 1, clMio); });
-$('fSalva').onclick = () => {
-  const nome = $('fNome').value.trim().slice(0, 14); if (!nome || !G) { $('fNome').focus(); return; }
+function nomeFisso() {   // nome fisso per la classifica: chiesto una volta sola
+  const fx = !!prefs.nome;
+  $('fNomeRiga').style.display = fx ? 'none' : 'flex'; $('fFisso').style.display = fx ? 'flex' : 'none';
+  if (fx) $('fFissoNome').textContent = prefs.nome;
+}
+$('fCambia').onclick = () => { $('fNomeRiga').style.display = 'flex'; $('fFisso').style.display = 'none'; $('fNome').value = prefs.nome || ''; $('fSalva').disabled = false; $('fSalva').textContent = 'Salva'; $('fNome').focus(); };
+$('fSalva').onclick = () => salvaRisultato($('fNome').value.trim().slice(0, 14));
+function salvaRisultato(nome) {
+  if (!nome || !G) { $('fNome').focus(); return; }
+  const cambio = prefs.nome && nome !== prefs.nome;
+  if (G.salvato && !cambio) return; G.salvato = true;
   const k = 'l' + (G.liv || 1); prefs.classifica = prefs.classifica || {}; const L = prefs.classifica[k] = prefs.classifica[k] || [];
   const r = { nome, punti: G.punti, pg: prefs.pg, data: Date.now() }; L.push(r); L.sort((a, b) => b.punti - a.punti); L.splice(10);
   prefs.nome = nome; salvaPrefs(); Suono.play('giro');
@@ -1418,7 +1437,28 @@ $('fSalva').onclick = () => {
   fetch(CL_WEB, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ liv, nome, punti: r.punti, pg: prefs.pg }) })
     .then(x => x.ok ? x.json() : null).catch(() => null)
     .then(d => { if (d && d.lista) { clWeb = { liv, d }; if (vistaCl === 'web') mostraClassifica(liv, r); } else FB.say('Senza internet: salvato solo sul telefono', null); });
-};
+  nomeFisso();
+}
+/* classifica tra colleghi per Sfida Colazione (6, 7, 8) e Vassoio Giusto? (9) */
+const LIV_WEB = { facile: 6, normale: 7, difficile: 8, sino: 9 };
+function classificaMini(box, chiave, punti) {
+  const liv = LIV_WEB[chiave]; if (!liv || !box) return;
+  const nm = (prefs.nome || '').toLowerCase();
+  const disegna = d => {
+    if (!d) { box.innerHTML = '<div class="mut" style="font-size:14px">Classifica tra colleghi: serve internet</div>'; return; }
+    const i = nm ? d.lista.findIndex(x => x.nome.toLowerCase() === nm) : -1;
+    box.innerHTML = '<div class="mut" style="font-size:14px">Tra colleghi</div>' + (d.lista.length ? righeCl(d.lista.slice(0, 5), x => nm && x.nome.toLowerCase() === nm) : '<div class="mut" style="font-size:14px">Ancora vuota</div>') +
+      (i >= 5 ? '<div class="clRiga io"><b>' + (i + 1) + '</b><span>' + d.lista[i].nome.replace(/</g, '') + '</span><i>' + d.lista[i].punti + '</i></div>' : '');
+  };
+  if (!prefs.nome) {   // prima volta: chiede il nome
+    box.innerHTML = '<div class="mut" style="font-size:14px">Scrivi il tuo nome per la classifica tra colleghi</div><div style="display:flex;gap:8px"><input maxlength="14" placeholder="Il tuo nome" autocomplete="off" class="cmNome"><button class="btn" style="flex:0 0 110px;font-size:17px">Salva</button></div>';
+    box.querySelector('button').onclick = () => { const n = box.querySelector('input').value.trim().slice(0, 14); if (!n) return; prefs.nome = n; salvaPrefs(); classificaMini(box, chiave, punti); };
+    return;
+  }
+  box.innerHTML = '<div class="mut" style="font-size:14px">Tra colleghi · Caricamento…</div>';
+  fetch(CL_WEB, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ liv, nome: prefs.nome, punti, pg: prefs.pg }) })
+    .then(x => x.ok ? x.json() : null).catch(() => null).then(d => disegna(d && d.lista ? d : null));
+}
 $('inv').onclick = () => { if ($('gioco').classList.contains('v3')) { $('sotto').classList.toggle('aperto'); Suono.play('tocco'); } };
 $('bVista').onclick = () => { let i = (VISTE.indexOf(vista()) + 1) % VISTE.length; if (VISTE[i] === 'tre' && typeof T3 !== 'undefined' && T3.fallito) i = 0; prefs.vista = VISTE[i]; salvaPrefs(); applicaVista(); FB.say('Vista: ' + NOMI_VISTA[vista()], null); };
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { Suono.sblocca(); indietro(); }));

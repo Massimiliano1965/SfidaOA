@@ -1,6 +1,35 @@
 {
  "versioni": [
   {
+   "build": 40,
+   "voci": [
+    {
+     "tipo": "novita",
+     "titolo": "Classifica anche per Colazione e Vassoio Giusto?",
+     "testo": "A fine partita vedi i primi 5 tra i colleghi e la tua posizione.",
+     "dove": "Fine partita"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Da ripassare",
+     "testo": "In Vassoio Giusto?, a fine partita, le domande sbagliate con la risposta giusta e il perché.",
+     "dove": "Vassoio Giusto?"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "Statistiche più complete",
+     "testo": "Ci sono anche la Sfida Colazione (per livello) e Vassoio Giusto?.",
+     "dove": "Le mie Statistiche"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "Nome fisso",
+     "testo": "Il nome per la classifica si scrive una volta sola: poi il punteggio si salva da solo. Si cambia con «Cambia Nome».",
+     "dove": "Fine turno"
+    }
+   ]
+  },
+  {
    "build": 37,
    "voci": [
     {

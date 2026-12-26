@@ -262,8 +262,10 @@ const Colaz = (() => {
       '<div class="riga"><span>Sbagli sul foglio</span><b>' + S.errSegni + '</b></div>' +
       '<div class="riga"><span>Bonus tempo</span><b>+' + bonusT + '</b></div>' +
       '<div class="riga"><span>Punti</span><b>' + tot + (nuovoR ? ' · Record!' : '') + '</b></div>' +
-      (S.log.length ? '<div class="czLog">' + S.log.slice(-8).join('<br>') + '</div>' : '');
-    Suono.play('giro'); fase('czFine');
+      (S.log.length ? '<div class="czLog">' + S.log.slice(-8).join('<br>') + '</div>' : '') +
+      '<div id="czWeb" class="clMini"></div>';
+    segnaStat('cz_' + S.liv, tot, S.err === 0 && S.errSegni === 0 ? 1 : 0);
+    Suono.play('giro'); fase('czFine'); classificaMini($('czWeb'), S.liv, tot);
   }
   function pausa(on) {
     if (!S || S.fase !== 'giro') return false;

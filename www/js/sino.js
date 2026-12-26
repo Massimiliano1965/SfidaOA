@@ -89,12 +89,12 @@ const Sino = (() => {
     if (!S || S.finito) return;
     const giusto = si === S.q.ok;
     if (giusto) { S.serie++; S.giuste++; S.punti += 10 + (S.serie >= 3 ? 5 : 0); Suono.play('consegna'); toast(S.serie >= 3 ? 'Giusto · Serie ' + S.serie : 'Giusto'); }
-    else { S.serie = 0; S.sbagliate++; S.punti = Math.max(0, S.punti - 5); Suono.play('errore'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(100); toast('Sbagliato: ' + (S.q.perche || (S.q.ok ? 'andava bene' : 'non andava bene')), true); }
+    else { S.serie = 0; S.sbagliate++; S.errori.push({ q: S.q.regola ? S.q.testo : 'Letto ' + S.q.letto + (S.q.tag ? ' (' + S.q.tag + ')' : '') + ': ' + S.q.testo, ok: S.q.ok, perche: S.q.perche }); S.punti = Math.max(0, S.punti - 5); Suono.play('errore'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(100); toast('Sbagliato: ' + (S.q.perche || (S.q.ok ? 'andava bene' : 'non andava bene')), true); }
     prossima();
   }
   function toast(t, err) { const el = $('snToast'); el.textContent = t; el.className = err ? 'err on' : 'on'; clearTimeout(toastT); toastT = setTimeout(() => { el.className = ''; }, err ? 2000 : 900); }
   function inizia() {
-    Suono.sblocca(); S = { resto: DURATA, punti: 0, serie: 0, giuste: 0, sbagliate: 0, finito: false };
+    Suono.sblocca(); S = { resto: DURATA, punti: 0, serie: 0, giuste: 0, sbagliate: 0, finito: false, errori: [] };
     $('snGioco').style.display = 'flex'; $('snFine').style.display = 'none';
     prossima(); clearInterval(timer); let t0 = performance.now();
     timer = setInterval(() => {
@@ -108,6 +108,8 @@ const Sino = (() => {
     const rec = prefs.recordSino || 0, nuovo = S.punti > rec; if (nuovo) { prefs.recordSino = S.punti; salvaPrefs(); }
     $('snGioco').style.display = 'none'; $('snFine').style.display = 'flex';
     $('snRis').innerHTML = '<span>Punti</span><b>' + S.punti + (nuovo ? ' · Record' : '') + '</b><span>Giuste</span><b>' + S.giuste + '</b><span>Sbagliate</span><b>' + S.sbagliate + '</b><span>Record</span><b>' + Math.max(rec, S.punti) + '</b>';
+    $('snErr').innerHTML = S.errori.length ? '<div class="mut" style="font-size:14px">Da ripassare</div>' + S.errori.map(e => '<div class="snE"><div>' + e.q + '</div><b class="' + (e.ok ? 'si' : 'no') + '">' + (e.ok ? 'Sì' : 'No') + '</b>' + (e.perche ? '<span>' + e.perche + '</span>' : '') + '</div>').join('') : '';
+    segnaStat('sino', S.punti, S.giuste); classificaMini($('snWeb'), 'sino', S.punti);
   }
   function apri() { $('snRec').textContent = prefs.recordSino ? 'Record ' + prefs.recordSino : ''; $('snGioco').style.display = 'none'; $('snFine').style.display = 'none'; $('snInizio').style.display = 'flex'; }
   function esci() { clearInterval(timer); S = null; }
