@@ -212,6 +212,7 @@ function prossimoCollega() {
 function nuovoTask(o) {
   const t = Object.assign({ id: ++G.seq, stato: 'attivo', start: G.min }, o);
   G.tasks.push(t);
+  if (['lenz', 'mono', 'te', 'spar'].includes(o.tipo) && (vista() === 'mappa' || vista() === 'tre') && $('sceltaCam') && $('sceltaCam').style.display !== 'flex') setTimeout(() => { if (G && !G.finito && t.stato === 'attivo') sceltaCamera(CAMERE); }, 1200);
   if (o.urg) { Suono.play('urgenza'); Vibra.go(o.tipo + t.id, [200, 100, 200]); FB.say(o.avviso || o.titolo, o.dove, { urg: true }); }
   else if (o.avviso) { Suono.play('tocco'); FB.say(o.avviso, o.dove); }
   segnaUI();
@@ -1565,26 +1566,59 @@ cv.addEventListener('pointerdown', e => {
   });
   if (!(best && bd < 14)) return;
   // camere in alto (13-36) strette: un tocco sulla fila apre lo zoom con le 12 camere grandi
-  if (best.camera && best.rect[1] < 100) { sceltaCamera(CAMERE.filter(c => c.rect[1] < 100), best); return; }
+  if (best.camera && best.rect[1] < 100) { sceltaCamera(CAMERE, best); return; }
   chiudiSceltaCamera(); vaiA(best.id);
 });
 let scLista = null, scScelta = null, scTimer = 0;
-// riquadro delle camere 13-36: resta aperto mentre scegli e cammini; si chiude solo con la ✕ o il tasto indietro
+// riquadro di tutte le camere: resta aperto mentre scegli e cammini; si chiude con la ✕ o il tasto indietro
+// tocco = vai lì · tocco lungo = cosa serve in quella camera, senza andarci
+function gruppiCamere() {
+  const alto = CAMERE.filter(c => c.rect[1] < 100).sort((a, b) => a.rect[0] - b.rect[0]);
+  const lati = CAMERE.filter(c => c.rect[1] >= 100), sx = lati.filter(c => c.letti[0] <= 12).sort((a, b) => a.letti[0] - b.letti[0]), dx = lati.filter(c => c.letti[0] > 12).sort((a, b) => a.letti[0] - b.letti[0]);
+  return [['Camere 13-36', alto], ['Camere 1-12', sx], ['Camere 37-48', dx]];
+}
 function sceltaCamera(lista, toccata) {
   const box = $('sceltaCam'), giaAperto = box.style.display === 'flex';
   scLista = lista; if (!giaAperto) scScelta = null;
-  box.innerHTML = '<div class="scTesta"><div class="scT">Camere 13-36</div><button class="scX">✕</button></div><div class="scGriglia"></div>';
+  box.innerHTML = '<div class="scTesta"><div class="scT">Tutte le Camere</div><button class="scX">✕</button></div><div class="scInfo" id="scInfo">Tocca per andarci · Tieni premuto per sapere cosa serve</div>';
   box.querySelector('.scX').onclick = ev => { ev.stopPropagation(); chiudiSceltaCamera(); };
-  const g = box.querySelector('.scGriglia');
-  lista.forEach(L => {
-    const b = document.createElement('button'); b.className = 'scB'; b.dataset.id = L.id;
-    b.innerHTML = '<b>' + (L.letti[1]) + '</b><b>' + L.letti[0] + '</b>';
-    b.onclick = ev => { ev.stopPropagation(); scScelta = L.id; Suono.play('tocco'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(12); vaiA(L.id); aggiornaSceltaCamera(); };
-    g.appendChild(b);
+  gruppiCamere().forEach(([nome, cam]) => {
+    const tit = document.createElement('div'); tit.className = 'scSez'; tit.textContent = nome; box.appendChild(tit);
+    const g = document.createElement('div'); g.className = 'scGriglia'; box.appendChild(g);
+    cam.forEach(L => {
+      const b = document.createElement('button'); b.className = 'scB'; b.dataset.id = L.id;
+      b.innerHTML = '<b>' + Math.max(...L.letti) + '</b><b>' + Math.min(...L.letti) + '</b>';
+      let tLungo = 0, lungo = false;
+      b.addEventListener('pointerdown', () => { lungo = false; clearTimeout(tLungo); tLungo = setTimeout(() => { lungo = true; infoCamera(L.id); }, 450); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => b.addEventListener(e, () => clearTimeout(tLungo)));
+      b.addEventListener('contextmenu', e => e.preventDefault());
+      b.onclick = ev => { ev.stopPropagation(); if (lungo) { lungo = false; return; } scScelta = L.id; Suono.play('tocco'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(12); vaiA(L.id); aggiornaSceltaCamera(); };
+      g.appendChild(b);
+    });
   });
   box.style.display = 'flex'; if (!giaAperto) Suono.play('tocco');
   aggiornaSceltaCamera();
   clearInterval(scTimer); scTimer = setInterval(() => { if (box.style.display !== 'flex' || !G) { clearInterval(scTimer); return; } aggiornaSceltaCamera(); }, 600);
+}
+function cosaServe(id) {
+  const L = LOC[id]; if (!occupata(id)) return 'Camera vuota';
+  const v = [], letti = L.letti;
+  taskAperti().forEach(t => {
+    if (t.tipo === 'lenz') { if (t.targets.has(id)) v.push('Biancheria da cambiare'); return; }
+    if (t.tipo === 'mono') { if (t.targets.has(id)) v.push('Monouso e pappagalli'); return; }
+    if (t.tipo === 'te') { if (!t.servite.has(id)) v.push((t.cosa === 'colazione' ? 'Colazione' : 'Merenda') + ' da servire'); return; }
+    if (t.tipo === 'spar') { if (!t.ritirate.has(id)) v.push('Vassoi da ritirare'); return; }
+    if (t.tipo === 'parte') { if (letti.includes(t.letto)) v.push('Vassoio del letto ' + t.letto + ' da portare'); return; }
+    if (t.dove === id || (t.targets && t.targets.has(id))) v.push(t.titolo);
+  });
+  if (G.cena && G.cena.preso && G.cena.sulCarrello) letti.forEach(l => { if (G.cena.sulCarrello.has(l)) v.push('Vassoio del letto ' + l); });
+  if (G.inv.vassoio && letti.includes(G.inv.vassoio.letto)) v.push('Hai in mano il suo vassoio');
+  return v.length ? [...new Set(v)].join(' · ') : 'Niente da fare adesso';
+}
+function infoCamera(id) {
+  const el = $('scInfo'); if (!el) return; const L = LOC[id];
+  el.innerHTML = '<b>' + L.corto + '</b> · ' + cosaServe(id); el.classList.add('on');
+  if (prefs.vibra && navigator.vibrate) navigator.vibrate(30); Suono.play('tocco');
 }
 function aggiornaSceltaCamera() {
   if (!scLista || !G) return; const ob = obiettivi(), qui = G.p.loc;
