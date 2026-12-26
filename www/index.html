@@ -192,6 +192,17 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 .clRiga{display:flex;align-items:center;gap:10px;height:30px;font-size:16px}.clRiga b{width:28px;text-align:right;color:var(--mut)}.clRiga span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clRiga i{font-style:normal;font-weight:800;width:64px;text-align:right}
 .clRiga.io{background:var(--lil2);border-radius:8px;padding-right:6px}
 .cmH{font-size:18px;margin:10px 0 -4px;color:var(--lil)}
+.agV{background:#f4efe3;color:#26323a;border-radius:14px;padding:12px;margin-bottom:10px}
+.agE{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:99px;margin-bottom:6px}
+.agT{font-size:16px;font-weight:800;margin-bottom:3px}.agX{font-size:14px;line-height:1.4;color:#4a545b}
+.agD{margin-top:8px;font-size:13px;font-weight:700;color:#5a4aa8;background:#ece8fb;border-radius:9px;padding:6px 9px}
+.agVer{font-size:14px;color:var(--mut);margin:10px 0 6px}
+.agG{background:var(--pan);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:15px;line-height:1.45}.agG b{display:block;color:var(--lil);margin-bottom:2px}
+#agScheda{position:fixed;inset:0;z-index:99998;background:rgba(5,15,20,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+#agScheda .agBox{background:var(--bg,#0d2530);border-radius:18px;padding:16px;width:100%;max-width:440px;max-height:90%;display:flex;flex-direction:column;gap:8px}
+#agScheda h2{margin:0}#agScheda .agLista{overflow:auto;flex:1;min-height:0}
+#agFascia{position:fixed;top:max(8px,env(safe-area-inset-top));left:10px;right:10px;z-index:99998;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#E8590C;color:#fff;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#agFascia button{border:0;border-radius:10px;padding:8px 14px;background:#fff;color:#E8590C;font-size:15px;font-weight:800}#agFascia button.x{background:none;color:#fff;font-size:22px;padding:4px 6px}
 .ov{position:absolute;inset:0;background:rgba(5,15,20,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 .ov.on{display:flex}
 .card{background:var(--pan);border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:100%;display:flex;flex-direction:column;gap:10px}
@@ -325,7 +336,21 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <div style="font-size:18px;font-weight:700;margin-top:6px">Vista di partenza</div>
     <div class="viste" id="viste"></div>
     <div class="mut" style="font-size:14px">Durante il gioco la cambi quando vuoi con il tasto in alto.</div>
+    <div style="font-size:18px;font-weight:700;margin-top:6px">Aggiornamenti</div>
+    <div class="mut" style="font-size:15px" id="agVers">Versione</div>
+    <button class="btn" id="agControlla" onclick="controllaAggiornamenti()">Controlla aggiornamenti</button>
+    <div style="font-size:15px;min-height:22px" id="agStato"></div>
+    <button class="btn pri" id="agScarica" style="display:none" onclick="scaricaAggiornamento()">Aggiorna</button>
+    <button class="btn" data-go="agg">Tutti gli aggiornamenti</button>
     <div class="mut" style="font-size:15px;margin-top:10px">Made by Max · trovareparti@gmail.com</div>
+  </div>
+</div>
+
+<div id="agg" class="scr">
+  <div class="col" style="overflow:auto;max-height:100%">
+    <button class="indietro" data-back>‹ Indietro</button>
+    <h2>Tutti gli aggiornamenti</h2>
+    <div id="agTutti"></div>
   </div>
 </div>
 
@@ -459,8 +484,10 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 <script src="js/assets.js"></script>
 <script src="js/three.min.js"></script>
 <script src="js/thumbs.js"></script>
+<script src="js/build.js" onerror="window.SFIDA_BUILD=0"></script>
 <script src="js/game.js"></script>
 <script src="js/vista3d.js"></script>
 <script src="js/colazione.js"></script>
+<script src="js/aggiornamenti.js"></script>
 </body>
 </html>

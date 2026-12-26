@@ -19,6 +19,7 @@ jobs:
           V="1.0.${{ github.run_number }}"
           sed -i "s/version=\"[0-9.]*\"/version=\"$V\" android-versionCode=\"${{ github.run_number }}\"/" config.xml
           echo "V=$V" >> $GITHUB_ENV
+          echo "window.SFIDA_BUILD=${{ github.run_number }};window.SFIDA_PROVA=${{ github.ref_name != 'main' }};" > www/js/build.js
           if [ "${{ github.ref_name }}" != "main" ]; then
             sed -i 's/id="it.max.sfidaoa"/id="it.max.sfidaoa.prova"/; s#<name>Sfida OA</name>#<name>Sfida OA 3D</name>#' config.xml
             echo "TAG=prova-$V" >> $GITHUB_ENV; echo "PRE=true" >> $GITHUB_ENV; echo "LATEST=false" >> $GITHUB_ENV; echo "APK=SfidaOA-3D-prova.apk" >> $GITHUB_ENV

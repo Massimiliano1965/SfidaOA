@@ -5,6 +5,8 @@
     <author email="trovareparti@gmail.com">Made by Max</author>
     <content src="index.html" />
     <access origin="*" />
+    <allow-intent href="https://*/*" />
+    <allow-intent href="http://*/*" />
     <icon src="res/icon.png" />
     <preference name="Orientation" value="portrait" />
     <preference name="BackgroundColor" value="0xff0d2530" />

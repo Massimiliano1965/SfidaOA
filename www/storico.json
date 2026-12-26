@@ -1,0 +1,95 @@
+{
+ "creato": "2026-12-26",
+ "giorni": [
+  {
+   "data": "2026-12-26",
+   "voci": [
+    "Aggiornamenti nell'app: avviso con le novità all'apertura, Controlla aggiornamenti e Tutti gli aggiornamenti in Impostazioni",
+    "Livello Master: tutto il reparto, stupefacenti dal coordinatore alla farmacia interna, acqua dalla cucina",
+    "Giri biancheria e monouso in tutte le camere",
+    "Km ricalibrati",
+    "Foglio variazioni vario: in visita (da parte), cambio dieta (cambia), trasferito",
+    "Due vassoi extra insieme",
+    "Tocco dove sei rifà l'arrivo"
+   ]
+  },
+  {
+   "data": "2026-12-24",
+   "voci": [
+    "Come si gioca aggiornato: livelli, telefono, ATL, carrelli, mattino, classifica, Sfida Colazione"
+   ]
+  },
+  {
+   "data": "2026-12-17",
+   "voci": [
+    "Camere evidenziate: dice sempre cosa manca",
+    "3D: carrello pasti giallo alto e carrello merenda basso col bollitore",
+    "Classifica a fine turno",
+    "Joystick 3D lento e progressivo",
+    "Mentre lo usi il tempo del turno rallenta in proporzione",
+    "3D in orizzontale a schermo intero con compiti piccoli trasparenti apribili",
+    "Tolta la vista corridoio",
+    "3D: panoramica più lontana sul telefono",
+    "Carrello merenda/colazione/vassoi: lo lasci in corridoio dove sei e lo riprendi",
+    "Durante il pasto non si esce dal reparto",
+    "3D più largo (camere 13-36 leggibili)",
+    "Carrelli posabili, avviso mani occupate",
+    "Merenda/colazione si chiudono all'arrivo di cena/pranzo"
+   ]
+  },
+  {
+   "data": "2026-12-16",
+   "voci": [
+    "Colazione: foglio sempre aggiornato, niente date sui diabetici",
+    "Colazione: lista digiuni e diabetici sempre in vista durante il giro",
+    "ATL in arrivo: farmaci urgenti dalla farmacia o documenti di pazienti trasferiti",
+    "Colazione: pulsanti a righe per colore, marmellata col pane, adatta a schermi bassi e computer",
+    "Telefono che squilla dagli angolari con Rispondi",
+    "ATL: pipipipipi in partenza, in arrivo suona finché non la liberi",
+    "Web su computer: compiti a destra e mappa a tutta altezza",
+    "Il tasto vista ora arriva anche al 3D",
+    "Livelli 3 e 4 del mattino: colazione, diete con infermiere, posta, CAD, cartelle, dimissioni, centro stampa, anatomia patologica",
+    "Cartella clinica vera nelle scene del CAD e quando la porti",
+    "Menu: testo Scegli il personaggio",
+    "Menu: scelta del personaggio toccando una delle 3 facce, tolto il pulsante Personaggio",
+    "Livello 2 pomeridiano: 18 camere, cartella dal CAD e farmaco da Medicina Interna",
+    "Livelli 3-5 mattutini",
+    "Colazione Facile: 1 digiuno e 1 diabetico",
+    "Colazione: vasetto di marmellata alle fragole, pulsante Lista per rivedere digiuni e diabetici",
+    "Colazione: tolti i frollini, aggiunto il sacchetto aggiuntivo",
+    "Livello 1: solo 10 camere occupate (20 pazienti), giri e cena solo su quelle",
+    "Verdetto km in proporzione",
+    "Sfida Colazione (gioco a sé) + nuove pose collega (cammina, tende le mani, tiene il pacco) + tazza vera",
+    "Pulsante carrello merenda",
+    "Merenda: testi con tè, caffè e camomilla",
+    "Merenda: vassoio con tè, caffè e camomilla fumanti",
+    "Cena e sparecchio con vassoi, lenzuola con biancheria",
+    "Consegna in altro reparto: scena animata, i due si vengono incontro e si guardano",
+    "Giri: camere fatte scure e da fare evidenziate",
+    "Colleghi a turno (Gioia e Giuseppe)",
+    "3D nell'app ufficiale",
+    "Scelta della vista con immagini nella schermata iniziale",
+    "Riprendi turno: salvataggio automatico e ripresa dal menu",
+    "Fix partenza dal corridoio",
+    "3D: sole che si muove, tramonto, stelle e finestre accese di sera",
+    "Luce del giorno: il turno finisce al tramonto (finestre del corridoio, velo sulla mappa)",
+    "3D: si ricostruisce da sola se Android toglie la grafica in secondo piano",
+    "Ripresa dopo telefonata: splash non si blocca più, tasto indietro e pausa Android attivi",
+    "3D: letti come in reparto (dispari finestra, pari porta, porta a sinistra/destra alternata), colline e Città Alta",
+    "3D realistico: muri bianchi, linoleum grigio, letti d'ospedale, lilla solo come accento",
+    "3D: visuale libera (pinch, rotazione, spostamento), oggetti arrotondati, colori della divisa",
+    "Nuova icona dell'app",
+    "Vista 3D allegra (colori vivaci, prato, frecce, coriandoli) e nuova icona"
+   ]
+  },
+  {
+   "data": "2026-12-15",
+   "voci": [
+    "Km percorsi nel turno (bravo con 48 pazienti ≈ 10 km)",
+    "Tasto Indietro in tutte le pagine",
+    "Anteprime delle tre viste in Impostazioni e Come si gioca",
+    "Installabile come app su iPhone e Chrome"
+   ]
+  }
+ ]
+}

@@ -1220,10 +1220,13 @@ function vai(id, sostituisci) {
   if (id === 'livelli') costruisciLivelli();
   if (id === 'impo') aggiornaSw();
   if (id === 'come') costruisciViste('visteCome', false);
+  if (id === 'agg' && window.costruisciAggiornamenti) costruisciAggiornamenti();
+  if (id === 'impo' && window.aggiornaInfoVersione) aggiornaInfoVersione();
   if (id === 'colaz' && typeof Colaz !== 'undefined') Colaz.apri();
   if (id === 'gioco') { ridimensiona(); applicaVista(); }
 }
 function indietro() {
+  if (document.getElementById('agScheda') || document.getElementById('agFascia')) { if (window.ignoraAggiornamento) ignoraAggiornamento(); return; }
   if (typeof Colaz !== 'undefined' && Colaz.indietro()) return;
   if (G && $('gioco').classList.contains('on')) {
     if ($('ovReg').classList.contains('on')) { mostraOv('ovReg', false); return; }
