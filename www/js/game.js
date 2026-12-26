@@ -1233,6 +1233,7 @@ function vai(id, sostituisci) {
   if (id === 'gioco') { ridimensiona(); applicaVista(); }
 }
 function indietro() {
+  if ($('sceltaCam') && $('sceltaCam').style.display === 'flex') { chiudiSceltaCamera(); return; }
   if (document.getElementById('agScheda') || document.getElementById('agFascia')) { if (window.ignoraAggiornamento) ignoraAggiornamento(); return; }
   if (typeof Colaz !== 'undefined' && Colaz.indietro()) return;
   if (G && $('gioco').classList.contains('on')) {
@@ -1382,8 +1383,24 @@ cv.addEventListener('pointerdown', e => {
     const dx = Math.max(rx - x, 0, x - (rx + rw)), dy = Math.max(ry - y, 0, y - (ry + rh)), d = Math.hypot(dx, dy);
     if (d < bd) { bd = d; best = L; }
   });
-  if (best && bd < 14) vaiA(best.id);
+  if (!(best && bd < 14)) return;
+  // camere in alto (13-36) strette: se il dito cade vicino al bordo tra due camere, chiedi quale delle due
+  if (best.camera && best.rect[1] < 100) {
+    const [rx, , rw] = best.rect, f = (x - rx) / rw;
+    if (f < 0.22 || f > 0.78) {
+      const i = CAMERE.indexOf(best), vic = CAMERE[f < 0.22 ? i - 1 : i + 1];
+      if (vic && vic.rect[1] < 100) { sceltaCamera(f < 0.22 ? [vic, best] : [best, vic]); return; }
+    }
+  }
+  chiudiSceltaCamera(); vaiA(best.id);
 });
+function sceltaCamera(due) {
+  const ob = obiettivi(), box = $('sceltaCam'); box.innerHTML = '<div class="scT">Quale camera?</div>';
+  due.forEach(L => { const b = document.createElement('button'); b.className = 'scB ' + L.lato + (ob.has(L.id) ? ' ob' : ''); b.textContent = L.corto; b.onclick = ev => { ev.stopPropagation(); chiudiSceltaCamera(); vaiA(L.id); }; box.appendChild(b); });
+  const x = document.createElement('button'); x.className = 'scX'; x.textContent = '✕'; x.onclick = ev => { ev.stopPropagation(); chiudiSceltaCamera(); }; box.appendChild(x);
+  box.style.display = 'flex'; Suono.play('tocco');
+}
+function chiudiSceltaCamera() { const b = $('sceltaCam'); if (b) b.style.display = 'none'; }
 window.addEventListener('resize', () => { if ($('gioco').classList.contains('on')) { ridimensiona(); if (typeof ridimensionaTre === 'function') ridimensionaTre(); } });
 
 /* ===== Installazione come app (web) ===== */

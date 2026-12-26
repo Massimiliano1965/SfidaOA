@@ -1,6 +1,17 @@
 {
  "versioni": [
   {
+   "build": 37,
+   "voci": [
+    {
+     "tipo": "miglioramento",
+     "titolo": "Camere in alto più facili da toccare",
+     "testo": "Sulla mappa le camere dalla 13 alla 36 sono strette: se tocchi vicino al bordo tra due camere compare «Quale camera?» con due pulsanti grandi.",
+     "dove": "Vista Mappa"
+    }
+   ]
+  },
+  {
    "build": 35,
    "voci": [
     {
