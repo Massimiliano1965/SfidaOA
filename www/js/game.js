@@ -17,9 +17,10 @@ const POSE = ['fermo', 'cammina_dx_a', 'cammina_dx_b', 'verso_di_noi', 'di_spall
 const CW = 140, CH = 120;
 const sheets = {};
 // un foglio per personaggio (divisa vera: casacca lilla, pantaloni blu, scarpe nere): 4 colonne x 8 righe da 140x120
-for (const k in ASSETS.sheet) {
+const FOGLI = Object.assign({}, ASSETS.sheet, ASSETS.npc || {});   // personaggi + Arianna, la caposala (non si sceglie)
+for (const k in FOGLI) {
   const c = document.createElement('canvas'); c.width = 4 * CW; c.height = 8 * CH; c.complete = false; c.nuove = true; sheets[k] = c;
-  const im = new Image(); im.onload = () => { c.getContext('2d').drawImage(im, 0, 0); c.complete = true; }; im.src = ASSETS.sheet[k];
+  const im = new Image(); im.onload = () => { c.getContext('2d').drawImage(im, 0, 0); c.complete = true; }; im.src = FOGLI[k];
 }
 
 const $ = id => document.getElementById(id);
@@ -204,6 +205,15 @@ function nuovaPartita(liv) {
 }
 
 // Colleghi a turno: una volta l'uno, una volta l'altro
+// Arianna, la caposala: dà la richiesta degli stupefacenti e riceve stupefacenti e farmaci della farmacia
+function dovArianna() {
+  if (!G || G.viaggio) return null;
+  const st = taskAperti('rep').find(t => t.poi === 'Stupefacenti' && (t.fase === 0 || t.fase === 2));
+  if (st) return { loc: st.fase === 0 ? st.da : st.a, pose: st.fase === 0 ? 'cartellina' : 'tende' };
+  const fa = taskAperti('rep').find(t => t.verso === 'ritira' && t.cosa === 'Farmaco' && t.fase === 2);
+  if (fa) return { loc: fa.a, pose: 'tende' };
+  return null;
+}
 function prossimoCollega() {
   if (G.collega === undefined) G.collega = Math.floor(Math.random() * G.altri.length); else G.collega = (G.collega + 1) % G.altri.length;
   return G.altri[G.collega];
@@ -365,15 +375,15 @@ function azioniTutte(id) {
   });
   taskAperti('rep').forEach(t => {
     if (t.verso === 'scambio' && t.fase === 2) {
-      if (id === t.a) A.push({ l: t.poi ? 'Consegna al coordinatore' : 'Lascia i moduli GS', f: () => { inv.farmaco = null; chiudiTask(t, 0); Suono.play('consegna'); FB.say(t.poi ? 'Stupefacenti consegnati al coordinatore' : 'Moduli GS in ' + LOC[t.a].nome.toLowerCase(), t.a); } });
+      if (id === t.a) A.push({ l: t.poi ? 'Consegna ad Arianna' : 'Lascia i moduli GS', f: () => { inv.farmaco = null; chiudiTask(t, 0); Suono.play('consegna'); FB.say(t.poi ? 'Arianna: stupefacenti ricevuti, grazie!' : 'Moduli GS in ' + LOC[t.a].nome.toLowerCase(), t.a); } });
       return;
     }
     if (t.verso === 'ritira') {
       if (t.fase === 0 && id === 'atrio') A.push({ l: t.cosa === 'Posta' ? 'Ritira la posta al 4° piano' : 'Vai in ' + t.rep, f: () => partiViaggio(t) });
-      if (t.fase === 2 && id === t.a) A.push({ l: t.cosa === 'Acqua' ? 'Sistema le 32 bottiglie' : 'Lascia ' + t.cosa.toLowerCase(), f: () => { inv.farmaco = null; chiudiTask(t, 0); Suono.play('consegna'); FB.say(t.cosa + ' lasciat' + (/^(Cartella|Acqua)$/.test(t.cosa) ? 'a' : 'o') + ' in ' + LOC[t.a].nome.toLowerCase(), t.a); } });
+      if (t.fase === 2 && id === t.a) A.push({ l: t.cosa === 'Acqua' ? 'Sistema le 32 bottiglie' : t.cosa === 'Farmaco' ? 'Consegna i farmaci ad Arianna' : 'Lascia ' + t.cosa.toLowerCase(), f: () => { inv.farmaco = null; chiudiTask(t, 0); Suono.play('consegna'); FB.say(t.cosa + ' lasciat' + (/^(Cartella|Acqua)$/.test(t.cosa) ? 'a' : 'o') + ' in ' + LOC[t.a].nome.toLowerCase(), t.a); } });
       return;
     }
-    if (t.fase === 0 && id === (t.da || 'angG')) A.push({ l: 'Prendi ' + (t.cosa || 'Farmaco').toLowerCase(), f: () => { t.fase = 1; t.dove = 'atrio'; inv.farmaco = t; Suono.play('presa'); FB.say('Ora all\'ascensore', 'atrio'); } });
+    if (t.fase === 0 && id === (t.da || 'angG')) A.push({ l: t.poi === 'Stupefacenti' ? 'Prendi la richiesta da Arianna' : 'Prendi ' + (t.cosa || 'Farmaco').toLowerCase(), f: () => { t.fase = 1; t.dove = 'atrio'; inv.farmaco = t; Suono.play('presa'); FB.say('Ora all\'ascensore', 'atrio'); } });
     if (t.fase === 1 && id === 'atrio') A.push({ l: 'Porta in ' + (t.rep || 'Cardiologia'), f: () => partiViaggio(t) });
   });
   if (G.cena) {
@@ -839,6 +849,7 @@ function disegna() {
   G.gentile.forEach(g => { if (!g.fatto && G.min <= g.fino) { const L = LOC[g.loc]; tazza(L.rect[0] + L.rect[2] - 6, L.rect[1] + 6); } });
   // npc
   if (G.npc) sprite(G.npc.who, G.npc.pose, 112, 480, 38, false);
+  const ari = dovArianna(); if (ari) { const L = LOC[ari.loc]; sprite('arianna', ari.pose, ari.loc === 'angP' ? L.rect[0] + L.rect[2] + 2 : L.rect[0] - 2, L.rect[1] + L.rect[3] - 2, 38, ari.loc === 'angP'); }
   // giocatore
   if (!G.viaggio) { const [pose, flip, bob] = posaGiocatore(); sprite(prefs.pg, pose, G.p.pos[0], G.p.pos[1] + bob, 44, flip); }
   const lu = luceDelGiorno();
@@ -1036,7 +1047,7 @@ function sottotitolo(t) {
     case 'parte': return 'Letto ' + t.letto + ' · Ritira in tisaneria';
     case 'prel': return t.fase === 0 ? LOC[t.dove].nome : t.fase === 1 ? 'Computer: prenota ' + t.dest : 'Invia dall\'ATL';
     case 'te': return t.servite.size < nOcc() ? t.servite.size + '/' + nOcc() + ' camere · ' + (G.parcheggio && G.parcheggio.c === 'te' ? 'Carrello davanti a ' + LOC[G.parcheggio.loc].nome.toLowerCase() : G.inv.carrello === 'te' ? 'Carrello con te' : 'Carrello in tisaneria') : 'Riporta il carrello in tisaneria';
-    case 'rep': if (t.verso === 'ritira' || (t.verso === 'scambio' && t.fase === 2)) return t.fase === 0 ? 'Ascensore in atrio' : 'Porta in ' + LOC[t.a].nome.toLowerCase(); return t.fase === 0 ? 'Prendi in ' + LOC[t.da || 'angG'].nome.toLowerCase() : 'Ascensore in atrio';
+    case 'rep': if (t.verso === 'ritira' || (t.verso === 'scambio' && t.fase === 2)) return t.fase === 0 ? 'Ascensore in atrio' : (t.poi === 'Stupefacenti' || t.cosa === 'Farmaco') ? 'Porta ad Arianna in ' + LOC[t.a].corto.toLowerCase() : 'Porta in ' + LOC[t.a].nome.toLowerCase(); return t.fase === 0 ? 'Prendi in ' + LOC[t.da || 'angG'].nome.toLowerCase() : 'Ascensore in atrio';
     case 'atl': return t.fase === 0 ? 'Suona: vai a liberarla' : t.cosa + ' in ' + LOC[t.a].nome.toLowerCase();
     case 'diete': return t.fase === 0 ? 'Stampa al computer' : 'Infermiere: A-B gastro, C-D pneumo';
     case 'cena': { const c = G.cena; if (!c) return ''; if (!c.preso) return G.min < 270 ? 'Carrello in atrio alle ' + fmtOra(270) : 'Carrello in atrio'; if (c.finito) return 'Riporta il carrello in atrio'; return c.serviti.size + '/' + c.daServire.size + ' letti · Tocca per il foglio'; }
