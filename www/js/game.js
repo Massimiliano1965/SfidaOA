@@ -857,9 +857,9 @@ function tazza(x, y) {
 // pose nuove (di lato): se un personaggio non le ha ancora, usa quelle vecchie
 function posaVera(who, pose, flip) {
   const im = sheets[who]; if (!/^(passo|porta)_/.test(pose) || (im && im.nuove)) return [pose, flip];
-  if (pose.startsWith('passo')) return [flip ? 'cammina_sx' : 'cammina_dx_a', false];
-  if (pose === 'porta_cartella') return ['cart_cammina', !flip];
-  return ['tiene_pacco', flip];
+  if (pose.startsWith('passo')) return ['cammina_dx_a', flip];
+  if (pose === 'porta_cartella') return ['cartellina', flip];
+  return ['riceve', flip];
 }
 function framePasso(t) { return 'passo_' + (1 + Math.floor((t === undefined ? animT : t) / 0.15) % 4); }
 function portaPer(cosa) { cosa = String(cosa || '').toLowerCase(); return cosa === 'posta' ? 'porta_posta' : cosa === 'cartella' || cosa === 'richiesta' ? 'porta_cartella' : cosa === 'farmaco' ? 'porta_sacchetto' : 'porta_pacco'; }
@@ -1120,11 +1120,11 @@ function disegnaViaggio() {
       else sprite(v.who, portaPer(cosa), lerp(370, XB, k), 166 + (pas ? 0 : -3), 150, true, c);
     } else if (t < 0.78) {
       $('vTxt').textContent = chi + ' ti dà ' + (cosa === 'cartella' ? 'la cartella' : cosa === 'posta' ? 'la posta' : cosa === 'acqua' ? 'le 32 bottiglie d\'acqua' : 'la scatola del farmaco');
-      sprite(prefs.pg, 'tende', XA, 166, 150, true, c);
-      if (acq) sprite(v.who, 'acqua_carrello', XB + 20, 166, 150, true, c); else sprite(v.who, cart ? 'cart_porge' : 'riceve', XB, 166, 150, false, c);
+      sprite(prefs.pg, 'riceve', XA, 166, 150, true, c);
+      if (acq) sprite(v.who, 'acqua_carrello', XB + 20, 166, 150, true, c); else sprite(v.who, cart ? 'cartellina' : 'riceve', XB, 166, 150, false, c);
     } else {
       $('vTxt').textContent = (cosa === 'cartella' ? 'Cartella ritirata!' : cosa === 'posta' ? 'Posta ritirata!' : cosa === 'acqua' ? 'Acqua caricata sul carrello!' : 'Farmaco ritirato!');
-      if (acq) sprite(prefs.pg, 'acqua_carrello', XA, 166, 150, false, c); else sprite(prefs.pg, cart ? 'cart_tiene' : 'tiene_pacco', XA, 166, 150, true, c);
+      if (acq) sprite(prefs.pg, 'acqua_carrello', XA, 166, 150, false, c); else sprite(prefs.pg, portaPer(cosa), XA, 166, 150, false, c);
       sprite(v.who, 'saluta', XB, 166, 150, false, c);
     }
     return;
@@ -1133,7 +1133,7 @@ function disegnaViaggio() {
     $('vTxt').textContent = 'In ascensore…';
     const ap = Math.max(0, (t - 0.08) / 0.14) * 52;
     c.fillStyle = '#0b1f28'; c.fillRect(126, 18, 148, 132);
-    sprite(prefs.pg, v.t && v.t.verso === 'ritira' ? 'fermo' : cartP ? 'cart_tiene' : 'riceve', 200, 166, 150, true, c);
+    sprite(prefs.pg, v.t && v.t.verso === 'ritira' ? 'fermo' : cartP ? 'cartellina' : 'riceve', 200, 166, 150, true, c);
     c.fillStyle = '#8d9aa6'; c.fillRect(126, 18, 74 - ap, 132); c.fillRect(200 + ap, 18, 74 - ap, 132);
     c.strokeStyle = '#4c5d64'; c.lineWidth = 3; c.strokeRect(124, 16, 152, 136);
   } else if (t < 0.6) {
@@ -1143,12 +1143,12 @@ function disegnaViaggio() {
     sprite(v.who, framePasso(performance.now() / 1000), lerp(370, XB, k), 166 + (pas ? 0 : -3), 150, true, c);          // il collega, verso sinistra
   } else if (t < 0.78) {
     $('vTxt').textContent = 'Consegna a ' + PG[v.who];
-    sprite(prefs.pg, cartP ? 'cart_porge' : 'consegna', XA, 166, 150, cartP, c);                                         // allunghi il pacco
-    sprite(v.who, 'tende', XB, 166, 150, false, c);                                                // tende le mani
+    sprite(prefs.pg, cartP ? 'cartellina' : 'consegna', XA, 166, 150, false, c);                                         // allunghi il pacco
+    sprite(v.who, cartP ? 'cartellina' : 'riceve', XB, 166, 150, false, c);                                                // tende le mani
   } else {
     $('vTxt').textContent = 'Consegnato a ' + PG[v.who] + '!';
     sprite(prefs.pg, 'pollice_su', XA - 6, 166, 150, false, c);
-    sprite(v.who, cartP ? 'cart_tiene' : 'tiene_pacco', XB, 166, 150, false, c);                                         // lo tiene, girato verso di te
+    sprite(v.who, cartP ? 'cartellina' : 'riceve', XB, 166, 150, false, c);                                         // lo tiene, girato verso di te
   }
 }
 setInterval(() => { if (G && G.viaggio) disegnaViaggio(); }, 60);
@@ -1331,7 +1331,8 @@ function costruisciPose() {
       const nuova = /^(passo|porta)_/.test(p);
       if (nuova && !im.nuove) { g.fillStyle = '#e8735a'; g.fillText('manca', x, y + 40); }
       else { const j = POSE.indexOf(p); g.drawImage(im, (j % 4) * CW, Math.floor(j / 4) * CH, CW, CH, x - 31, y + 2, 62, 74); }
-      g.fillStyle = '#cfe3ea'; g.fillText(p.replace(/_/g, ' '), x, y + ch - 3);
+      const fuori = ['cammina_sx', 'tende', 'tiene_pacco', 'cart_cammina', 'cart_porge', 'cart_tiene'].includes(p);   // testa più grossa: non usate
+      g.fillStyle = fuori ? '#e8735a' : '#cfe3ea'; g.fillText(fuori ? 'non usata' : p.replace(/_/g, ' '), x, y + ch - 3);
     });
     box.appendChild(c);
   });
