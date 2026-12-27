@@ -1,6 +1,17 @@
 {
  "versioni": [
   {
+   "build": 49,
+   "voci": [
+    {
+     "tipo": "novita",
+     "titolo": "Divisa vera",
+     "testo": "Tutti e tre i personaggi hanno la divisa vera: casacca lilla, pantaloni blu e scarpe nere. Pose nuove per camminare, correre, consegnare e servire, tutte con le stesse proporzioni.",
+     "dove": "Tutto il gioco"
+    }
+   ]
+  },
+  {
    "build": 45,
    "voci": [
     {

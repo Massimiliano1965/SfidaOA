@@ -14,15 +14,12 @@ function salvaPrefs() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(pref
 const PG = { massimiliano: 'Massimiliano', gioia: 'Gioia', giuseppe: 'Giuseppe' };
 const POSE = ['fermo', 'cammina_dx_a', 'cammina_dx_b', 'verso_di_noi', 'di_spalle', 'corre', 'spinge_carrello', 'vassoi', 'lenzuola', 'consegna', 'riceve', 'saluta', 'pollice_su', 'orologio', 'cartellina', 'festa', 'servizio', 'cammina_sx', 'tende', 'tiene_pacco', 'cart_cammina', 'cart_porge', 'cart_tiene', 'acqua_carrello',
   'passo_1', 'passo_2', 'passo_3', 'passo_4', 'porta_pacco', 'porta_posta', 'porta_cartella', 'porta_sacchetto'];   // righe 7-8: di lato, guardano a destra
-const CW = 100, CH = 120;
+const CW = 140, CH = 120;
 const sheets = {};
-// foglio a 5 righe: le 16 pose + servizio (vassoio tè/caffè/camomilla), cammina a sinistra, mani tese, tiene il pacco
+// un foglio per personaggio (divisa vera: casacca lilla, pantaloni blu, scarpe nere): 4 colonne x 8 righe da 140x120
 for (const k in ASSETS.sheet) {
-  const c = document.createElement('canvas'); c.width = 400; c.height = 960; c.complete = false; sheets[k] = c;
-  c.nuove = !!((ASSETS.riga7 || {})[k] && (ASSETS.riga8 || {})[k]);   // camminata a 4 passi e consegne di lato
-  const src = [ASSETS.sheet[k], (ASSETS.riga5 || {})[k], (ASSETS.riga6 || {})[k], (ASSETS.riga7 || {})[k], (ASSETS.riga8 || {})[k]], im = []; let n = 0;
-  const ok = () => { if (++n < src.length) return; const g = c.getContext('2d'); g.drawImage(im[0], 0, 0); [1, 2, 3, 4].forEach(j => { if (src[j] && im[j].naturalWidth) g.drawImage(im[j], 0, 360 + j * 120, 400, 120); }); c.complete = true; };
-  src.forEach((u, i) => { im[i] = new Image(); im[i].onload = im[i].onerror = ok; im[i].src = u || ASSETS.sheet[k]; });
+  const c = document.createElement('canvas'); c.width = 4 * CW; c.height = 8 * CH; c.complete = false; c.nuove = true; sheets[k] = c;
+  const im = new Image(); im.onload = () => { c.getContext('2d').drawImage(im, 0, 0); c.complete = true; }; im.src = ASSETS.sheet[k];
 }
 
 const $ = id => document.getElementById(id);
@@ -1125,7 +1122,7 @@ function disegnaViaggio() {
     } else {
       $('vTxt').textContent = (cosa === 'cartella' ? 'Cartella ritirata!' : cosa === 'posta' ? 'Posta ritirata!' : cosa === 'acqua' ? 'Acqua caricata sul carrello!' : 'Farmaco ritirato!');
       if (acq) sprite(prefs.pg, 'acqua_carrello', XA, 166, 150, false, c); else sprite(prefs.pg, portaPer(cosa), XA, 166, 150, false, c);
-      sprite(v.who, 'saluta', XB, 166, 150, false, c);
+      sprite(v.who, 'saluta', XB + (acq ? 46 : 0), 166, 150, false, c);
     }
     return;
   }
@@ -1330,8 +1327,8 @@ function costruisciPose() {
       const x = (i % col) * cw + cw / 2, y = Math.floor(i / col) * ch;
       const nuova = /^(passo|porta)_/.test(p);
       if (nuova && !im.nuove) { g.fillStyle = '#e8735a'; g.fillText('manca', x, y + 40); }
-      else { const j = POSE.indexOf(p); g.drawImage(im, (j % 4) * CW, Math.floor(j / 4) * CH, CW, CH, x - 31, y + 2, 62, 74); }
-      const fuori = ['cammina_sx', 'tende', 'tiene_pacco', 'cart_cammina', 'cart_porge', 'cart_tiene'].includes(p);   // testa più grossa: non usate
+      else { const j = POSE.indexOf(p); g.drawImage(im, (j % 4) * CW, Math.floor(j / 4) * CH, CW, CH, x - 43, y + 2, 86, 74); }
+      const fuori = false;
       g.fillStyle = fuori ? '#e8735a' : '#cfe3ea'; g.fillText(fuori ? 'non usata' : p.replace(/_/g, ' '), x, y + ch - 3);
     });
     box.appendChild(c);
