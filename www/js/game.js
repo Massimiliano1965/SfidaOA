@@ -1319,7 +1319,6 @@ function costruisciMenuPg() {
     b.onclick = () => { if (prefs.pg === k) return; prefs.pg = k; salvaPrefs(); Suono.sblocca(); Suono.play('tocco'); costruisciMenuPg(); };
     box.appendChild(b);
   });
-  if (ASSETS.avatarNpc && ASSETS.avatarNpc.arianna) { const d = document.createElement('div'); d.className = 'mpg npc'; d.innerHTML = '<img src="' + ASSETS.avatarNpc.arianna + '" alt="">Arianna<span>Caposala</span>'; box.appendChild(d); }
 }
 function costruisciScelta() {
   const box = $('pgs'); box.innerHTML = '';
