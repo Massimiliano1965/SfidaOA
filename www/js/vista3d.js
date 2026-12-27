@@ -562,6 +562,13 @@ function disegnaTre() {
     if (tn && T3.npc.material.map !== tn) { T3.npc.material.map = tn; T3.npc.material.needsUpdate = true; }
     T3.npc.position.set(nx, 0, nz); T3.npcOmbra.position.set(nx, 0.03, nz); T3.npc.visible = T3.npcOmbra.visible = true;
   } else T3.npc.visible = T3.npcOmbra.visible = false;
+  const ari = typeof dovArianna === 'function' ? dovArianna() : null;
+  if (ari) {
+    if (!T3.ari) { T3.ari = nuovoPersonaggio(2.0); T3.ariOmbra = ombra(0.4); }
+    const L = LOC[ari.loc], [ax, az] = w3(ari.loc === 'angP' ? L.rect[0] + L.rect[2] + 4 : L.rect[0] - 4, L.rect[1] + L.rect[3]), ta = texPosa('arianna', ari.pose, ari.loc === 'angP');
+    if (ta && T3.ari.material.map !== ta) { T3.ari.material.map = ta; T3.ari.material.needsUpdate = true; }
+    T3.ari.position.set(ax, 0, az); T3.ariOmbra.position.set(ax, 0.03, az); T3.ari.visible = T3.ariOmbra.visible = true;
+  } else if (T3.ari) T3.ari.visible = T3.ariOmbra.visible = false;
   const nCarr = taskAperti('merce').reduce((n, tk) => n + tk.carrelli.length - tk.fatti - (G.inv.merce && G.inv.merce.t === tk ? 1 : 0), 0)
     + (G.cena && !G.cena.preso && G.min >= 270 ? 1 : 0);
   T3.carrelliAtrio.forEach((c, i) => { c.visible = i < nCarr - (G.cena && !G.cena.preso && G.min >= 270 ? 1 : 0); });

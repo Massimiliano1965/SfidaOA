@@ -14,6 +14,12 @@
      "titolo": "Arianna, la caposala",
      "testo": "Nel Master Arianna ti dà la richiesta degli stupefacenti e riceve stupefacenti e farmaci della farmacia: la trovi accanto all'angolare.",
      "dove": "Master"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Arianna ti chiama",
+     "testo": "Nei turni del mattino più difficili Arianna telefona: documenti urgenti da prendere da lei e portare in un altro reparto. La trovi anche nel menu e nella vista 3D.",
+     "dove": "Livelli 4 e 5"
     }
    ]
   },

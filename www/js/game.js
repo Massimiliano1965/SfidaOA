@@ -210,6 +210,8 @@ function dovArianna() {
   if (!G || G.viaggio) return null;
   const st = taskAperti('rep').find(t => t.poi === 'Stupefacenti' && (t.fase === 0 || t.fase === 2));
   if (st) return { loc: st.fase === 0 ? st.da : st.a, pose: st.fase === 0 ? 'cartellina' : 'tende' };
+  const doc = taskAperti('rep').find(t => t.chiama === 'arianna' && t.fase === 0);
+  if (doc) return { loc: doc.da, pose: 'cartellina' };
   const fa = taskAperti('rep').find(t => t.verso === 'ritira' && t.cosa === 'Farmaco' && t.fase === 2);
   if (fa) return { loc: fa.a, pose: 'tende' };
   return null;
@@ -250,6 +252,8 @@ const EV = {
   merenda: () => nuovoTask({ tipo: 'te', titolo: 'Merenda: tè, caffè, camomilla', dove: 'tis', servite: new Set(), scad: 125, avviso: 'Ore 16:00: merenda' }),
   caffe: () => { G.gentile.push({ tipo: 'caffe', loc: 'tis', fino: 180, fatto: false }); },
   biancExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: G.min + 35, avviso: c.nome + ' chiede biancheria' }); },
+  arianna: () => { const [rep, piano] = rnd([['Torre 2', 'Piano 1'], ['Cardiologia', 'Piano 2'], ['Direzione sanitaria', 'Piano 0'], ['Radiologia', 'Piano -1']]);
+    nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Documenti', rep, piano, da: 'angG', chiama: 'arianna', titolo: 'Documenti di Arianna', dove: 'angG', fase: 0, scad: G.min + 45, avviso: 'Arianna: porta subito questi documenti in ' + rep, urg: true }); },
   cardiologia: () => nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Farmaco', rep: 'Cardiologia', piano: 'Piano 2', titolo: 'Farmaco in Cardiologia', dove: 'angG', fase: 0, scad: 225, avviso: 'Farmaco da portare in Cardiologia' }),
   // pomeriggio: si va a ritirare la cartella al CAD (centro diabetici) e la si porta all'angolare
   cad: () => { const l = rnd(lettiOcc()), ang = cameraDelLetto(l).lato === 'P' ? 'angP' : 'angG'; nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Cartella', rep: 'CAD', piano: 'Centro diabetici', letto: l, a: ang, titolo: 'Cartella dal CAD', dove: 'atrio', fase: 0, scad: 130, avviso: 'Cartella letto ' + l + ' pronta al CAD' }); },
@@ -288,8 +292,8 @@ function livello3(extra) {
     [135, 'diete'], [165, 'prelievo', ['angP', 'Anatomia patologica']], [180, 'atlArriva'], [195, 'posta'], [215, 'biancExtra'], [240, 'parte'], [262, 'pranzo'], [330, 'ritiroVassoi']].concat(extra || []);
   return ev.sort((a, b) => a[0] - b[0]).map(([t, nome, arg]) => ({ t, nome, arg }));
 }
-function livello4() { return livello3([[80, 'atlArriva'], [90, 'cartelle4'], [150, 'farmDimissioni'], [225, 'centroStampa']]); }
-function livello5() { return livello3([[80, 'atlArriva'], [90, 'cartelle4'], [110, 'stupefacenti'], [150, 'farmDimissioni'], [170, 'acqua'], [225, 'centroStampa']]); }
+function livello4() { return livello3([[80, 'atlArriva'], [90, 'cartelle4'], [150, 'farmDimissioni'], [205, 'arianna'], [225, 'centroStampa']]); }
+function livello5() { return livello3([[80, 'atlArriva'], [90, 'cartelle4'], [110, 'stupefacenti'], [150, 'farmDimissioni'], [170, 'acqua'], [205, 'arianna'], [225, 'centroStampa']]); }
 function livello2() {
   return [[0, 'lenzuola'], [10, 'carrelliBianc'], [25, 'cad'], [40, 'farmOMag'], [60, 'parte'], [75, 'prelievo', ['angP', 'MICRO']], [90, 'merenda'], [120, 'caffe'],
     [140, 'biancExtra'], [160, 'ritiroFarmaco'], [180, 'cardiologia'], [205, 'monoExtra'], [215, 'atlArriva'], [230, 'prelievo', ['angG', 'LAB']], [262, 'cena'], [330, 'sparecchio']]
@@ -383,7 +387,7 @@ function azioniTutte(id) {
       if (t.fase === 2 && id === t.a) A.push({ l: t.cosa === 'Acqua' ? 'Sistema le 32 bottiglie' : t.cosa === 'Farmaco' ? 'Consegna i farmaci ad Arianna' : 'Lascia ' + t.cosa.toLowerCase(), f: () => { inv.farmaco = null; chiudiTask(t, 0); Suono.play('consegna'); FB.say(t.cosa + ' lasciat' + (/^(Cartella|Acqua)$/.test(t.cosa) ? 'a' : 'o') + ' in ' + LOC[t.a].nome.toLowerCase(), t.a); } });
       return;
     }
-    if (t.fase === 0 && id === (t.da || 'angG')) A.push({ l: t.poi === 'Stupefacenti' ? 'Prendi la richiesta da Arianna' : 'Prendi ' + (t.cosa || 'Farmaco').toLowerCase(), f: () => { t.fase = 1; t.dove = 'atrio'; inv.farmaco = t; Suono.play('presa'); FB.say('Ora all\'ascensore', 'atrio'); } });
+    if (t.fase === 0 && id === (t.da || 'angG')) A.push({ l: t.poi === 'Stupefacenti' ? 'Prendi la richiesta da Arianna' : t.chiama === 'arianna' ? 'Prendi i documenti da Arianna' : 'Prendi ' + (t.cosa || 'Farmaco').toLowerCase(), f: () => { t.fase = 1; t.dove = 'atrio'; inv.farmaco = t; Suono.play('presa'); FB.say('Ora all\'ascensore', 'atrio'); } });
     if (t.fase === 1 && id === 'atrio') A.push({ l: 'Porta in ' + (t.rep || 'Cardiologia'), f: () => partiViaggio(t) });
   });
   if (G.cena) {
@@ -658,7 +662,7 @@ function tick(now) {
   aggiornaBolle();
 }
 // Telefono: squilla finché non rispondi; l'ATL in arrivo suona finché non la liberi
-const CHIAMATA = ['prelievo', 'cardiologia', 'cadPorta', 'cartelle4'];
+const CHIAMATA = ['prelievo', 'cardiologia', 'cadPorta', 'cartelle4', 'arianna'];
 let ultimoSquillo = 0, ultimoAtl = 0;
 const ATTESA_PASTO = ['prelievo', 'atl', 'rep'];
 function inPasto() { return !!(G && G.cena && G.cena.preso && taskAperti('cena').length); }
@@ -668,6 +672,7 @@ function suoniContinui() {
   if (taskAperti('atl').some(t => t.fase === 0) && ora - ultimoAtl > 1700) { ultimoAtl = ora; Suono.play('atlArriva'); }
 }
 function chiChiama(c) {
+  if (c.nome === 'arianna') return 'Arianna, caposala';
   const a = c.arg && c.arg[0];
   return a && LOC[a] ? LOC[a].nome : 'Angolare';
 }
@@ -1314,6 +1319,7 @@ function costruisciMenuPg() {
     b.onclick = () => { if (prefs.pg === k) return; prefs.pg = k; salvaPrefs(); Suono.sblocca(); Suono.play('tocco'); costruisciMenuPg(); };
     box.appendChild(b);
   });
+  if (ASSETS.avatarNpc && ASSETS.avatarNpc.arianna) { const d = document.createElement('div'); d.className = 'mpg npc'; d.innerHTML = '<img src="' + ASSETS.avatarNpc.arianna + '" alt="">Arianna<span>Caposala</span>'; box.appendChild(d); }
 }
 function costruisciScelta() {
   const box = $('pgs'); box.innerHTML = '';
