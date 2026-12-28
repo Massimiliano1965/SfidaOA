@@ -141,7 +141,7 @@ const LOC = {}, CAMERE = [];
 function addLoc(id, o) { LOC[id] = Object.assign({ id }, o); return LOC[id]; }
 function addCam(b1, o) { o.nome = 'Camera ' + b1 + '-' + (b1 + 1); o.corto = b1 + '-' + (b1 + 1); o.letti = [b1, b1 + 1]; o.camera = true; CAMERE.push(addLoc('c' + b1, o)); }
 for (let k = 1; k <= 6; k++) { const y = 430 - (k - 0.5) * 50; addCam(2 * k - 1, { rect: [8, y - 23, 42, 46], s: 108 + (460 - y), door: [54, y], lato: 'G' }); }
-for (let j = 0; j < 12; j++) { const x = 64 + (j + 0.5) * (232 / 12), b1 = 13 + 2 * j; addCam(b1, { rect: [x - 9, 34, 18, 58], s: 456 + (x - 72), door: [x, 98], lato: b1 <= 24 ? 'G' : 'P' }); }
+for (let j = 0; j < 12; j++) { const x = 64 + (j + 0.5) * (232 / 12), b1 = 13 + 2 * j; addCam(b1, { rect: [x - 9, 34, 18, 58], s: 456 + (x - 72), door: [x, 98], lato: b1 <= 25 ? 'G' : 'P' }); }
 for (let m = 0; m < 6; m++) { const y = 155 + m * 50; addCam(37 + 2 * m, { rect: [310, y - 23, 42, 46], s: 672 + (y - 112), door: [306, y], lato: 'P' }); }
 CAMERE.sort((a, b) => a.letti[0] - b.letti[0]);
 addLoc('angG', { nome: 'Angolare gastro', corto: 'Ang. gastro', rect: [86, 124, 54, 38], s: 498, door: [114, 128] });
@@ -1646,7 +1646,7 @@ function sceltaCamera(lista, toccata) {
   scLista = lista; if (!giaAperto) scScelta = null;
   box.innerHTML = '<div class="scTesta"><div class="scT">Tutte le Camere</div><button class="scX">✕</button></div>';
   box.querySelector('.scX').onclick = ev => { ev.stopPropagation(); chiudiSceltaCamera(); };
-  // fila in alto 13-36, a sinistra 1-12 (1-2 in alto), a destra 37-48 (37-38 in alto)
+  // come in reparto: dalla lobby 1-2 in basso a sinistra, sali fino a 11-12, angolo 13, in alto fino alla 36, a destra 37-48 fino in fondo
   const [[, alto], [, sx], [, dx]] = gruppiCamere(), g = document.createElement('div'); g.className = 'scMappa'; box.appendChild(g);
   const bottone = (L, r, c) => {
     const b = document.createElement('button'); b.className = 'scB'; b.dataset.id = L.id; b.style.gridRow = r; b.style.gridColumn = c;
@@ -1659,7 +1659,7 @@ function sceltaCamera(lista, toccata) {
     g.appendChild(b);
   };
   alto.forEach((L, i) => bottone(L, 1 + Math.floor(i / 6), 1 + i % 6));
-  sx.forEach((L, i) => bottone(L, 3 + i, 1));   // 1-2 in alto
+  sx.slice().reverse().forEach((L, i) => bottone(L, 3 + i, 1));   // 11-12 in alto, 1-2 in basso vicino alla lobby
   dx.forEach((L, i) => bottone(L, 3 + i, 6));
   const info = document.createElement('div'); info.className = 'scInfo'; info.id = 'scInfo'; info.style.cssText = 'grid-row:3/9;grid-column:2/6';
   info.innerHTML = '<span>Tocca: vai alla camera</span><span>Tieni premuto: cosa serve</span>'; g.appendChild(info);

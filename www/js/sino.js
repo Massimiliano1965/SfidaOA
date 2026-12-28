@@ -82,7 +82,7 @@ const Sino = (() => {
     g.fillStyle = '#1b4556'; g.fillRect(0, fy, W, H - fy);
     g.fillStyle = '#0e2c38'; g.fillRect(0, fy - 70, W, 5);
     const dx = W * 0.62, dw = 96, dh = H - 70;
-    g.fillStyle = letto ? (letto <= 24 ? '#2f6f8f' : '#5c4f9e') : '#4b3b3b'; g.fillRect(dx, fy - dh, dw, dh);
+    g.fillStyle = letto ? (letto <= 26 ? '#2f6f8f' : '#5c4f9e') : '#4b3b3b'; g.fillRect(dx, fy - dh, dw, dh);
     g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(dx + 14, fy - dh + 18, dw - 28, 48);
     g.fillStyle = '#e8f1f4'; g.beginPath(); g.arc(dx + dw - 14, fy - dh / 2, 4, 0, 7); g.fill();
     const lab = letto ? (letto % 2 ? letto + '-' + (letto + 1) : (letto - 1) + '-' + letto) : 'Reparto';
