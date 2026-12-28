@@ -1644,22 +1644,25 @@ function gruppiCamere() {
 function sceltaCamera(lista, toccata) {
   const box = $('sceltaCam'), giaAperto = box.style.display === 'flex';
   scLista = lista; if (!giaAperto) scScelta = null;
-  box.innerHTML = '<div class="scTesta"><div class="scT">Tutte le Camere</div><button class="scX">✕</button></div><div class="scInfo" id="scInfo">Tocca per andarci · Tieni premuto per sapere cosa serve</div>';
+  box.innerHTML = '<div class="scTesta"><div class="scT">Tutte le Camere</div><button class="scX">✕</button></div>';
   box.querySelector('.scX').onclick = ev => { ev.stopPropagation(); chiudiSceltaCamera(); };
-  gruppiCamere().forEach(([nome, cam]) => {
-    const tit = document.createElement('div'); tit.className = 'scSez'; tit.textContent = nome; box.appendChild(tit);
-    const g = document.createElement('div'); g.className = 'scGriglia'; box.appendChild(g);
-    cam.forEach(L => {
-      const b = document.createElement('button'); b.className = 'scB'; b.dataset.id = L.id;
-      b.innerHTML = '<b>' + Math.max(...L.letti) + '</b><b>' + Math.min(...L.letti) + '</b>';
-      let tLungo = 0, lungo = false;
-      b.addEventListener('pointerdown', () => { lungo = false; clearTimeout(tLungo); tLungo = setTimeout(() => { lungo = true; infoCamera(L.id); }, 450); });
-      ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => b.addEventListener(e, () => clearTimeout(tLungo)));
-      b.addEventListener('contextmenu', e => e.preventDefault());
-      b.onclick = ev => { ev.stopPropagation(); if (lungo) { lungo = false; return; } scScelta = L.id; Suono.play('tocco'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(12); vaiA(L.id); aggiornaSceltaCamera(); };
-      g.appendChild(b);
-    });
-  });
+  // disposte come sulla mappa: fila in alto 13-36, a sinistra 1-12 (11-12 in alto), a destra 37-48
+  const [[, alto], [, sx], [, dx]] = gruppiCamere(), g = document.createElement('div'); g.className = 'scMappa'; box.appendChild(g);
+  const bottone = (L, r, c) => {
+    const b = document.createElement('button'); b.className = 'scB'; b.dataset.id = L.id; b.style.gridRow = r; b.style.gridColumn = c;
+    b.innerHTML = '<b>' + Math.max(...L.letti) + '</b><b>' + Math.min(...L.letti) + '</b>';
+    let tLungo = 0, lungo = false;
+    b.addEventListener('pointerdown', () => { lungo = false; clearTimeout(tLungo); tLungo = setTimeout(() => { lungo = true; infoCamera(L.id); }, 450); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => b.addEventListener(e, () => clearTimeout(tLungo)));
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.onclick = ev => { ev.stopPropagation(); if (lungo) { lungo = false; return; } scScelta = L.id; Suono.play('tocco'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(12); vaiA(L.id); aggiornaSceltaCamera(); };
+    g.appendChild(b);
+  };
+  alto.forEach((L, i) => bottone(L, 1 + Math.floor(i / 6), 1 + i % 6));
+  sx.slice().reverse().forEach((L, i) => bottone(L, 3 + i, 1));
+  dx.forEach((L, i) => bottone(L, 3 + i, 6));
+  const info = document.createElement('div'); info.className = 'scInfo'; info.id = 'scInfo'; info.style.cssText = 'grid-row:3/9;grid-column:2/6';
+  info.innerHTML = '<span>Tocca: vai alla camera</span><span>Tieni premuto: cosa serve</span>'; g.appendChild(info);
   box.style.display = 'flex'; if (!giaAperto) Suono.play('tocco');
   aggiornaSceltaCamera();
   clearInterval(scTimer); scTimer = setInterval(() => { if (box.style.display !== 'flex' || !G) { clearInterval(scTimer); return; } aggiornaSceltaCamera(); }, 600);
@@ -1681,7 +1684,7 @@ function cosaServe(id) {
 }
 function infoCamera(id) {
   const el = $('scInfo'); if (!el) return; const L = LOC[id];
-  el.innerHTML = '<b>' + L.corto + '</b> · ' + cosaServe(id); el.classList.add('on');
+  el.innerHTML = '<b>' + L.corto + '</b><span>' + cosaServe(id) + '</span>'; el.classList.add('on');
   if (prefs.vibra && navigator.vibrate) navigator.vibrate(30); Suono.play('tocco');
 }
 function aggiornaSceltaCamera() {

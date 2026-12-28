@@ -1,6 +1,17 @@
 {
  "versioni": [
   {
+   "build": 53,
+   "voci": [
+    {
+     "tipo": "miglioramento",
+     "titolo": "Camere come sulla mappa",
+     "testo": "Nel riquadro di tutte le camere ognuna sta al suo posto, come in reparto: 13-36 in alto, 1-12 a sinistra, 37-48 a destra.",
+     "dove": "Vista Mappa e 3D"
+    }
+   ]
+  },
+  {
    "build": 51,
    "voci": [
     {
