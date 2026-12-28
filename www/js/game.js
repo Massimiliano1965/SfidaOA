@@ -261,14 +261,14 @@ const EV = {
   prelievo: a => prelievo(a[0], a[1], a[2]),
   merenda: () => nuovoTask({ tipo: 'te', titolo: 'Merenda: tè, caffè, camomilla', dove: 'tis', servite: new Set(), scad: 125, avviso: 'Ore 16:00: merenda' }),
   caffe: () => { G.gentile.push({ tipo: 'caffe', loc: 'tis', fino: 180, fatto: false }); },
-  biancExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: G.min + 35, mod: modulo(c.letti[0]), avviso: MOD_NOMI[modulo(c.letti[0])][1] + ', OSS ' + modulo(c.letti[0]) + ': biancheria in ' + c.corto }); },
+  biancExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: G.min + 35, mod: modulo(c.letti[0]), avviso: MOD_NOMI[modulo(c.letti[0])][1] + ' (OSS ' + modulo(c.letti[0]) + ') ti chiede: biancheria in ' + c.corto }); },
   arianna: () => { const [rep, piano] = rnd([['Torre 2', 'Piano 1'], ['Cardiologia', 'Piano 2'], ['Direzione sanitaria', 'Piano 0'], ['Radiologia', 'Piano -1']]);
     nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Documenti', rep, piano, da: 'angG', chiama: 'arianna', titolo: 'Documenti di Arianna', dove: 'angG', fase: 0, scad: G.min + 45, avviso: 'Arianna: porta subito questi documenti in ' + rep, urg: true }); },
   cardiologia: () => nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Farmaco', rep: 'Cardiologia', piano: 'Piano 2', titolo: 'Farmaco in Cardiologia', dove: 'angG', fase: 0, scad: 225, avviso: 'Farmaco da portare in Cardiologia' }),
   // pomeriggio: si va a ritirare la cartella al CAD (centro diabetici) e la si porta all'angolare
   cad: () => { const l = rnd(lettiOcc()), ang = cameraDelLetto(l).lato === 'P' ? 'angP' : 'angG'; nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Cartella', rep: 'CAD', piano: 'Centro diabetici', letto: l, a: ang, titolo: 'Cartella dal CAD', dove: 'atrio', fase: 0, scad: 130, avviso: 'Cartella letto ' + l + ' pronta al CAD' }); },
   ritiroFarmaco: () => nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Farmaco', rep: 'Medicina Interna', piano: 'Piano 5', a: rnd(['angG', 'angP']), titolo: 'Farmaco da Medicina Interna', dove: 'atrio', fase: 0, scad: 245, avviso: 'Farmaco da ritirare in Medicina Interna' }),
-  monoExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'mono', titolo: 'Monouso extra', dove: 'mono', targets: new Set([c.id]), tot: 1, scad: G.min + 35, mod: modulo(c.letti[0]), avviso: MOD_NOMI[modulo(c.letti[0])][1] + ', OSS ' + modulo(c.letti[0]) + ': monouso in ' + c.corto }); },
+  monoExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'mono', titolo: 'Monouso extra', dove: 'mono', targets: new Set([c.id]), tot: 1, scad: G.min + 35, mod: modulo(c.letti[0]), avviso: MOD_NOMI[modulo(c.letti[0])][1] + ' (OSS ' + modulo(c.letti[0]) + ') ti chiede: monouso in ' + c.corto }); },
   cena: () => avviaCena(),
   sparecchio: () => nuovoTask({ tipo: 'spar', titolo: 'Tè e sparecchio', dove: 'atrio', ritirate: new Set(), scad: 360, avviso: 'Ore 20:00: tè e sparecchio' }),
   rientroVisita: letto => nuovoTask({ tipo: 'parte', titolo: 'Vassoio da parte', dove: 'tis', letto, scad: G.min + 25, avviso: 'Letto ' + letto + ' rientrato dalla visita' }),
