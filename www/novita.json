@@ -8,6 +8,12 @@
      "titolo": "Camere come in Reparto",
      "testo": "Il riquadro delle camere segue il reparto: 1-2 in basso vicino alla lobby, poi su fino alla 12, in alto dalla 13 alla 36, a destra fino alla 48. La camera 25-26 ora è di gastro.",
      "dove": "Vista Mappa e 3D"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "Magazzini al Posto Giusto",
+     "testo": "Biancheria a sinistra della lobby, monouso a destra.",
+     "dove": "Mappa e 3D"
     }
    ]
   },

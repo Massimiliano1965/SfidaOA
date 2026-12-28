@@ -147,8 +147,8 @@ CAMERE.sort((a, b) => a.letti[0] - b.letti[0]);
 addLoc('angG', { nome: 'Angolare gastro', corto: 'Ang. gastro', rect: [86, 124, 54, 38], s: 498, door: [114, 128] });
 addLoc('tis', { nome: 'Tisaneria', corto: 'Tisaneria', rect: [146, 124, 68, 38], s: 564, door: [180, 128] });
 addLoc('angP', { nome: 'Angolare pneumo', corto: 'Ang. pneumo', rect: [220, 124, 54, 38], s: 630, door: [246, 128] });
-addLoc('mono', { nome: 'Magazzino monouso', corto: 'Monouso', rect: [6, 440, 52, 50], s: 108, door: [62, 472] });
-addLoc('bian', { nome: 'Magazzino biancheria', corto: 'Biancheria', rect: [302, 440, 52, 50], s: 1020, door: [298, 472] });
+addLoc('bian', { nome: 'Magazzino biancheria', corto: 'Biancheria', rect: [6, 440, 52, 50], s: 108, door: [62, 472] });    // a sinistra della lobby, con i pannolini
+addLoc('mono', { nome: 'Magazzino monouso', corto: 'Monouso', rect: [302, 440, 52, 50], s: 1020, door: [298, 472] });   // a destra della lobby
 addLoc('atrio', { nome: 'Atrio e ascensori', corto: 'Atrio', rect: [124, 470, 112, 46], s: 0, door: [208, 488] });
 addLoc('atl', { nome: 'ATL', corto: 'ATL', rect: [116, 524, 58, 30], s: 0, door: [146, 522] });
 addLoc('pc', { nome: 'Computer', corto: 'Computer', rect: [186, 524, 58, 30], s: 0, door: [214, 522] });
