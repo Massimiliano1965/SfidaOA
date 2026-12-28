@@ -208,6 +208,7 @@ function nuovaPartita(liv) {
 // Arianna, la caposala: dà la richiesta degli stupefacenti e riceve stupefacenti e farmaci della farmacia
 function dovArianna() {
   if (!G || G.viaggio) return null;
+  if (G.ariGiro) return { pos: G.ariGiro.pos, pose: 'spinge_carrello' };   // indica il carrello
   const st = taskAperti('rep').find(t => t.poi === 'Stupefacenti' && (t.fase === 0 || t.fase === 2));
   if (st) return { loc: st.fase === 0 ? st.da : st.a, pose: st.fase === 0 ? 'cartellina' : 'tende' };
   const doc = taskAperti('rep').find(t => t.chiama === 'arianna' && t.fase === 0);
@@ -352,7 +353,7 @@ function azioniTutte(id) {
   });
   // carrello merenda/colazione o vassoi: lo lasci in corridoio dove sei e lo riprendi dopo
   if ((inv.carrello === 'te' || inv.carrello === 'spar') && !G.parcheggio) A.push({ l: 'Lascia qui il carrello', alt: true, f: () => {
-    G.parcheggio = { c: inv.carrello, loc: id, pos: G.p.pos.slice() }; inv.carrello = null; Suono.play('presa');
+    G.parcheggio = { c: inv.carrello, loc: id, pos: G.p.pos.slice(), dal: G.min }; inv.carrello = null; Suono.play('presa');
     FB.say('Carrello lasciato davanti a ' + LOC[id].nome.toLowerCase(), id);
   } });
   if (G.parcheggio && G.parcheggio.loc === id && !inv.carrello) A.push({ l: 'Riprendi il carrello', f: () => { inv.carrello = G.parcheggio.c; G.parcheggio = null; Suono.play('presa'); } });
@@ -702,6 +703,12 @@ function passo(dt) {
     else EV[e.nome](e.arg);
   }
   suoniContinui();
+  // Arianna passa e vede un carrello lasciato in corridoio da più di 15 minuti (non durante i pasti)
+  if (G.parcheggio && !G.parcheggio.visto && !inPasto() && G.min - (G.parcheggio.dal || G.min) > 15) {
+    G.parcheggio.visto = true; G.ariGiro = { pos: G.parcheggio.pos.slice(), fino: G.min + 6 };
+    FB.say('Arianna: quel carrello non può restare in corridoio!', G.parcheggio.loc); Suono.play('tocco');
+  }
+  if (G.ariGiro && G.min > G.ariGiro.fino) G.ariGiro = null;
   // pranzo/cena col carrello aperto (cuffia e grembiule): niente uscite dal reparto; esami e consegne fuori aspettano senza penalità
   if (inPasto()) {
     G.tasks.forEach(t => { if (t.stato === 'attivo' && ATTESA_PASTO.includes(t.tipo)) { t.scad += dm; t.inAttesa = true; } });
@@ -854,7 +861,9 @@ function disegna() {
   G.gentile.forEach(g => { if (!g.fatto && G.min <= g.fino) { const L = LOC[g.loc]; tazza(L.rect[0] + L.rect[2] - 6, L.rect[1] + 6); } });
   // npc
   if (G.npc) sprite(G.npc.who, G.npc.pose, 112, 480, 38, false);
-  const ari = dovArianna(); if (ari) { const L = LOC[ari.loc]; sprite('arianna', ari.pose, ari.loc === 'angP' ? L.rect[0] + L.rect[2] + 2 : L.rect[0] - 2, L.rect[1] + L.rect[3] - 2, 38, ari.loc === 'angP'); }
+  const ari = dovArianna();
+  if (ari && ari.pos) sprite('arianna', ari.pose, ari.pos[0] - 24, ari.pos[1] + 4, 38, false);
+  else if (ari) { const L = LOC[ari.loc]; sprite('arianna', ari.pose, ari.loc === 'angP' ? L.rect[0] + L.rect[2] + 2 : L.rect[0] - 2, L.rect[1] + L.rect[3] - 2, 38, ari.loc === 'angP'); }
   // giocatore
   if (!G.viaggio) { const [pose, flip, bob] = posaGiocatore(); sprite(prefs.pg, pose, G.p.pos[0], G.p.pos[1] + bob, 44, flip); }
   const lu = luceDelGiorno();
@@ -1255,6 +1264,11 @@ function fineTurno() {
     st.n++; st.best = Math.max(st.best || 0, G.punti); st.km += k; if (incompleti === 0 && G.errori === 0 && G.ritardi === 0) st.puliti++;
   }
   salvaPrefs();
+  if (ASSETS.ari) {
+    const [img, frase] = stelle === 3 ? ['applaude', 'Ottimo turno, grazie!'] : stelle === 2 ? ['pollice', 'Buon lavoro, grazie!']
+      : ['fianchi', G.ritardi > 0 ? 'Oggi qualche ritardo: domani andrà meglio.' : incompleti > 0 ? 'Qualcosa è rimasto da fare: domani andrà meglio.' : 'Troppi errori oggi: domani più attenzione.'];
+    $('fAri').innerHTML = '<img src="' + ASSETS.ari[img] + '" alt=""><div><b>Arianna</b><span>' + frase + '</span></div>';
+  }
   $('fTit').textContent = G.allena ? 'Fine allenamento' : stelle === 3 ? 'Turno perfetto!' : 'Fine turno · ' + fmtOra(360);
   $('fClass').style.display = G.allena ? 'none' : ''; $('fAllena').style.display = G.allena ? '' : 'none';
   $('fStelle').textContent = '★'.repeat(stelle) + '☆'.repeat(3 - stelle);

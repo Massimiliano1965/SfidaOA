@@ -1,6 +1,17 @@
 {
  "versioni": [
   {
+   "build": 51,
+   "voci": [
+    {
+     "tipo": "novita",
+     "titolo": "Arianna in reparto",
+     "testo": "Se lasci un carrello in corridoio per più di un quarto d'ora, Arianna passa e te lo fa notare. A fine turno ti dice com'è andata, e nella Sfida Colazione ti consegna il foglio del giorno.",
+     "dove": "Turno e Sfida Colazione"
+    }
+   ]
+  },
+  {
    "build": 49,
    "voci": [
     {

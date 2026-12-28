@@ -565,7 +565,7 @@ function disegnaTre() {
   const ari = typeof dovArianna === 'function' ? dovArianna() : null;
   if (ari) {
     if (!T3.ari) { T3.ari = nuovoPersonaggio(2.0); T3.ariOmbra = ombra(0.4); }
-    const L = LOC[ari.loc], [ax, az] = w3(ari.loc === 'angP' ? L.rect[0] + L.rect[2] + 4 : L.rect[0] - 4, L.rect[1] + L.rect[3]), ta = texPosa('arianna', ari.pose, ari.loc === 'angP');
+    const L = LOC[ari.loc], [ax, az] = ari.pos ? w3(ari.pos[0] - 18, ari.pos[1]) : w3(ari.loc === 'angP' ? L.rect[0] + L.rect[2] + 4 : L.rect[0] - 4, L.rect[1] + L.rect[3]), ta = texPosa('arianna', ari.pose, ari.loc === 'angP');
     if (ta && T3.ari.material.map !== ta) { T3.ari.material.map = ta; T3.ari.material.needsUpdate = true; }
     T3.ari.position.set(ax, 0, az); T3.ariOmbra.position.set(ax, 0.03, az); T3.ari.visible = T3.ariOmbra.visible = true;
   } else if (T3.ari) T3.ari.visible = T3.ariOmbra.visible = false;

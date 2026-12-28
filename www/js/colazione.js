@@ -80,8 +80,9 @@ const Colaz = (() => {
     const dis = S.letti.filter(b => b.dis).map(b => b.n); if (dis.length) h += '<div><b>Disfagici:</b> ' + dis.join(', ') + '</div>';
     h += '<div class="mut">Oggi è ' + gg(oggi) + ' · Giorno ' + (S.pari ? 'pari: parti dal letto ' + S.L.letti : 'dispari: parti dal letto 1') + '</div></div>';
     S.lista = h; $('czElenco').innerHTML = h;
-    disegnaGriglia();
+    ariFoglio(); disegnaGriglia();
   }
+  function ariFoglio() { const el = $('czAri'); if (el && ASSETS.ari) el.innerHTML = '<img src="' + ASSETS.ari.foglio + '" alt=""><div><b>Arianna</b><span>Ecco il foglio di oggi: segna digiuni e diabetici' + (S.L.dis ? ' e disfagici' : '') + '.</span></div>'; }
   function disegnaGriglia() {
     const g = $('czGriglia'); g.innerHTML = '';
     S.letti.forEach(b => {
