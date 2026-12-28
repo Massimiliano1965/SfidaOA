@@ -147,7 +147,7 @@ CAMERE.sort((a, b) => a.letti[0] - b.letti[0]);
 addLoc('angG', { nome: 'Angolare gastro', corto: 'Ang. gastro', rect: [86, 124, 54, 38], s: 498, door: [114, 128] });
 addLoc('tis', { nome: 'Tisaneria', corto: 'Tisaneria', rect: [146, 124, 68, 38], s: 564, door: [180, 128] });
 addLoc('angP', { nome: 'Angolare pneumo', corto: 'Ang. pneumo', rect: [220, 124, 54, 38], s: 630, door: [246, 128] });
-addLoc('bian', { nome: 'Magazzino biancheria', corto: 'Biancheria', rect: [6, 440, 52, 50], s: 108, door: [62, 472] });    // a sinistra della lobby, con i pannolini
+addLoc('bian', { nome: 'Magazzino biancheria e pannolini', corto: 'Biancheria', rect: [6, 440, 52, 50], s: 108, door: [62, 472] });    // a sinistra della lobby, con i pannolini
 addLoc('mono', { nome: 'Magazzino monouso', corto: 'Monouso', rect: [302, 440, 52, 50], s: 1020, door: [298, 472] });   // a destra della lobby
 addLoc('atrio', { nome: 'Atrio e ascensori', corto: 'Atrio', rect: [124, 470, 112, 46], s: 0, door: [208, 488] });
 addLoc('atl', { nome: 'ATL', corto: 'ATL', rect: [116, 524, 58, 30], s: 0, door: [146, 522] });
@@ -240,7 +240,7 @@ function chiudiTask(t, bonus) {
   segnaUI();
   return inTempo;
 }
-function errore(testo, loc) { G.errori++; G.punti -= 50; Suono.play('errore'); FB.say(testo, loc, { urg: true }); }
+function errore(testo, loc) { (G.errTesti = G.errTesti || []).push(testo); G.errori++; G.punti -= 50; Suono.play('errore'); FB.say(testo, loc, { urg: true }); }
 
 /* ===== Livello 1: Turno pomeridiano 14:30–20:30 ===== */
 // Eventi del turno come dati (così il turno si può salvare e riprendere)
@@ -710,7 +710,7 @@ function passo(dt) {
   // Arianna passa e vede un carrello lasciato in corridoio da più di 15 minuti (non durante i pasti)
   if (G.parcheggio && !G.parcheggio.visto && !inPasto() && G.min - (G.parcheggio.dal || G.min) > 15) {
     G.parcheggio.visto = true; G.ariGiro = { pos: G.parcheggio.pos.slice(), fino: G.min + 6 };
-    FB.say('Arianna: quel carrello non può restare in corridoio!', G.parcheggio.loc); Suono.play('tocco');
+    G.ariRichiami = (G.ariRichiami || 0) + 1; FB.say('Arianna: quel carrello non può restare in corridoio!', G.parcheggio.loc); Suono.play('tocco');
   }
   if (G.ariGiro && G.min > G.ariGiro.fino) G.ariGiro = null;
   // pranzo/cena col carrello aperto (cuffia e grembiule): niente uscite dal reparto; esami e consegne fuori aspettano senza penalità
@@ -719,7 +719,7 @@ function passo(dt) {
     (G.chiamate || []).forEach(c => { c.dal += dm; });
   } else G.tasks.forEach(t => { t.inAttesa = false; });
   // ritardi
-  if (!G.allena) G.tasks.forEach(t => { if (t.stato === 'attivo' && G.min > t.scad) { t.stato = 'ritardo'; G.ritardi++; G.punti -= 20; FB.say('In ritardo: ' + t.titolo, t.dove, { urg: true }); Vibra.go('rit' + t.id, [300, 120, 300]); segnaUI(); } });
+  if (!G.allena) G.tasks.forEach(t => { if (t.stato === 'attivo' && G.min > t.scad) { t.stato = 'ritardo'; (G.ritTitoli = G.ritTitoli || []).push(t.titolo); G.ritardi++; G.punti -= 20; FB.say('In ritardo: ' + t.titolo, t.dove, { urg: true }); Vibra.go('rit' + t.id, [300, 120, 300]); segnaUI(); } });
   // npc
   if (G.npc && G.min > G.npc.fino) { G.npc = null; segnaUI(); }
   // viaggio
@@ -858,7 +858,7 @@ function disegna() {
     cx.fillStyle = '#f2ece6'; cx.font = '700 10px system-ui';
     if (id === 'angG' || id === 'angP') { cx.fillText('Angolare', x + w / 2, y + 13); cx.fillText(id === 'angG' ? 'gastro' : 'pneumo', x + w / 2, y + 26); }
     else if (id === 'atrio') { cx.textAlign = 'left'; cx.fillText('Atrio', x + 8, y + 16); cx.font = '600 9px system-ui'; cx.fillText('Ascensori', x + 8, y + 31); cx.textAlign = 'center'; }
-    else if (id === 'mono' || id === 'bian') { cx.font = '700 9px system-ui'; cx.fillText('Magaz.', x + w / 2, y + 17); cx.fillText(L.corto, x + w / 2, y + 31); }
+    else if (id === 'mono' || id === 'bian') { cx.font = '700 9px system-ui'; if (id === 'bian') { cx.fillText('Biancheria', x + w / 2, y + 17); cx.fillText('Pannolini', x + w / 2, y + 31); } else { cx.fillText('Magaz.', x + w / 2, y + 17); cx.fillText(L.corto, x + w / 2, y + 31); } }
     else cx.fillText(L.corto, x + w / 2, y + h / 2);
   });
   // gentilezza
@@ -1192,7 +1192,7 @@ function salvaTurno() {
     const tid = t => t ? t.id : null, inv = G.inv;
     const dati = {
       v: 1, quando: Date.now(), pg: prefs.pg,
-      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, occ: G.occ, liv: G.liv, inizio: G.inizio, mattino: G.mattino, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi, chiamate: G.chiamate || [], parcheggio: G.parcheggio || null, allena: !!G.allena },
+      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, occ: G.occ, liv: G.liv, inizio: G.inizio, mattino: G.mattino, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi, chiamate: G.chiamate || [], parcheggio: G.parcheggio || null, allena: !!G.allena, errTesti: G.errTesti || [], ritTitoli: G.ritTitoli || [], ariRichiami: G.ariRichiami || 0 },
       p: { loc: G.p.loc, pos: G.p.pos, dir: G.p.dir, libero: !!G.p.libero, verso: G.p.path ? G.p.path.to : null },
       tasks: G.tasks.map(t => { const o = Object.assign({}, t); SET_TASK.forEach(k => { if (t[k] instanceof Set) o[k] = { set: [...t[k]] }; }); return o; }),
       cena: G.cena ? Object.assign({}, G.cena, Object.fromEntries(SET_CENA.map(k => [k, [...G.cena[k]]]))) : null,
@@ -1248,6 +1248,20 @@ function aggiornaRiprendi() {
 }
 
 /* ===== Fine turno ===== */
+// consiglio pratico di Arianna sul turno appena finito (si legge toccandola)
+function consiglioArianna(incompleti, stelle, tantiKm) {
+  const e = (G.errTesti || []).join(' '), r = G.ritTitoli || [];
+  if (/scelta sbagliata|vassoi/i.test(e)) return 'Prima di partire col carrello guarda il foglio variazioni letto per letto: digiuni e dimessi si scartano, chi è in visita va da parte.';
+  if (/Destinazione sbagliata/.test(e)) return 'Al computer leggi bene la richiesta prima di prenotare: LAB, MICRO, SIMT o Anatomia patologica.';
+  if (/va in (gastro|pneumo)/.test(e)) return 'Farmacia e posta: guarda la lettera, G va in gastro e P in pneumo.';
+  if (/disfagic|addensante|solido/i.test(e)) return 'Ai disfagici tutto morbido e con l\'addensante, niente cibo solido.';
+  if (G.ariRichiami) return 'Il carrello non lasciarlo in corridoio più di un quarto d\'ora: riportalo al suo posto prima di fare altro.';
+  if (r.length) return 'Guarda le scadenze nella lista: fai prima quello che scade prima. Oggi in ritardo: ' + [...new Set(r)].slice(0, 2).join(', ') + '.';
+  if (incompleti) return 'Ti è rimasto qualcosa da fare: ogni tanto apri la lista dei compiti e controlla cosa manca.';
+  if (G.errori) return 'Qualche errore oggi: prima di consegnare controlla sempre camera e letto.';
+  if (tantiKm) return 'Hai camminato tanto: prendi biancheria e monouso per tutte le camere in un giro solo, così risparmi strada.';
+  return stelle === 3 ? 'Turno perfetto. Prova il livello dopo, o la Sfida Colazione.' : 'Buon passo: la prossima volta prova a chiudere prima i giri lunghi.';
+}
 function fineTurno() {
   if (G.finito) return; G.finito = true; FB.flushAll(); cancellaTurno();
   const incompleti = taskAperti().length;
@@ -1275,7 +1289,9 @@ function fineTurno() {
   if (ASSETS.ari) {
     const [img, frase] = stelle === 3 ? ['applaude', 'Ottimo turno, grazie!'] : stelle === 2 ? ['pollice', 'Buon lavoro, grazie!']
       : ['fianchi', G.ritardi > 0 ? 'Oggi qualche ritardo: domani andrà meglio.' : incompleti > 0 ? 'Qualcosa è rimasto da fare: domani andrà meglio.' : 'Troppi errori oggi: domani più attenzione.'];
-    $('fAri').innerHTML = '<img src="' + ASSETS.ari[img] + '" alt=""><div><b>Arianna</b><span>' + frase + '</span></div>';
+    const cons = consiglioArianna(incompleti, stelle, k > 13.5 * fk);
+    $('fAri').innerHTML = '<img src="' + ASSETS.ari[img] + '" alt=""><div><b>Arianna</b><span>' + frase + '</span><i class="ariTocca">Toccami per un consiglio</i></div>';
+    $('fAri').onclick = () => { const sp = $('fAri').querySelector('span'), i = $('fAri').querySelector('i'); if (i) { sp.textContent = cons; i.remove(); Suono.play('tocco'); } };
   }
   $('fTit').textContent = G.allena ? 'Fine allenamento' : stelle === 3 ? 'Turno perfetto!' : 'Fine turno · ' + fmtOra(360);
   $('fClass').style.display = G.allena ? 'none' : ''; $('fAllena').style.display = G.allena ? '' : 'none';
@@ -1299,7 +1315,7 @@ function vai(id, sostituisci) {
   if (id === 'menu') { costruisciMenuPg(); pila.length = 1; pila[0] = 'menu'; aggiornaRiprendi(); costruisciViste('visteMenu', true); }
   if (id === 'scelta') costruisciScelta();
   if (id === 'livelli') costruisciLivelli();
-  if (id === 'menu') mostraSfidaIn();
+  if (id === 'menu') { mostraSfidaIn(); menuClassifica(); }
   if (id === 'stat') costruisciStatistiche();
   if (id === 'pose') costruisciPose();
   if (id === 'sino' && typeof Sino !== 'undefined') Sino.apri();
@@ -1404,7 +1420,8 @@ const MEDAGLIE = [
   ['colaz', 'Colazione da Veterano', 'Un giro di colazione senza errori', st => ['cz_facile', 'cz_normale', 'cz_difficile'].some(k => st[k] && st[k].puliti)],
   ['colazd', 'Colazione Difficile', 'Il Difficile senza errori', st => !!(st.cz_difficile && st.cz_difficile.puliti)],
   ['serie', 'Serie da 10', '10 risposte giuste di fila a Vassoio Giusto?', st => !!(st.sino && st.sino.serie >= 10)],
-  ['sino', 'Occhio Esperto', '200 punti a Vassoio Giusto?', st => !!(st.sino && st.sino.best >= 200)]
+  ['sino', 'Occhio Esperto', '200 punti a Vassoio Giusto?', st => !!(st.sino && st.sino.best >= 200)],
+  ['re', 'Primo della Settimana', 'Primo in classifica tra colleghi a fine settimana', st => !!st.vintoSett]
 ];
 function tot(st, c) { let n = 0; for (let i = 1; i <= 5; i++) { const x = st['l' + i]; if (x) n += x[c] || 0; } return n; }
 function controllaMedaglie() {
@@ -1540,7 +1557,7 @@ function salvaRisultato(nome) {
   prefs.nome = nome; salvaPrefs(); Suono.play('giro');
   $('fSalva').disabled = true; $('fSalva').textContent = 'Salvato'; mostraClassifica(G.liv || 1, r);
   // anche nella classifica tra colleghi (se c'è internet)
-  const liv = G.liv || 1;
+  const liv = G.liv || 1; prefs.ultimoCl = liv; salvaPrefs();
   fetch(CL_WEB, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ liv, nome, punti: r.punti, pg: prefs.pg }) })
     .then(x => x.ok ? x.json() : null).catch(() => null)
     .then(d => { if (d && d.lista) { clWeb = { ['web' + liv]: { lista: d.lista }, ['sett' + liv]: { lista: d.sett || [] } }; if (vistaCl !== 'tel') mostraClassifica(liv, r); } else FB.say('Senza internet: salvato solo sul telefono', null); });
@@ -1549,7 +1566,7 @@ function salvaRisultato(nome) {
 /* classifica tra colleghi per Sfida Colazione (6, 7, 8) e Vassoio Giusto? (9) */
 const LIV_WEB = { facile: 6, normale: 7, difficile: 8, sino: 9 };
 function classificaMini(box, chiave, punti) {
-  const liv = LIV_WEB[chiave]; if (!liv || !box) return;
+  const liv = LIV_WEB[chiave]; if (!liv || !box) return; prefs.ultimoCl = liv;
   const nm = (prefs.nome || '').toLowerCase();
   const disegna = d => {
     if (!d) { box.innerHTML = '<div class="mut" style="font-size:14px">Classifica tra colleghi: serve internet</div>'; return; }
@@ -1592,6 +1609,37 @@ function htmlSfida(g, l, punti) {
   return h + '<button class="btn sfBtn" data-sf="' + g + '|' + l + '|' + punti + '">Sfida un Collega</button>';
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-sf]'); if (!b) return; const [g, l, p] = b.dataset.sf.split('|'); Suono.play('tocco'); sfidaCollega(g, l, +p); });
+/* ===== Classifica nel menu: primi 3 della settimana e premio al primo della settimana scorsa ===== */
+const NOMI_CL = [, 'Pomeriggio Tranquillo', 'Pomeriggio Pieno', 'Turno Mattutino', 'Mattino Pieno', 'Master', 'Colazione Facile', 'Colazione Normale', 'Colazione Difficile', 'Vassoio Giusto?'];
+let menuDati = null, menuOra = 0, menuGioco = 0;
+function menuClassifica(ridisegna) {
+  const box = $('menuCl'); if (!box) return;
+  const disegna = () => {
+    const d = menuDati; if (!d) { box.style.display = 'none'; return; }
+    const giochi = Object.keys(d.sett).map(Number).sort((a, b) => a - b);
+    if (!giochi.length) { box.style.display = ''; box.innerHTML = '<div class="mut" style="font-size:14px">Classifica della settimana: ancora vuota, sii il primo</div>'; return; }
+    if (!giochi.includes(menuGioco)) menuGioco = giochi.includes(prefs.ultimoCl) ? prefs.ultimoCl : giochi[0];
+    const nm = (prefs.nome || '').toLowerCase(), v = d.prec[menuGioco];
+    box.style.display = '';
+    box.innerHTML = '<div class="mcTesta">' + (giochi.length > 1 ? '<button class="mcF" data-d="-1">‹</button>' : '') + '<div><div class="mut" style="font-size:13px">Primi della settimana</div><b>' + NOMI_CL[menuGioco] + '</b></div>' + (giochi.length > 1 ? '<button class="mcF" data-d="1">›</button>' : '') + '</div>'
+      + righeCl(d.sett[menuGioco].slice(0, 3), r => nm && r.nome.toLowerCase() === nm)
+      + (v ? '<div class="mut" style="font-size:13px">Settimana scorsa: primo ' + String(v.nome).replace(/</g, '') + ' con ' + v.punti + '</div>' : '');
+    box.querySelectorAll('.mcF').forEach(b => b.onclick = () => { const i = giochi.indexOf(menuGioco); menuGioco = giochi[(i + Number(b.dataset.d) + giochi.length) % giochi.length]; Suono.play('tocco'); disegna(); });
+  };
+  if (menuDati && Date.now() - menuOra < 120000) { disegna(); return; }
+  fetch(CL_WEB + '?menu=1', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+    if (d && d.sett) { menuDati = d; menuOra = Date.now(); premioSettimana(d); }
+    disegna();
+  });
+}
+function premioSettimana(d) {   // se a fine settimana eri primo in un gioco, medaglia (una volta per settimana e gioco)
+  const nm = (prefs.nome || '').toLowerCase(); if (!nm) return;
+  prefs.premi = prefs.premi || {}; const vinti = [];
+  Object.keys(d.prec).forEach(l => { const k = d.prima + ':' + l; if (d.prec[l].nome.toLowerCase() === nm && !prefs.premi[k]) { prefs.premi[k] = 1; vinti.push(NOMI_CL[l]); } });
+  if (!vinti.length) return;
+  prefs.stat = prefs.stat || {}; prefs.stat.vintoSett = (prefs.stat.vintoSett || 0) + vinti.length; salvaPrefs();
+  setTimeout(() => { Suono.play('giro'); mostraMedaglia(['Primo della settimana: ' + vinti.join(', ')]); controllaMedaglie(); }, 600);
+}
 function mostraSfidaIn() {
   const box = $('sfidaIn'); if (!box) return;
   if (!sfidaIn) { box.style.display = 'none'; return; }
@@ -1649,8 +1697,10 @@ function gruppiCamere() {
 function sceltaCamera(lista, toccata) {
   const box = $('sceltaCam'), giaAperto = box.style.display === 'flex';
   scLista = lista; if (!giaAperto) scScelta = null;
-  box.innerHTML = '<div class="scTesta"><div class="scT">Tutte le Camere</div><button class="scX">✕</button></div>';
+  box.innerHTML = '<div class="scTesta"><div class="scT">Tutte le Camere</div><button class="scF">Solo da fare</button><button class="scX">✕</button></div>';
   box.querySelector('.scX').onclick = ev => { ev.stopPropagation(); chiudiSceltaCamera(); };
+  const filtro = box.querySelector('.scF'), segnaFiltro = () => { filtro.classList.toggle('on', !!prefs.soloFare); box.classList.toggle('solo', !!prefs.soloFare); };
+  filtro.onclick = ev => { ev.stopPropagation(); prefs.soloFare = !prefs.soloFare; salvaPrefs(); segnaFiltro(); Suono.play('tocco'); }; segnaFiltro();
   // come in reparto: dalla lobby 1-2 in basso a sinistra, sali fino a 11-12, angolo 13, in alto fino alla 36, a destra 37-48 fino in fondo
   const [[, alto], [, sx], [, dx]] = gruppiCamere(), g = document.createElement('div'); g.className = 'scMappa'; box.appendChild(g);
   const bottone = (L, r, c) => {
@@ -1673,7 +1723,15 @@ function sceltaCamera(lista, toccata) {
     sx.slice().reverse().forEach((L, i) => bottone(L, 3 + i, 1));   // 11-12 in alto, 1-2 in basso vicino alla lobby
     dx.forEach((L, i) => bottone(L, 3 + i, 6));
   }
-  const info = document.createElement('div'); info.className = 'scInfo'; info.id = 'scInfo'; info.style.cssText = orizSchermo() ? 'grid-row:2/8;grid-column:2/14' : 'grid-row:3/9;grid-column:2/6';
+  // in basso, come in reparto: biancheria a sinistra, atrio con ATL e computer, monouso a destra
+  const servizio = (id, testo, r, c) => {
+    const b = document.createElement('button'); b.className = 'scB S'; b.dataset.id = id; b.style.gridRow = r; b.style.gridColumn = c; b.innerHTML = testo;
+    b.onclick = ev => { ev.stopPropagation(); scScelta = id; Suono.play('tocco'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(12); vaiA(id); aggiornaSceltaCamera(); };
+    g.appendChild(b);
+  };
+  if (orizSchermo()) { servizio('bian', 'Biancheria', 7, '2/4'); servizio('atl', 'ATL', 7, '5/7'); servizio('atrio', 'Atrio', 7, '7/9'); servizio('pc', 'Computer', 7, '9/11'); servizio('mono', 'Monouso', 7, '12/14'); }
+  else { servizio('bian', 'Biancheria', 9, '1/3'); servizio('atrio', 'Atrio', 9, '3/5'); servizio('mono', 'Monouso', 9, '5/7'); }
+  const info = document.createElement('div'); info.className = 'scInfo'; info.id = 'scInfo'; info.style.cssText = orizSchermo() ? 'grid-row:2/7;grid-column:2/14' : 'grid-row:3/9;grid-column:2/6';
   info.innerHTML = '<span>Tocca: vai alla camera</span><span>Tieni premuto: cosa serve</span>'; g.appendChild(info);
   box.style.display = 'flex'; if (!giaAperto) Suono.play('tocco');
   aggiornaSceltaCamera();
@@ -1703,6 +1761,7 @@ function aggiornaSceltaCamera() {
   if (!scLista || !G) return; const ob = obiettivi(), qui = G.p.loc;
   document.querySelectorAll('#sceltaCam .scB').forEach(b => {
     const L = LOC[b.dataset.id];
+    if (!L.camera) { b.className = 'scB S' + (ob.has(L.id) ? ' ob' : '') + (L.id === scScelta ? ' qui' : '') + (L.id === qui && !G.p.path ? ' io' : ''); return; }
     b.className = 'scB ' + L.lato + (ob.has(L.id) ? ' ob' : '') + (giroFatto(L.id) || !occupata(L.id) ? ' spento' : '') + (L.id === scScelta || (!scScelta && L.id === qui) ? ' qui' : '') + (L.id === qui && !G.p.path ? ' io' : '');
   });
 }

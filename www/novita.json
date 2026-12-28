@@ -1,6 +1,41 @@
 {
  "versioni": [
   {
+   "build": 59,
+   "voci": [
+    {
+     "tipo": "novita",
+     "titolo": "Primi della Settimana",
+     "testo": "Nel menu i primi 3 della settimana tra colleghi, con le frecce per cambiare gioco. Chi è primo a fine settimana prende una medaglia.",
+     "dove": "Menu"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Consiglio di Arianna",
+     "testo": "A fine turno tocca Arianna: ti dà un consiglio sul turno appena fatto.",
+     "dove": "Fine turno"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Solo da Fare",
+     "testo": "Nel riquadro delle camere un tasto lascia accese solo le camere da fare.",
+     "dove": "Mappa e 3D"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "Magazzini e Atrio nel Riquadro",
+     "testo": "Sotto le camere: biancheria, atrio e monouso da toccare per andarci. Il magazzino di sinistra ora è Biancheria e Pannolini.",
+     "dove": "Mappa e 3D"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "Colazione in Orizzontale",
+     "testo": "Con lo schermo girato foglio e vassoio stanno in una schermata.",
+     "dove": "Sfida Colazione"
+    }
+   ]
+  },
+  {
    "build": 57,
    "voci": [
     {

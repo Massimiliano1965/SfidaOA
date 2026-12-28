@@ -156,7 +156,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 .statTit b.c{background:#8a5a2b}.statTit b.v{background:#2c6e57}
 #snToast.on{display:block}
 .ariBox{display:flex;align-items:center;gap:10px;background:#123a48;border-radius:14px;padding:6px 12px;min-height:84px}.ariBox:empty{display:none}
-.ariBox img{height:76px;width:auto;flex:none}.ariBox div{display:flex;flex-direction:column;gap:2px;font-size:16px}.ariBox b{font-size:14px;color:var(--mut)}
+.ariBox img{height:76px;width:auto;flex:none}.ariBox div{display:flex;flex-direction:column;gap:2px;font-size:16px}.ariBox b{font-size:14px;color:var(--mut)}.ariTocca{font-style:normal;font-size:13px;color:#f2c230;font-weight:700}#fAri{cursor:pointer}
 #sfidaIn{display:none;flex-direction:column;gap:8px;background:#2c6e57;border-radius:14px;padding:12px;font-size:18px}
 .sfEsito{border-radius:12px;padding:10px 12px;font-size:17px;font-weight:800;text-align:center}.sfEsito.si{background:#34a847}.sfEsito.no{background:#8a5a2b}
 .sfBtn{background:#2c6e57}
@@ -209,9 +209,23 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
   #gioco.v3 #mini3{top:48px !important;left:64px !important;width:calc(100% - 340px) !important}
   #gioco.v3 #zoom3{left:8px;right:auto !important;top:48px !important}
   #gioco.v3 #centra3{left:8px;right:auto !important;top:100px !important}
+  #colaz{max-width:none}
+  #czGiro:not([style*="none"]){display:grid !important;grid-template-columns:44% minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "bar bar" "strip vass" "att tasti" "card tasti" "card az";overflow:hidden}
+  #czGiro .czTop{grid-area:top;height:42px}#czGiro .czBar{grid-area:bar}
+  #czStrip{grid-area:strip;height:auto;min-height:44px;margin:4px 4px 0 8px}#czAttesa{grid-area:att;height:34px}
+  #czCard{grid-area:card;height:auto;margin:0 4px 6px 8px}#czVass{grid-area:vass;margin:4px 8px 4px 4px;height:auto;min-height:56px}
+  #czTasti{grid-area:tasti;padding:0 8px 0 4px;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px}
+  #czTasti .czT{font-size:12px;padding:0 4px;gap:3px;border-width:2px}#czTasti .czT i{font-size:15px}
+  #czGiro .czAz{grid-area:az;padding:6px 8px 6px 4px}#czGiro .czAz .btn{min-height:44px;height:44px}
+  #czFoglio:not([style*="none"]){max-width:none;padding:10px 14px;display:grid !important;grid-template-columns:1fr 1.25fr;column-gap:12px;align-content:start}
+  #czFoglio>*{grid-column:1}#czFoglio>.mut,#czFoglio>#czGriglia,#czFoglio>#czVia{grid-column:2}
+  #czFoglio>.mut{grid-row:1}#czFoglio>#czGriglia{grid-row:2/4;grid-template-columns:repeat(12,1fr);align-self:start}#czFoglio>#czVia{grid-row:4}
+  #czGriglia .czCel{height:40px}
   #sceltaCam{left:6px !important;right:266px !important;top:4px !important;bottom:4px !important;max-height:none !important;overflow:hidden !important;padding:6px 8px !important;gap:4px !important}
   #sceltaCam .scTesta{height:28px}#sceltaCam .scT{font-size:15px}#sceltaCam .scX{height:28px}
   #sceltaCam .scMappa.oriz{flex:1;min-height:0;grid-template-columns:repeat(14,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:3px}
+  #sceltaCam .scF{height:28px;font-size:13px}
+  #sceltaCam .scMappa.oriz .scB.S{font-size:12px}
   #sceltaCam .scMappa.oriz .scB{height:auto;min-height:0;min-width:0;padding:0;font-size:14px;line-height:1.05;border-width:2px;border-radius:9px}
   #sceltaCam .scMappa.oriz .scInfo{font-size:14px}
   #sceltaCam .scB.io::after{width:7px;height:7px;top:1px;right:1px;box-shadow:0 0 0 1px #fff}
@@ -228,6 +242,9 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
   #ovPc .card h2,#ovPc .card .mut,#ovPc #pcChiudi{grid-column:1/3}
   .ov .card>.btn{min-height:44px;height:44px}
 }
+#menuCl{background:var(--pan);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.mcTesta{display:flex;align-items:center;gap:8px;text-align:center}.mcTesta>div{flex:1}.mcTesta b{font-size:16px}
+.mcF{width:44px;height:40px;border-radius:10px;background:#1b4556;color:#fff;font-size:24px;font-weight:800}
 #fClass{background:var(--pan);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
 #fNome{flex:1;min-width:0;height:52px;border-radius:12px;border:2px solid var(--lil);background:#0b1f28;color:var(--txt);font-size:18px;padding:0 12px}
 .clRiga{display:flex;align-items:center;gap:10px;height:30px;font-size:16px}.clRiga b{width:28px;text-align:right;color:var(--mut)}.clRiga span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clRiga i{font-style:normal;font-weight:800;width:64px;text-align:right}
@@ -253,14 +270,16 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 #sceltaCam .scTesta{display:flex;align-items:center;height:36px}#sceltaCam .scT{flex:1;font-size:17px;font-weight:800}
 #sceltaCam .scX{width:40px;height:36px;border-radius:10px;background:transparent;color:#fff;font-size:22px}
 #sceltaCam .scGriglia{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
-#sceltaCam .scMappa{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,58px) repeat(6,50px);gap:5px}
+#sceltaCam .scMappa{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,54px) repeat(6,46px) 42px;gap:5px}
 #sceltaCam .scB{position:relative}#sceltaCam .scB.io::after{content:'';position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:#34a847;box-shadow:0 0 0 2px #fff}#sceltaCam .scMappa .scB{height:auto}
 #sceltaCam .scSez{font-size:13px;color:var(--mut);font-weight:700;margin-top:2px}
 #sceltaCam .scInfo{font-size:15px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:1px dashed rgba(255,255,255,.15);border-radius:12px;padding:8px;line-height:1.3}
 #sceltaCam .scInfo.on{color:#fff;background:#1b4556;border-style:solid}#sceltaCam .scInfo b{font-size:18px}
 #sceltaCam{max-height:calc(100% - 16px);overflow:auto}
 #sceltaCam .scB{height:62px;border-radius:12px;background:#1d6a8a;color:#fff;font-size:20px;font-weight:800;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1}
-#sceltaCam .scB.P{background:#5a4aa8}#sceltaCam .scB.spento{background:#2b3b43;color:#6b7c84}
+#sceltaCam .scB.P{background:#5a4aa8}#sceltaCam .scB.S{background:#2f4a55;font-size:14px;line-height:1.1}#sceltaCam .scB.S.at{background:#2a5263}
+#sceltaCam .scF{height:36px;padding:0 10px;border-radius:10px;background:#1b4556;color:#fff;font-size:14px;font-weight:700;margin-right:6px}#sceltaCam .scF.on{background:#34a847}
+#sceltaCam.solo .scB.spento{visibility:hidden}#sceltaCam .scB.spento{background:#2b3b43;color:#6b7c84}
 #sceltaCam .scB.ob{border-color:#f2c230}#sceltaCam .scB.qui{outline:3px solid #fff;outline-offset:1px}
 .ov{position:absolute;inset:0;background:rgba(5,15,20,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 .ov.on{display:flex}
@@ -302,6 +321,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <div style="font-size:16px;font-weight:700;text-align:center">Scegli il personaggio</div>
     <div id="menuPg"></div>
     <div id="sfidaIn"></div>
+    <div id="menuCl" style="display:none"></div>
     <button class="btn ok" id="bRiprendi" style="display:none">Riprendi turno</button>
     <button class="btn pri" data-go="livelli">Gioca</button>
     <button class="btn" data-go="colaz" style="background:#8a5a2b">Sfida Colazione</button>
