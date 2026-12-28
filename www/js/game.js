@@ -337,10 +337,14 @@ function avviaCena() {
 /* ===== Azioni ===== */
 function qui() { return G.p.path ? null : G.p.loc; }
 function azioniDisponibili() {
-  const id = qui(); if (!id || G.busy > 0 || G.viaggio || G.finito) return [];
+  if (G.busy > 0 || G.viaggio || G.finito) return [];
+  const id = qui();
+  // Arianna ha visto il carrello in corridoio: si va a riprenderlo con un tocco
+  const ari = G.ariGiro && G.parcheggio && G.parcheggio.loc !== id ? [{ l: 'Riprendo subito il carrello', f: () => { const L = G.parcheggio.loc; G.ariGiro = null; vaiA(L); } }] : [];
+  if (!id) return ari;
   const A0 = azioniTutte(id);
-  if (inPasto()) return A0.filter(a => !/^(Vai in|Porta in|Ritira la posta|Invia provetta|Libera l)/.test(a.l));
-  return A0.filter(a => !a.nascondi);
+  if (inPasto()) return ari.concat(A0.filter(a => !/^(Vai in|Porta in|Ritira la posta|Invia provetta|Libera l)/.test(a.l)));
+  return ari.concat(A0.filter(a => !a.nascondi));
 }
 function azioniTutte(id) {
   const A = [], inv = G.inv;
