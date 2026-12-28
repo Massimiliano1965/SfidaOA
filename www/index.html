@@ -242,6 +242,8 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
   #ovPc .card h2,#ovPc .card .mut,#ovPc #pcChiudi{grid-column:1/3}
   .ov .card>.btn{min-height:44px;height:44px}
 }
+
+.avvisoLegale{font-size:12px;line-height:1.4;color:var(--mut);text-align:center;margin-top:6px}
 #menuCl{background:var(--pan);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
 .mcTesta{display:flex;align-items:center;gap:8px;text-align:center}.mcTesta>div{flex:1}.mcTesta b{font-size:16px}
 .mcF{width:44px;height:40px;border-radius:10px;background:#1b4556;color:#fff;font-size:24px;font-weight:800}
@@ -317,7 +319,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 <div id="menu" class="scr" style="overflow:auto">
   <div class="col" style="margin-top:auto;margin-bottom:auto">
     <h1>Sfida <span style="color:var(--lil)">OA</span></h1>
-    <div class="mut" style="margin-bottom:10px">Torre 4 · Piano 3 · Gastro e Pneumo</div>
+    <div class="mut" style="margin-bottom:10px">Reparto Gastro e Pneumo</div>
     <div style="font-size:16px;font-weight:700;text-align:center">Scegli il personaggio</div>
     <div id="menuPg"></div>
     <div id="sfidaIn"></div>
@@ -332,6 +334,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <div style="font-size:16px;font-weight:700;margin-top:4px">Scegli la vista</div>
     <div class="viste" id="visteMenu"></div>
     <button class="btn" id="bInstalla" style="display:none;background:var(--ok)">Installa come app</button>
+    <div class="avvisoLegale">Gioco di fantasia. Nomi, luoghi e procedure sono inventati o semplificati e non rappresentano le procedure di nessuna struttura reale. Non è uno strumento di lavoro.</div>
   </div>
 </div>
 
@@ -475,6 +478,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
   <div class="col" style="font-size:17px;line-height:1.5;overflow:auto;max-height:100%">
     <button class="indietro" data-back>‹ Indietro</button>
     <h2>Come si gioca</h2>
+    <div class="avvisoLegale" style="text-align:left;font-size:14px">Gioco di fantasia. Nomi, luoghi e procedure sono inventati o semplificati e non rappresentano le procedure di nessuna struttura reale. Non è uno strumento di lavoro.</div>
     <div class="viste" id="visteCome"></div>
     <h3 class="cmH">Muoversi</h3>
     <div>Tocca una camera o un servizio: il personaggio ci va da solo. Con il tasto in alto cambi vista quando vuoi: Mappa, Schede o 3D.</div>
@@ -482,7 +486,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <div>Tocca un compito per andare subito al posto giusto. Se entri in una camera evidenziata e ti manca qualcosa, il gioco ti dice cosa prendere.</div>
     <div><b style="color:var(--cor)">Rosso</b> = urgente. <b style="color:var(--amb)">Giallo</b> = in ritardo: va fatto lo stesso, costa solo qualche punto.</div>
     <h3 class="cmH">Livelli</h3>
-    <div>1 e 2 sono pomeriggi, 14:30–20:30. 3, 4 e Master sono mattine, 7:45–13:45: al Master tutto il reparto, stupefacenti dalla farmacia interna e acqua dalla cucina. Ogni livello si apre finendo quello prima.</div>
+    <div>1 e 2 sono pomeriggi, 14:30–20:30. 3, 4 e Master sono mattine, 7:45–13:45: al Master tutto il reparto, farmaci speciali dalla farmacia interna e acqua dalla cucina. Ogni livello si apre finendo quello prima.</div>
     <h3 class="cmH">Telefono e ATL</h3>
     <div>Quando squilla il telefono dell'angolare tocca Rispondi: ti dice cosa fare. Se rispondi tardi hai meno tempo.</div>
     <div>Prelievo: ritira la provetta all'angolare, prenota la destinazione al Computer, poi inviala dall'ATL.</div>

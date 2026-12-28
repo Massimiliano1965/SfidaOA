@@ -17,7 +17,7 @@ const POSE = ['fermo', 'cammina_dx_a', 'cammina_dx_b', 'verso_di_noi', 'di_spall
 const CW = 140, CH = 120;
 const sheets = {};
 // un foglio per personaggio (divisa vera: casacca lilla, pantaloni blu, scarpe nere): 4 colonne x 8 righe da 140x120
-const FOGLI = Object.assign({}, ASSETS.sheet, ASSETS.npc || {});   // personaggi + Arianna, la caposala (non si sceglie)
+const FOGLI = Object.assign({}, ASSETS.sheet, ASSETS.npc || {});   // personaggi + Silvia, la caposala (non si sceglie)
 for (const k in FOGLI) {
   const c = document.createElement('canvas'); c.width = 4 * CW; c.height = 8 * CH; c.complete = false; c.nuove = true; sheets[k] = c;
   const im = new Image(); im.onload = () => { c.getContext('2d').drawImage(im, 0, 0); c.complete = true; }; im.src = FOGLI[k];
@@ -214,11 +214,11 @@ function nuovaPartita(liv) {
 }
 
 // Colleghi a turno: una volta l'uno, una volta l'altro
-// Arianna, la caposala: dà la richiesta degli stupefacenti e riceve stupefacenti e farmaci della farmacia
-function dovArianna() {
+// Silvia, la caposala: dà la richiesta dei farmaci speciali e riceve farmaci speciali e farmaci della farmacia
+function dovSilvia() {
   if (!G || G.viaggio) return null;
   if (G.ariGiro) return { pos: G.ariGiro.pos, pose: 'spinge_carrello' };   // indica il carrello
-  const st = taskAperti('rep').find(t => t.poi === 'Stupefacenti' && (t.fase === 0 || t.fase === 2));
+  const st = taskAperti('rep').find(t => t.poi === 'Farmaci speciali' && (t.fase === 0 || t.fase === 2));
   if (st) return { loc: st.fase === 0 ? st.da : st.a, pose: st.fase === 0 ? 'cartellina' : 'tende' };
   const doc = taskAperti('rep').find(t => t.chiama === 'arianna' && t.fase === 0);
   if (doc) return { loc: doc.da, pose: 'cartellina' };
@@ -263,7 +263,7 @@ const EV = {
   caffe: () => { G.gentile.push({ tipo: 'caffe', loc: 'tis', fino: 180, fatto: false }); },
   biancExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: G.min + 35, mod: modulo(c.letti[0]), avviso: MOD_NOMI[modulo(c.letti[0])][1] + ' (OSS ' + modulo(c.letti[0]) + ') ti chiede: biancheria in ' + c.corto }); },
   arianna: () => { const [rep, piano] = rnd([['Torre 2', 'Piano 1'], ['Cardiologia', 'Piano 2'], ['Direzione sanitaria', 'Piano 0'], ['Radiologia', 'Piano -1']]);
-    nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Documenti', rep, piano, da: 'angG', chiama: 'arianna', titolo: 'Documenti di Arianna', dove: 'angG', fase: 0, scad: G.min + 45, avviso: 'Arianna: porta subito questi documenti in ' + rep, urg: true }); },
+    nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Documenti', rep, piano, da: 'angG', chiama: 'arianna', titolo: 'Documenti di Silvia', dove: 'angG', fase: 0, scad: G.min + 45, avviso: 'Silvia: porta subito questi documenti in ' + rep, urg: true }); },
   cardiologia: () => nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Farmaco', rep: 'Cardiologia', piano: 'Piano 2', titolo: 'Farmaco in Cardiologia', dove: 'angG', fase: 0, scad: 225, avviso: 'Farmaco da portare in Cardiologia' }),
   // pomeriggio: si va a ritirare la cartella al CAD (centro diabetici) e la si porta all'angolare
   cad: () => { const l = rnd(lettiOcc()), ang = cameraDelLetto(l).lato === 'P' ? 'angP' : 'angG'; nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Cartella', rep: 'CAD', piano: 'Centro diabetici', letto: l, a: ang, titolo: 'Cartella dal CAD', dove: 'atrio', fase: 0, scad: 130, avviso: 'Cartella letto ' + l + ' pronta al CAD' }); },
@@ -290,7 +290,7 @@ Object.assign(EV, {
   cartelle4: () => { const da = rnd(['angG', 'angP']); nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Cartella', rep: 'Cartelle', piano: 'Piano 4', durata: 5, da, titolo: 'Cartelle al 4° piano', dove: da, fase: 0, scad: 170, avviso: 'Cartelle da portare al 4° piano' }); },
   farmDimissioni: () => nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Farmaco', rep: 'Farmacia', piano: 'Dimissioni', durata: 6, a: rnd(['angG', 'angP']), titolo: 'Farmacia dimissioni', dove: 'atrio', fase: 0, scad: 215, avviso: 'Farmaci per una dimissione da ritirare' }),
   centroStampa: () => nuovoTask({ tipo: 'rep', verso: 'scambio', cosa: 'Apparecchiatura', rep: 'Centro stampa', piano: 'Ritiro GS', durata: 14, da: 'angP', a: 'angG', titolo: 'Centro stampa', dove: 'angP', fase: 0, scad: 290, avviso: 'Centro stampa: porta l\'apparecchiatura, ritira i GS' }),
-  stupefacenti: () => nuovoTask({ tipo: 'rep', verso: 'scambio', cosa: 'Richiesta', poi: 'Stupefacenti', rep: 'Farmacia interna', piano: 'Stupefacenti', durata: 14, da: 'angG', a: 'angG', titolo: 'Stupefacenti', dove: 'angG', fase: 0, scad: G.min + 75, avviso: 'Il coordinatore ti dà la richiesta stupefacenti' }),
+  stupefacenti: () => nuovoTask({ tipo: 'rep', verso: 'scambio', cosa: 'Richiesta', poi: 'Farmaci speciali', rep: 'Farmacia interna', piano: 'Farmaci speciali', durata: 14, da: 'angG', a: 'angG', titolo: 'Farmaci speciali', dove: 'angG', fase: 0, scad: G.min + 75, avviso: 'Richiesta farmaci speciali in angolare' }),
   acqua: () => nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Acqua', rep: 'Cucina', piano: '32 bottiglie', durata: 16, a: 'tis', titolo: 'Acqua dalla cucina', dove: 'atrio', fase: 0, scad: G.min + 70, avviso: 'Acqua finita: 32 bottiglie da ritirare in cucina' }),
   pranzo: () => avviaCena(),
   atlArriva: () => { const [cosa, urg] = rnd([['Farmaci urgenti dalla farmacia', true], ['Farmaci urgenti dalla farmacia', true], ['Documenti di un paziente trasferito', false]]); nuovoTask({ tipo: 'atl', titolo: 'ATL in arrivo', cosa, a: rnd(['angG', 'angP']), dove: 'atl', fase: 0, scad: G.min + (urg ? 12 : 20), urg, avviso: 'ATL in arrivo: ' + cosa }); },
@@ -348,7 +348,7 @@ function qui() { return G.p.path ? null : G.p.loc; }
 function azioniDisponibili() {
   if (G.busy > 0 || G.viaggio || G.finito) return [];
   const id = qui();
-  // Arianna ha visto il carrello in corridoio: si va a riprenderlo con un tocco
+  // Silvia ha visto il carrello in corridoio: si va a riprenderlo con un tocco
   const ari = G.ariGiro && G.parcheggio && G.parcheggio.loc !== id ? [{ l: 'Riprendo subito il carrello', f: () => { const L = G.parcheggio.loc; G.ariGiro = null; vaiA(L); } }] : [];
   if (!id) return ari;
   const A0 = azioniTutte(id);
@@ -393,15 +393,15 @@ function azioniTutte(id) {
   });
   taskAperti('rep').forEach(t => {
     if (t.verso === 'scambio' && t.fase === 2) {
-      if (id === t.a) A.push({ l: t.poi ? 'Consegna ad Arianna' : 'Lascia i moduli GS', f: () => { inv.farmaco = null; chiudiTask(t, 0); Suono.play('consegna'); FB.say(t.poi ? 'Arianna: stupefacenti ricevuti, grazie!' : 'Moduli GS in ' + LOC[t.a].nome.toLowerCase(), t.a); } });
+      if (id === t.a) A.push({ l: t.poi ? 'Consegna a Silvia' : 'Lascia i moduli GS', f: () => { inv.farmaco = null; chiudiTask(t, 0); Suono.play('consegna'); FB.say(t.poi ? 'Silvia: farmaci speciali ricevuti, grazie!' : 'Moduli GS in ' + LOC[t.a].nome.toLowerCase(), t.a); } });
       return;
     }
     if (t.verso === 'ritira') {
       if (t.fase === 0 && id === 'atrio') A.push({ l: t.cosa === 'Posta' ? 'Ritira la posta al 4° piano' : 'Vai in ' + t.rep, f: () => partiViaggio(t) });
-      if (t.fase === 2 && id === t.a) A.push({ l: t.cosa === 'Acqua' ? 'Sistema le 32 bottiglie' : t.cosa === 'Farmaco' ? 'Consegna i farmaci ad Arianna' : 'Lascia ' + t.cosa.toLowerCase(), f: () => { inv.farmaco = null; chiudiTask(t, 0); Suono.play('consegna'); FB.say(t.cosa + ' lasciat' + (/^(Cartella|Acqua)$/.test(t.cosa) ? 'a' : 'o') + ' in ' + LOC[t.a].nome.toLowerCase(), t.a); } });
+      if (t.fase === 2 && id === t.a) A.push({ l: t.cosa === 'Acqua' ? 'Sistema le 32 bottiglie' : t.cosa === 'Farmaco' ? 'Consegna i farmaci a Silvia' : 'Lascia ' + t.cosa.toLowerCase(), f: () => { inv.farmaco = null; chiudiTask(t, 0); Suono.play('consegna'); FB.say(t.cosa + ' lasciat' + (/^(Cartella|Acqua)$/.test(t.cosa) ? 'a' : 'o') + ' in ' + LOC[t.a].nome.toLowerCase(), t.a); } });
       return;
     }
-    if (t.fase === 0 && id === (t.da || 'angG')) A.push({ l: t.poi === 'Stupefacenti' ? 'Prendi la richiesta da Arianna' : t.chiama === 'arianna' ? 'Prendi i documenti da Arianna' : 'Prendi ' + (t.cosa || 'Farmaco').toLowerCase(), f: () => { t.fase = 1; t.dove = 'atrio'; inv.farmaco = t; Suono.play('presa'); FB.say('Ora all\'ascensore', 'atrio'); } });
+    if (t.fase === 0 && id === (t.da || 'angG')) A.push({ l: t.poi === 'Farmaci speciali' ? 'Prendi la richiesta da Silvia' : t.chiama === 'arianna' ? 'Prendi i documenti da Silvia' : 'Prendi ' + (t.cosa || 'Farmaco').toLowerCase(), f: () => { t.fase = 1; t.dove = 'atrio'; inv.farmaco = t; Suono.play('presa'); FB.say('Ora all\'ascensore', 'atrio'); } });
     if (t.fase === 1 && id === 'atrio') A.push({ l: 'Porta in ' + (t.rep || 'Cardiologia'), f: () => partiViaggio(t) });
   });
   if (G.cena) {
@@ -686,7 +686,7 @@ function suoniContinui() {
   if (taskAperti('atl').some(t => t.fase === 0) && ora - ultimoAtl > 1700) { ultimoAtl = ora; Suono.play('atlArriva'); }
 }
 function chiChiama(c) {
-  if (c.nome === 'arianna') return 'Arianna, caposala';
+  if (c.nome === 'arianna') return 'Silvia, caposala';
   const a = c.arg && c.arg[0];
   if (c.nome === 'prelievo' && c.arg) { if (!c.arg[2]) c.arg[2] = rnd(a === 'angP' ? ['C', 'D'] : ['A', 'B']); return MOD_NOMI[c.arg[2]][0] + ' · infermiera ' + c.arg[2]; }
   return a && LOC[a] ? LOC[a].nome : 'Angolare';
@@ -717,10 +717,10 @@ function passo(dt) {
     else EV[e.nome](e.arg);
   }
   suoniContinui();
-  // Arianna passa e vede un carrello lasciato in corridoio da più di 15 minuti (non durante i pasti)
+  // Silvia passa e vede un carrello lasciato in corridoio da più di 15 minuti (non durante i pasti)
   if (G.parcheggio && !G.parcheggio.visto && !inPasto() && G.min - (G.parcheggio.dal || G.min) > 15) {
     G.parcheggio.visto = true; G.ariGiro = { pos: G.parcheggio.pos.slice(), fino: G.min + 6 };
-    G.ariRichiami = (G.ariRichiami || 0) + 1; FB.say('Arianna: quel carrello non può restare in corridoio!', G.parcheggio.loc); Suono.play('tocco');
+    G.ariRichiami = (G.ariRichiami || 0) + 1; FB.say('Silvia: quel carrello non può restare in corridoio!', G.parcheggio.loc); Suono.play('tocco');
   }
   if (G.ariGiro && G.min > G.ariGiro.fino) G.ariGiro = null;
   // pranzo/cena col carrello aperto (cuffia e grembiule): niente uscite dal reparto; esami e consegne fuori aspettano senza penalità
@@ -877,7 +877,7 @@ function disegna() {
   G.gentile.forEach(g => { if (!g.fatto && G.min <= g.fino) { const L = LOC[g.loc]; tazza(L.rect[0] + L.rect[2] - 6, L.rect[1] + 6); } });
   // npc
   if (G.npc) sprite(G.npc.who, G.npc.pose, 112, 480, 38, false);
-  const ari = dovArianna();
+  const ari = dovSilvia();
   if (ari && ari.pos) sprite('arianna', ari.pose, ari.pos[0] - 24, ari.pos[1] + 4, 38, false);
   else if (ari) { const L = LOC[ari.loc]; sprite('arianna', ari.pose, ari.loc === 'angP' ? L.rect[0] + L.rect[2] + 2 : L.rect[0] - 2, L.rect[1] + L.rect[3] - 2, 38, ari.loc === 'angP'); }
   // giocatore
@@ -1077,7 +1077,7 @@ function sottotitolo(t) {
     case 'parte': return 'Letto ' + t.letto + ' · Ritira in tisaneria';
     case 'prel': return t.fase === 0 ? LOC[t.dove].nome : t.fase === 1 ? 'Computer: prenota ' + t.dest : 'Invia dall\'ATL';
     case 'te': return t.servite.size < nOcc() ? t.servite.size + '/' + nOcc() + ' camere · ' + (G.parcheggio && G.parcheggio.c === 'te' ? 'Carrello davanti a ' + LOC[G.parcheggio.loc].nome.toLowerCase() : G.inv.carrello === 'te' ? 'Carrello con te' : 'Carrello in tisaneria') : 'Riporta il carrello in tisaneria';
-    case 'rep': if (t.verso === 'ritira' || (t.verso === 'scambio' && t.fase === 2)) return t.fase === 0 ? 'Ascensore in atrio' : (t.poi === 'Stupefacenti' || t.cosa === 'Farmaco') ? 'Porta ad Arianna in ' + LOC[t.a].corto.toLowerCase() : 'Porta in ' + LOC[t.a].nome.toLowerCase(); return t.fase === 0 ? 'Prendi in ' + LOC[t.da || 'angG'].nome.toLowerCase() : 'Ascensore in atrio';
+    case 'rep': if (t.verso === 'ritira' || (t.verso === 'scambio' && t.fase === 2)) return t.fase === 0 ? 'Ascensore in atrio' : (t.poi === 'Farmaci speciali' || t.cosa === 'Farmaco') ? 'Porta a Silvia in ' + LOC[t.a].corto.toLowerCase() : 'Porta in ' + LOC[t.a].nome.toLowerCase(); return t.fase === 0 ? 'Prendi in ' + LOC[t.da || 'angG'].nome.toLowerCase() : 'Ascensore in atrio';
     case 'atl': return t.fase === 0 ? 'Suona: vai a liberarla' : t.cosa + ' in ' + LOC[t.a].nome.toLowerCase();
     case 'diete': return t.fase === 0 ? 'Stampa al computer' : 'Una per modulo: A-B gastro, C-D pneumo';
     case 'cena': { const c = G.cena; if (!c) return ''; if (!c.preso) return G.min < 270 ? 'Carrello in atrio alle ' + fmtOra(270) : 'Carrello in atrio'; if (c.finito) return 'Riporta il carrello in atrio'; return c.serviti.size + '/' + c.daServire.size + ' letti · Tocca per il foglio'; }
@@ -1260,8 +1260,8 @@ function aggiornaRiprendi() {
 }
 
 /* ===== Fine turno ===== */
-// consiglio pratico di Arianna sul turno appena finito (si legge toccandola)
-function consiglioArianna(incompleti, stelle, tantiKm) {
+// consiglio pratico di Silvia sul turno appena finito (si legge toccandola)
+function consiglioSilvia(incompleti, stelle, tantiKm) {
   const e = (G.errTesti || []).join(' '), r = G.ritTitoli || [];
   if (/scelta sbagliata|vassoi/i.test(e)) return 'Prima di partire col carrello guarda il foglio variazioni letto per letto: digiuni e dimessi si scartano, chi è in visita va da parte.';
   if (/Destinazione sbagliata/.test(e)) return 'Al computer leggi bene la richiesta prima di prenotare: LAB, MICRO, SIMT o Anatomia patologica.';
@@ -1307,8 +1307,8 @@ function fineTurno() {
   if (ASSETS.ari) {
     const [img, frase] = stelle === 3 ? ['applaude', 'Ottimo turno, grazie!'] : stelle === 2 ? ['pollice', 'Buon lavoro, grazie!']
       : ['fianchi', G.ritardi > 0 ? 'Oggi qualche ritardo: domani andrà meglio.' : incompleti > 0 ? 'Qualcosa è rimasto da fare: domani andrà meglio.' : 'Troppi errori oggi: domani più attenzione.'];
-    const cons = consiglioArianna(incompleti, stelle, k > 13.5 * fk);
-    $('fAri').innerHTML = '<img src="' + ASSETS.ari[img] + '" alt=""><div><b>Arianna</b><span>' + frase + '</span><i class="ariTocca">Toccami per un consiglio</i></div>';
+    const cons = consiglioSilvia(incompleti, stelle, k > 13.5 * fk);
+    $('fAri').innerHTML = '<img src="' + ASSETS.ari[img] + '" alt=""><div><b>Silvia</b><span>' + frase + '</span><i class="ariTocca">Toccami per un consiglio</i></div>';
     $('fAri').onclick = () => { const sp = $('fAri').querySelector('span'), i = $('fAri').querySelector('i'); if (i) { sp.textContent = cons; i.remove(); Suono.play('tocco'); } };
   }
   $('fTit').textContent = G.allena ? 'Fine allenamento' : stelle === 3 ? 'Turno perfetto!' : 'Fine turno · ' + fmtOra(360);
@@ -1460,7 +1460,7 @@ function costruisciLivelli() {
   let tocchi = 0, tt = 0;   // 5 tocchi rapidi sul titolo: apre tutti i livelli
   h.onclick = () => { clearTimeout(tt); tt = setTimeout(() => { tocchi = 0; }, 900); if (++tocchi < 5) return; tocchi = 0; prefs.tuttiLiv = !prefs.tuttiLiv; salvaPrefs(); Suono.sblocca(); Suono.play(prefs.tuttiLiv ? 'giro' : 'tocco'); costruisciLivelli(); };
   // [numero, titolo, descrizione, pronto (già giocabile)]
-  const liv = [['1', 'Pomeriggio tranquillo', '14:30–20:30 · 10 camere', true], ['2', 'Pomeriggio pieno', '18 camere · CAD e farmaci da ritirare', true], ['3', 'Turno mattutino', '7:45–13:45 · Colazione, diete, posta, CAD', true], ['4', 'Mattino pieno', '24 camere · Cartelle, dimissioni, centro stampa', true], ['5', 'Master', 'Tutto il reparto · Stupefacenti e acqua dalla cucina', true]];
+  const liv = [['1', 'Pomeriggio tranquillo', '14:30–20:30 · 10 camere', true], ['2', 'Pomeriggio pieno', '18 camere · CAD e farmaci da ritirare', true], ['3', 'Turno mattutino', '7:45–13:45 · Colazione, diete, posta, CAD', true], ['4', 'Mattino pieno', '24 camere · Cartelle, dimissioni, centro stampa', true], ['5', 'Master', 'Tutto il reparto · Farmaci speciali e acqua dalla cucina', true]];
   liv.forEach(([n, t, s, pronto], i) => {
     const aperto = i === 0 || prefs.tuttiLiv || (prefs.record['l' + i] || 0) > 0, ok = aperto && pronto;
     const b = document.createElement('button'); b.className = 'liv' + (ok ? '' : ' lock');

@@ -1,6 +1,23 @@
 {
  "versioni": [
   {
+   "build": 65,
+   "voci": [
+    {
+     "tipo": "miglioramento",
+     "titolo": "Gioco di Fantasia",
+     "testo": "La caposala ora si chiama Silvia, i farmaci della farmacia interna sono «farmaci speciali» e nel menu c'è l'avviso che il gioco è di fantasia.",
+     "dove": "Menu e Come si gioca"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "OSS di Persona",
+     "testo": "Le OSS ti chiedono monouso e biancheria di persona, non al telefono.",
+     "dove": "Turni"
+    }
+   ]
+  },
+  {
    "build": 63,
    "voci": [
     {
@@ -51,8 +68,8 @@
     },
     {
      "tipo": "novita",
-     "titolo": "Consiglio di Arianna",
-     "testo": "A fine turno tocca Arianna: ti dà un consiglio sul turno appena fatto.",
+     "titolo": "Consiglio di Silvia",
+     "testo": "A fine turno tocca Silvia: ti dà un consiglio sul turno appena fatto.",
      "dove": "Fine turno"
     },
     {
@@ -125,8 +142,8 @@
    "voci": [
     {
      "tipo": "novita",
-     "titolo": "Arianna in reparto",
-     "testo": "Se lasci un carrello in corridoio per più di un quarto d'ora, Arianna passa e te lo fa notare. A fine turno ti dice com'è andata, e nella Sfida Colazione ti consegna il foglio del giorno. Con «Riprendo subito il carrello» ci vai al volo. Se la colazione è perfetta, Arianna applaude.",
+     "titolo": "Silvia in reparto",
+     "testo": "Se lasci un carrello in corridoio per più di un quarto d'ora, Silvia passa e te lo fa notare. A fine turno ti dice com'è andata, e nella Sfida Colazione ti consegna il foglio del giorno. Con «Riprendo subito il carrello» ci vai al volo. Se la colazione è perfetta, Silvia applaude.",
      "dove": "Turno e Sfida Colazione"
     }
    ]
@@ -142,14 +159,14 @@
     },
     {
      "tipo": "novita",
-     "titolo": "Arianna, la caposala",
-     "testo": "Nel Master Arianna ti dà la richiesta degli stupefacenti e riceve stupefacenti e farmaci della farmacia: la trovi accanto all'angolare.",
+     "titolo": "Silvia, la caposala",
+     "testo": "Nel Master Silvia ti dà la richiesta dei farmaci speciali e riceve farmaci speciali e farmaci della farmacia: la trovi accanto all'angolare.",
      "dove": "Master"
     },
     {
      "tipo": "novita",
-     "titolo": "Arianna ti chiama",
-     "testo": "Nei turni del mattino più difficili Arianna telefona: documenti urgenti da prendere da lei e portare in un altro reparto. La trovi anche nella vista 3D.",
+     "titolo": "Silvia ti chiama",
+     "testo": "Nei turni del mattino più difficili Silvia telefona: documenti urgenti da prendere da lei e portare in un altro reparto. La trovi anche nella vista 3D.",
      "dove": "Livelli 4 e 5"
     }
    ]
@@ -362,7 +379,7 @@
     {
      "tipo": "nuovo",
      "titolo": "Livello Master",
-     "testo": "Tutto il reparto al mattino, stupefacenti dal coordinatore alla farmacia interna e 32 bottiglie d'acqua dalla cucina.",
+     "testo": "Tutto il reparto al mattino, farmaci speciali dal coordinatore alla farmacia interna e 32 bottiglie d'acqua dalla cucina.",
      "dove": "Gioca → livello 5"
     },
     {
