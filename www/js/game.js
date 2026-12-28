@@ -1122,7 +1122,11 @@ function aggiornaBolle() {
       const mz = (b.el.offsetWidth || 200) / 2 + 6; x = Math.max(mz, Math.min(st.width - mz, x)); y = Math.max(36, y);
     }
     const sc = $('sceltaCam');   // riquadro camere aperto: i messaggi vanno sotto, non nascosti dietro
-    if (sc && sc.style.display === 'flex') { const lim = sc.offsetTop + sc.offsetHeight + 46 + i * 40; if (y < lim) y = lim; }
+    if (sc && sc.style.display === 'flex') {
+      const inf = $('scInfo');
+      if (orizSchermo() && inf) { const r = inf.getBoundingClientRect(); x = r.left - st.left + r.width / 2; y = r.top - st.top + 40 + i * 44; }   // in orizzontale: dentro il riquadro, al centro
+      else { const lim = sc.offsetTop + sc.offsetHeight + 46 + i * 40; if (y < lim) y = lim; }
+    }
     b.el.style.left = x + 'px'; b.el.style.top = y + 'px';
     b.el.style.opacity = now - b.nato > b.dur - 300 ? '0.5' : '1';
   });
@@ -1636,6 +1640,7 @@ cv.addEventListener('pointerdown', e => {
 let scLista = null, scScelta = null, scTimer = 0;
 // riquadro di tutte le camere: resta aperto mentre scegli e cammini; si chiude con la ✕ o il tasto indietro
 // tocco = vai lì · tocco lungo = cosa serve in quella camera, senza andarci
+function orizSchermo() { return matchMedia('(orientation:landscape) and (max-height:560px)').matches; }
 function gruppiCamere() {
   const alto = CAMERE.filter(c => c.rect[1] < 100).sort((a, b) => a.rect[0] - b.rect[0]);
   const lati = CAMERE.filter(c => c.rect[1] >= 100), sx = lati.filter(c => c.letti[0] <= 12).sort((a, b) => a.letti[0] - b.letti[0]), dx = lati.filter(c => c.letti[0] > 12).sort((a, b) => a.letti[0] - b.letti[0]);
@@ -1658,10 +1663,17 @@ function sceltaCamera(lista, toccata) {
     b.onclick = ev => { ev.stopPropagation(); if (lungo) { lungo = false; return; } scScelta = L.id; Suono.play('tocco'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(12); vaiA(L.id); aggiornaSceltaCamera(); };
     g.appendChild(b);
   };
-  alto.forEach((L, i) => bottone(L, 1 + Math.floor(i / 6), 1 + i % 6));
-  sx.slice().reverse().forEach((L, i) => bottone(L, 3 + i, 1));   // 11-12 in alto, 1-2 in basso vicino alla lobby
-  dx.forEach((L, i) => bottone(L, 3 + i, 6));
-  const info = document.createElement('div'); info.className = 'scInfo'; info.id = 'scInfo'; info.style.cssText = 'grid-row:3/9;grid-column:2/6';
+  if (orizSchermo()) {   // telefono in orizzontale (3D): una fila sola in alto, tutto in una schermata senza scorrere
+    g.classList.add('oriz');
+    alto.forEach((L, i) => bottone(L, 1, 2 + i));
+    sx.slice().reverse().forEach((L, i) => bottone(L, 2 + i, 1));
+    dx.forEach((L, i) => bottone(L, 2 + i, 14));
+  } else {
+    alto.forEach((L, i) => bottone(L, 1 + Math.floor(i / 6), 1 + i % 6));
+    sx.slice().reverse().forEach((L, i) => bottone(L, 3 + i, 1));   // 11-12 in alto, 1-2 in basso vicino alla lobby
+    dx.forEach((L, i) => bottone(L, 3 + i, 6));
+  }
+  const info = document.createElement('div'); info.className = 'scInfo'; info.id = 'scInfo'; info.style.cssText = orizSchermo() ? 'grid-row:2/8;grid-column:2/14' : 'grid-row:3/9;grid-column:2/6';
   info.innerHTML = '<span>Tocca: vai alla camera</span><span>Tieni premuto: cosa serve</span>'; g.appendChild(info);
   box.style.display = 'flex'; if (!giaAperto) Suono.play('tocco');
   aggiornaSceltaCamera();
@@ -1695,7 +1707,7 @@ function aggiornaSceltaCamera() {
   });
 }
 function chiudiSceltaCamera() { const b = $('sceltaCam'); if (b) b.style.display = 'none'; clearInterval(scTimer); scScelta = null; }
-window.addEventListener('resize', () => { if ($('gioco').classList.contains('on')) { ridimensiona(); if (typeof ridimensionaTre === 'function') ridimensionaTre(); } });
+window.addEventListener('resize', () => { if ($('gioco').classList.contains('on')) { const sc = $('sceltaCam'); if (sc && sc.style.display === 'flex' && !!sc.querySelector('.scMappa.oriz') !== orizSchermo()) { sceltaCamera(scLista); aggiornaSceltaCamera(); } ridimensiona(); if (typeof ridimensionaTre === 'function') ridimensionaTre(); } });
 
 /* ===== Installazione come app (web) ===== */
 let promptInstalla = null;

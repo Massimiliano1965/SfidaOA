@@ -14,6 +14,12 @@
      "titolo": "Magazzini al Posto Giusto",
      "testo": "Biancheria a sinistra della lobby, monouso a destra.",
      "dove": "Mappa e 3D"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "3D in Orizzontale",
+     "testo": "Nel 3D il riquadro delle camere, il foglio variazioni, la farmacia e il computer stanno in una schermata, senza scorrere.",
+     "dove": "Vista 3D"
     }
    ]
   },

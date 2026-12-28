@@ -209,6 +209,24 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
   #gioco.v3 #mini3{top:48px !important;left:64px !important;width:calc(100% - 340px) !important}
   #gioco.v3 #zoom3{left:8px;right:auto !important;top:48px !important}
   #gioco.v3 #centra3{left:8px;right:auto !important;top:100px !important}
+  #sceltaCam{left:6px !important;right:266px !important;top:4px !important;bottom:4px !important;max-height:none !important;overflow:hidden !important;padding:6px 8px !important;gap:4px !important}
+  #sceltaCam .scTesta{height:28px}#sceltaCam .scT{font-size:15px}#sceltaCam .scX{height:28px}
+  #sceltaCam .scMappa.oriz{flex:1;min-height:0;grid-template-columns:repeat(14,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:3px}
+  #sceltaCam .scMappa.oriz .scB{height:auto;min-height:0;min-width:0;padding:0;font-size:14px;line-height:1.05;border-width:2px;border-radius:9px}
+  #sceltaCam .scMappa.oriz .scInfo{font-size:14px}
+  #sceltaCam .scB.io::after{width:7px;height:7px;top:1px;right:1px;box-shadow:0 0 0 1px #fff}
+  .ov{padding:8px !important}
+  .ov .card{max-width:760px;padding:10px 14px;gap:8px;border-radius:14px}
+  .ov .card h2{font-size:18px;margin:0}
+  .ov .fl{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .ov .fr{display:flex;align-items:center;gap:8px;padding:6px 8px}
+  .ov .fr .t{flex:none;width:104px;font-size:13px;margin:0;line-height:1.15}
+  .ov .fr .bb{flex:1;min-width:0}
+  .ov .fr .bb{gap:4px}
+  .ov .fr .bb button{height:40px;font-size:12px;padding:0 1px}
+  #ovPc .card{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #ovPc .card h2,#ovPc .card .mut,#ovPc #pcChiudi{grid-column:1/3}
+  .ov .card>.btn{min-height:44px;height:44px}
 }
 #fClass{background:var(--pan);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
 #fNome{flex:1;min-width:0;height:52px;border-radius:12px;border:2px solid var(--lil);background:#0b1f28;color:var(--txt);font-size:18px;padding:0 12px}
