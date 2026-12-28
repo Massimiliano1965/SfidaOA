@@ -1691,7 +1691,7 @@ function aggiornaSceltaCamera() {
   if (!scLista || !G) return; const ob = obiettivi(), qui = G.p.loc;
   document.querySelectorAll('#sceltaCam .scB').forEach(b => {
     const L = LOC[b.dataset.id];
-    b.className = 'scB ' + L.lato + (ob.has(L.id) ? ' ob' : '') + (giroFatto(L.id) || !occupata(L.id) ? ' spento' : '') + (L.id === scScelta || (!scScelta && L.id === qui) ? ' qui' : '');
+    b.className = 'scB ' + L.lato + (ob.has(L.id) ? ' ob' : '') + (giroFatto(L.id) || !occupata(L.id) ? ' spento' : '') + (L.id === scScelta || (!scScelta && L.id === qui) ? ' qui' : '') + (L.id === qui && !G.p.path ? ' io' : '');
   });
 }
 function chiudiSceltaCamera() { const b = $('sceltaCam'); if (b) b.style.display = 'none'; clearInterval(scTimer); scScelta = null; }

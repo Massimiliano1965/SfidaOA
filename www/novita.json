@@ -1,6 +1,17 @@
 {
  "versioni": [
   {
+   "build": 55,
+   "voci": [
+    {
+     "tipo": "novita",
+     "titolo": "Dove Sei",
+     "testo": "Nel riquadro delle camere un pallino verde segna la camera in cui ti trovi.",
+     "dove": "Vista Mappa e 3D"
+    }
+   ]
+  },
+  {
    "build": 53,
    "voci": [
     {
