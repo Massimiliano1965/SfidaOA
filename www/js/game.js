@@ -153,6 +153,8 @@ addLoc('atrio', { nome: 'Atrio e ascensori', corto: 'Atrio', rect: [124, 470, 11
 addLoc('atl', { nome: 'ATL', corto: 'ATL', rect: [116, 524, 58, 30], s: 0, door: [146, 522] });
 addLoc('pc', { nome: 'Computer', corto: 'Computer', rect: [186, 524, 58, 30], s: 0, door: [214, 522] });
 const SERVIZI = ['atrio', 'mono', 'bian', 'tis', 'angG', 'angP', 'pc', 'atl'];
+// moduli: un'infermiera (prelievi, LAB, MICRO) e un'OSS (monouso, biancheria) per modulo. A e B gastro, C e D pneumo
+function modulo(letto) { return letto <= 12 ? 'A' : letto <= 26 ? 'B' : letto <= 36 ? 'C' : 'D'; }
 function cameraDelLetto(n) { return CAMERE.find(c => c.letti.includes(n)); }
 
 function costruisciPercorso(inizio, sInizio, versoId) {
@@ -249,17 +251,17 @@ const EV = {
   carrelliBianc: () => nuovoTask({ tipo: 'merce', titolo: 'Carrelli biancheria', dove: 'atrio', carrelli: [{ n: 'Carrello biancheria', to: 'bian' }, { n: 'Carrello materassi', to: 'bian' }], fatti: 0, scad: 120, avviso: '2 carrelli biancheria in atrio' }),
   farmOMag: () => Math.random() < 0.5 ? arrivaFarmacia() : nuovoTask({ tipo: 'merce', titolo: 'Carrello magazzino', dove: 'atrio', carrelli: [{ n: 'Carrello magazzino', to: 'mono' }], fatti: 0, scad: 150, avviso: 'Carrello magazzino in atrio' }),
   parte: () => { const l = rnd(lettiOcc()); nuovoTask({ tipo: 'parte', titolo: 'Vassoio da parte', dove: 'tis', letto: l, scad: G.min + 35, avviso: 'Letto ' + l + ' rientrato dalla visita' }); },
-  prelievo: a => prelievo(a[0], a[1]),
+  prelievo: a => prelievo(a[0], a[1], a[2]),
   merenda: () => nuovoTask({ tipo: 'te', titolo: 'Merenda: tè, caffè, camomilla', dove: 'tis', servite: new Set(), scad: 125, avviso: 'Ore 16:00: merenda' }),
   caffe: () => { G.gentile.push({ tipo: 'caffe', loc: 'tis', fino: 180, fatto: false }); },
-  biancExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: G.min + 35, avviso: c.nome + ' chiede biancheria' }); },
+  biancExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: G.min + 35, avviso: 'OSS modulo ' + modulo(c.letti[0]) + ': biancheria in ' + c.corto }); },
   arianna: () => { const [rep, piano] = rnd([['Torre 2', 'Piano 1'], ['Cardiologia', 'Piano 2'], ['Direzione sanitaria', 'Piano 0'], ['Radiologia', 'Piano -1']]);
     nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Documenti', rep, piano, da: 'angG', chiama: 'arianna', titolo: 'Documenti di Arianna', dove: 'angG', fase: 0, scad: G.min + 45, avviso: 'Arianna: porta subito questi documenti in ' + rep, urg: true }); },
   cardiologia: () => nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Farmaco', rep: 'Cardiologia', piano: 'Piano 2', titolo: 'Farmaco in Cardiologia', dove: 'angG', fase: 0, scad: 225, avviso: 'Farmaco da portare in Cardiologia' }),
   // pomeriggio: si va a ritirare la cartella al CAD (centro diabetici) e la si porta all'angolare
   cad: () => { const l = rnd(lettiOcc()), ang = cameraDelLetto(l).lato === 'P' ? 'angP' : 'angG'; nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Cartella', rep: 'CAD', piano: 'Centro diabetici', letto: l, a: ang, titolo: 'Cartella dal CAD', dove: 'atrio', fase: 0, scad: 130, avviso: 'Cartella letto ' + l + ' pronta al CAD' }); },
   ritiroFarmaco: () => nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Farmaco', rep: 'Medicina Interna', piano: 'Piano 5', a: rnd(['angG', 'angP']), titolo: 'Farmaco da Medicina Interna', dove: 'atrio', fase: 0, scad: 245, avviso: 'Farmaco da ritirare in Medicina Interna' }),
-  monoExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'mono', titolo: 'Monouso extra', dove: 'mono', targets: new Set([c.id]), tot: 1, scad: G.min + 35, avviso: c.nome + ' chiede monouso' }); },
+  monoExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'mono', titolo: 'Monouso extra', dove: 'mono', targets: new Set([c.id]), tot: 1, scad: G.min + 35, avviso: 'OSS modulo ' + modulo(c.letti[0]) + ': monouso in ' + c.corto }); },
   cena: () => avviaCena(),
   sparecchio: () => nuovoTask({ tipo: 'spar', titolo: 'Tè e sparecchio', dove: 'atrio', ritirate: new Set(), scad: 360, avviso: 'Ore 20:00: tè e sparecchio' }),
   rientroVisita: letto => nuovoTask({ tipo: 'parte', titolo: 'Vassoio da parte', dove: 'tis', letto, scad: G.min + 25, avviso: 'Letto ' + letto + ' rientrato dalla visita' }),
@@ -309,9 +311,9 @@ function arrivaFarmacia() {
   const lati = mescola(['G', 'P', rnd(['G', 'P']), rnd(['G', 'P']), rnd(['G', 'P']), rnd(['G', 'P'])]);
   nuovoTask({ tipo: 'farm', titolo: 'Farmacia in atrio', dove: 'atrio', voci: lati.map((l, i) => ({ n: i + 1, lato: l, scelta: null })), diviso: false, scad: 150, avviso: 'Arrivata la farmacia: da dividere' });
 }
-function prelievo(da, dest) {
-  G.badge.prelieviTot++;
-  nuovoTask({ tipo: 'prel', titolo: 'Prelievo', dove: da, dest, fase: 0, scad: G.min + 15, bonus: 20, urg: true, avviso: 'Prelievo: ' + LOC[da].nome });
+function prelievo(da, dest, mod) {
+  G.badge.prelieviTot++; mod = mod || rnd(da === 'angP' ? ['C', 'D'] : ['A', 'B']);
+  nuovoTask({ tipo: 'prel', titolo: 'Prelievo modulo ' + mod, dove: da, dest, fase: 0, scad: G.min + 15, bonus: 20, urg: true, avviso: 'Prelievo modulo ' + mod + ': ' + LOC[da].nome.toLowerCase() });
 }
 function avviaCena() {
   taskAperti('te').forEach(t => {
@@ -679,6 +681,7 @@ function suoniContinui() {
 function chiChiama(c) {
   if (c.nome === 'arianna') return 'Arianna, caposala';
   const a = c.arg && c.arg[0];
+  if (c.nome === 'prelievo' && c.arg) { if (!c.arg[2]) c.arg[2] = rnd(a === 'angP' ? ['C', 'D'] : ['A', 'B']); return 'Infermiera modulo ' + c.arg[2]; }
   return a && LOC[a] ? LOC[a].nome : 'Angolare';
 }
 function rispondi() {
@@ -1732,7 +1735,7 @@ function sceltaCamera(lista, toccata) {
   if (orizSchermo()) { servizio('bian', 'Biancheria', 7, '2/4'); servizio('atl', 'ATL', 7, '5/7'); servizio('atrio', 'Atrio', 7, '7/9'); servizio('pc', 'Computer', 7, '9/11'); servizio('mono', 'Monouso', 7, '12/14'); }
   else { servizio('bian', 'Biancheria', 9, '1/3'); servizio('atrio', 'Atrio', 9, '3/5'); servizio('mono', 'Monouso', 9, '5/7'); }
   const info = document.createElement('div'); info.className = 'scInfo'; info.id = 'scInfo'; info.style.cssText = orizSchermo() ? 'grid-row:2/7;grid-column:2/14' : 'grid-row:3/9;grid-column:2/6';
-  info.innerHTML = '<span>Tocca: vai alla camera</span><span>Tieni premuto: cosa serve</span>'; g.appendChild(info);
+  info.innerHTML = '<span>Tocca: vai alla camera</span><span>Tieni premuto: cosa serve</span><span class="scMod">Moduli: A 1-12 · B 13-26 · C 27-36 · D 37-48</span>'; g.appendChild(info);
   box.style.display = 'flex'; if (!giaAperto) Suono.play('tocco');
   aggiornaSceltaCamera();
   clearInterval(scTimer); scTimer = setInterval(() => { if (box.style.display !== 'flex' || !G) { clearInterval(scTimer); return; } aggiornaSceltaCamera(); }, 600);
@@ -1754,7 +1757,7 @@ function cosaServe(id) {
 }
 function infoCamera(id) {
   const el = $('scInfo'); if (!el) return; const L = LOC[id];
-  el.innerHTML = '<b>' + L.corto + '</b><span>' + cosaServe(id) + '</span>'; el.classList.add('on');
+  el.innerHTML = '<b>' + L.corto + ' · Modulo ' + modulo(L.letti[0]) + '</b><span>' + cosaServe(id) + '</span>'; el.classList.add('on');
   if (prefs.vibra && navigator.vibrate) navigator.vibrate(30); Suono.play('tocco');
 }
 function aggiornaSceltaCamera() {

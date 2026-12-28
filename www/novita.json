@@ -1,6 +1,17 @@
 {
  "versioni": [
   {
+   "build": 61,
+   "voci": [
+    {
+     "tipo": "novita",
+     "titolo": "Moduli A, B, C, D",
+     "testo": "Ogni camera ha il suo modulo: A letti 1-12, B 13-26, C 27-36, D 37-48. I prelievi li chiede l'infermiera del modulo, monouso e biancheria l'OSS.",
+     "dove": "Turni e riquadro delle camere"
+    }
+   ]
+  },
+  {
    "build": 59,
    "voci": [
     {
