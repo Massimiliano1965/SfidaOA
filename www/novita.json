@@ -1,6 +1,35 @@
 {
  "versioni": [
   {
+   "build": 63,
+   "voci": [
+    {
+     "tipo": "novita",
+     "titolo": "Colori dei Moduli",
+     "testo": "Sotto ogni camera una riga col colore del suo modulo, sulla mappa e nel riquadro delle camere.",
+     "dove": "Mappa e riquadro delle camere"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Chi Chiama",
+     "testo": "Ogni modulo ha la sua infermiera e la sua OSS col nome: al telefono e nei messaggi sai chi ti cerca.",
+     "dove": "Turni"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "Diete per Modulo",
+     "testo": "Al computer stampi quattro fogli, uno per modulo, e li consegni a ogni infermiera.",
+     "dove": "Turno del mattino"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "Moduli a Fine Turno",
+     "testo": "A fine turno vedi in quale modulo hai fatto più strada e più ritardi.",
+     "dove": "Fine turno"
+    }
+   ]
+  },
+  {
    "build": 61,
    "voci": [
     {

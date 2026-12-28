@@ -154,6 +154,13 @@ addLoc('atl', { nome: 'ATL', corto: 'ATL', rect: [116, 524, 58, 30], s: 0, door:
 addLoc('pc', { nome: 'Computer', corto: 'Computer', rect: [186, 524, 58, 30], s: 0, door: [214, 522] });
 const SERVIZI = ['atrio', 'mono', 'bian', 'tis', 'angG', 'angP', 'pc', 'atl'];
 // moduli: un'infermiera (prelievi, LAB, MICRO) e un'OSS (monouso, biancheria) per modulo. A e B gastro, C e D pneumo
+const MOD_COL = { A: '#3fc1d6', B: '#6fa8ff', C: '#c39bff', D: '#ff92bd' };
+const MOD_NOMI = { A: ['Laura', 'Rita'], B: ['Chiara', 'Sonia'], C: ['Paola', 'Marta'], D: ['Elena', 'Franca'] };   // [infermiera, OSS], nomi inventati
+function modDelTask(t) {
+  if (t.mod) return t.mod; if (t.letto) return modulo(t.letto);
+  if (t.targets && t.targets.size === 1) { const L = LOC[[...t.targets][0]]; if (L && L.camera) return modulo(L.letti[0]); }
+  const L = LOC[t.dove]; return L && L.camera ? modulo(L.letti[0]) : null;
+}
 function modulo(letto) { return letto <= 12 ? 'A' : letto <= 26 ? 'B' : letto <= 36 ? 'C' : 'D'; }
 function cameraDelLetto(n) { return CAMERE.find(c => c.letti.includes(n)); }
 
@@ -254,14 +261,14 @@ const EV = {
   prelievo: a => prelievo(a[0], a[1], a[2]),
   merenda: () => nuovoTask({ tipo: 'te', titolo: 'Merenda: tè, caffè, camomilla', dove: 'tis', servite: new Set(), scad: 125, avviso: 'Ore 16:00: merenda' }),
   caffe: () => { G.gentile.push({ tipo: 'caffe', loc: 'tis', fino: 180, fatto: false }); },
-  biancExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: G.min + 35, avviso: 'OSS modulo ' + modulo(c.letti[0]) + ': biancheria in ' + c.corto }); },
+  biancExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: G.min + 35, mod: modulo(c.letti[0]), avviso: MOD_NOMI[modulo(c.letti[0])][1] + ', OSS ' + modulo(c.letti[0]) + ': biancheria in ' + c.corto }); },
   arianna: () => { const [rep, piano] = rnd([['Torre 2', 'Piano 1'], ['Cardiologia', 'Piano 2'], ['Direzione sanitaria', 'Piano 0'], ['Radiologia', 'Piano -1']]);
     nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Documenti', rep, piano, da: 'angG', chiama: 'arianna', titolo: 'Documenti di Arianna', dove: 'angG', fase: 0, scad: G.min + 45, avviso: 'Arianna: porta subito questi documenti in ' + rep, urg: true }); },
   cardiologia: () => nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Farmaco', rep: 'Cardiologia', piano: 'Piano 2', titolo: 'Farmaco in Cardiologia', dove: 'angG', fase: 0, scad: 225, avviso: 'Farmaco da portare in Cardiologia' }),
   // pomeriggio: si va a ritirare la cartella al CAD (centro diabetici) e la si porta all'angolare
   cad: () => { const l = rnd(lettiOcc()), ang = cameraDelLetto(l).lato === 'P' ? 'angP' : 'angG'; nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Cartella', rep: 'CAD', piano: 'Centro diabetici', letto: l, a: ang, titolo: 'Cartella dal CAD', dove: 'atrio', fase: 0, scad: 130, avviso: 'Cartella letto ' + l + ' pronta al CAD' }); },
   ritiroFarmaco: () => nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Farmaco', rep: 'Medicina Interna', piano: 'Piano 5', a: rnd(['angG', 'angP']), titolo: 'Farmaco da Medicina Interna', dove: 'atrio', fase: 0, scad: 245, avviso: 'Farmaco da ritirare in Medicina Interna' }),
-  monoExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'mono', titolo: 'Monouso extra', dove: 'mono', targets: new Set([c.id]), tot: 1, scad: G.min + 35, avviso: 'OSS modulo ' + modulo(c.letti[0]) + ': monouso in ' + c.corto }); },
+  monoExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'mono', titolo: 'Monouso extra', dove: 'mono', targets: new Set([c.id]), tot: 1, scad: G.min + 35, mod: modulo(c.letti[0]), avviso: MOD_NOMI[modulo(c.letti[0])][1] + ', OSS ' + modulo(c.letti[0]) + ': monouso in ' + c.corto }); },
   cena: () => avviaCena(),
   sparecchio: () => nuovoTask({ tipo: 'spar', titolo: 'Tè e sparecchio', dove: 'atrio', ritirate: new Set(), scad: 360, avviso: 'Ore 20:00: tè e sparecchio' }),
   rientroVisita: letto => nuovoTask({ tipo: 'parte', titolo: 'Vassoio da parte', dove: 'tis', letto, scad: G.min + 25, avviso: 'Letto ' + letto + ' rientrato dalla visita' }),
@@ -313,7 +320,7 @@ function arrivaFarmacia() {
 }
 function prelievo(da, dest, mod) {
   G.badge.prelieviTot++; mod = mod || rnd(da === 'angP' ? ['C', 'D'] : ['A', 'B']);
-  nuovoTask({ tipo: 'prel', titolo: 'Prelievo modulo ' + mod, dove: da, dest, fase: 0, scad: G.min + 15, bonus: 20, urg: true, avviso: 'Prelievo modulo ' + mod + ': ' + LOC[da].nome.toLowerCase() });
+  nuovoTask({ tipo: 'prel', titolo: 'Prelievo modulo ' + mod, dove: da, dest, mod, fase: 0, scad: G.min + 15, bonus: 20, urg: true, avviso: MOD_NOMI[mod][0] + ': prelievo modulo ' + mod });
 }
 function avviaCena() {
   taskAperti('te').forEach(t => {
@@ -410,7 +417,7 @@ function azioniTutte(id) {
   taskAperti('diete').forEach(t => {
     if (t.fase === 0 && id === 'pc') A.push({ l: 'Stampa le diete', f: () => {
       t.fase = 1; t.dove = 'angG'; G.busy += 1.5; Suono.play('dieta');
-      inv.pacchi = inv.pacchi.concat([{ k: 'dieteG', n: 'Diete moduli A-B', a: 'angG', t }, { k: 'dieteP', n: 'Diete moduli C-D', a: 'angP', t }]);
+      inv.pacchi = inv.pacchi.concat(['A', 'B', 'C', 'D'].map(m => ({ k: 'diete' + m, n: 'Diete modulo ' + m, m, a: m < 'C' ? 'angG' : 'angP', t })));
       FB.say('Stampate: verifica con le infermiere', 'pc');
     } });
   });
@@ -449,7 +456,7 @@ function arrivo(id) {
     const qui = inv.pacchi.filter(p => p.a === id);
     if (qui.length) {
       inv.pacchi = inv.pacchi.filter(p => p.a !== id); t0 += 0.3;
-      qui.forEach(p => { Suono.play('consegna'); if (p.t && p.t.tipo === 'atl') return; FB.say(p.n + (p.t && p.t.tipo === 'diete' ? ': verificate con l\'infermiera' : ' consegnata'), id); });
+      qui.forEach(p => { Suono.play('consegna'); if (p.t && p.t.tipo === 'atl') return; FB.say(p.n + (p.t && p.t.tipo === 'diete' ? ': verificate con ' + (p.m ? MOD_NOMI[p.m][0] : 'l\'infermiera') : ' consegnata'), id); });
       const t = qui[0].t;
       if (t && !inv.pacchi.some(p => p.t === t)) { FB.flushAll(); chiudiTask(t, 0); Suono.play('giro'); FB.say(t.tipo === 'diete' ? 'Diete confermate' : t.posta ? 'Posta consegnata' : t.tipo === 'atl' ? 'Consegna completata' : 'Farmacia consegnata', id); }
     }
@@ -681,7 +688,7 @@ function suoniContinui() {
 function chiChiama(c) {
   if (c.nome === 'arianna') return 'Arianna, caposala';
   const a = c.arg && c.arg[0];
-  if (c.nome === 'prelievo' && c.arg) { if (!c.arg[2]) c.arg[2] = rnd(a === 'angP' ? ['C', 'D'] : ['A', 'B']); return 'Infermiera modulo ' + c.arg[2]; }
+  if (c.nome === 'prelievo' && c.arg) { if (!c.arg[2]) c.arg[2] = rnd(a === 'angP' ? ['C', 'D'] : ['A', 'B']); return MOD_NOMI[c.arg[2]][0] + ' · infermiera ' + c.arg[2]; }
   return a && LOC[a] ? LOC[a].nome : 'Angolare';
 }
 function rispondi() {
@@ -722,7 +729,7 @@ function passo(dt) {
     (G.chiamate || []).forEach(c => { c.dal += dm; });
   } else G.tasks.forEach(t => { t.inAttesa = false; });
   // ritardi
-  if (!G.allena) G.tasks.forEach(t => { if (t.stato === 'attivo' && G.min > t.scad) { t.stato = 'ritardo'; (G.ritTitoli = G.ritTitoli || []).push(t.titolo); G.ritardi++; G.punti -= 20; FB.say('In ritardo: ' + t.titolo, t.dove, { urg: true }); Vibra.go('rit' + t.id, [300, 120, 300]); segnaUI(); } });
+  if (!G.allena) G.tasks.forEach(t => { if (t.stato === 'attivo' && G.min > t.scad) { t.stato = 'ritardo'; (G.ritTitoli = G.ritTitoli || []).push(t.titolo); { const m = modDelTask(t); if (m) { G.modRit = G.modRit || {}; G.modRit[m] = (G.modRit[m] || 0) + 1; } } G.ritardi++; G.punti -= 20; FB.say('In ritardo: ' + t.titolo, t.dove, { urg: true }); Vibra.go('rit' + t.id, [300, 120, 300]); segnaUI(); } });
   // npc
   if (G.npc && G.min > G.npc.fino) { G.npc = null; segnaUI(); }
   // viaggio
@@ -735,6 +742,7 @@ function passo(dt) {
   const joy = typeof passoJoystick === 'function' && passoJoystick(dm);
   if (!joy && P.path && G.busy === 0) {
     const passoU = velocita() * dm; P.path.prog += passoU; G.dist += Math.min(passoU, P.path.L);
+    { const dl = LOC[P.path.to]; if (dl && dl.camera) { const m = modulo(dl.letti[0]); G.modKm = G.modKm || {}; G.modKm[m] = (G.modKm[m] || 0) + Math.min(passoU, P.path.L); } }
     if (P.path.prog >= P.path.L) {
       P.pos = LOC[P.path.to].door.slice(); P.loc = P.path.to; P.path = null; arrivo(P.loc);
     } else {
@@ -844,6 +852,7 @@ function disegna() {
   CAMERE.forEach(cam => {
     const [x, y, w, h] = cam.rect;
     const vuota = !occupata(cam.id); cx.fillStyle = vuota ? '#22333b' : cam.lato === 'G' ? '#1d4a63' : '#3f3676'; rr(x, y, w, h, 4); cx.fill();
+    { const mc = MOD_COL[modulo(cam.letti[0])]; cx.fillStyle = vuota ? mc + '66' : mc; if (cam.rect[1] < 100) cx.fillRect(x + 2, y + h - 4, w - 4, 3); else if (x < 100) cx.fillRect(x + w - 4, y + 3, 3, h - 6); else cx.fillRect(x + 1, y + 3, 3, h - 6); }
     const o = ob.get(cam.id);
     if (o) { cx.lineWidth = 2.5; cx.strokeStyle = o === 'urg' ? '#e8735a' : 'rgba(242,184,75,' + (0.55 + 0.45 * lamp) + ')'; rr(x + 1, y + 1, w - 2, h - 2, 4); cx.stroke(); }
     cx.fillStyle = vuota ? '#5d7078' : '#e8f1f4'; cx.font = '700 10px system-ui';
@@ -1070,7 +1079,7 @@ function sottotitolo(t) {
     case 'te': return t.servite.size < nOcc() ? t.servite.size + '/' + nOcc() + ' camere · ' + (G.parcheggio && G.parcheggio.c === 'te' ? 'Carrello davanti a ' + LOC[G.parcheggio.loc].nome.toLowerCase() : G.inv.carrello === 'te' ? 'Carrello con te' : 'Carrello in tisaneria') : 'Riporta il carrello in tisaneria';
     case 'rep': if (t.verso === 'ritira' || (t.verso === 'scambio' && t.fase === 2)) return t.fase === 0 ? 'Ascensore in atrio' : (t.poi === 'Stupefacenti' || t.cosa === 'Farmaco') ? 'Porta ad Arianna in ' + LOC[t.a].corto.toLowerCase() : 'Porta in ' + LOC[t.a].nome.toLowerCase(); return t.fase === 0 ? 'Prendi in ' + LOC[t.da || 'angG'].nome.toLowerCase() : 'Ascensore in atrio';
     case 'atl': return t.fase === 0 ? 'Suona: vai a liberarla' : t.cosa + ' in ' + LOC[t.a].nome.toLowerCase();
-    case 'diete': return t.fase === 0 ? 'Stampa al computer' : 'Infermiere: A-B gastro, C-D pneumo';
+    case 'diete': return t.fase === 0 ? 'Stampa al computer' : 'Una per modulo: A-B gastro, C-D pneumo';
     case 'cena': { const c = G.cena; if (!c) return ''; if (!c.preso) return G.min < 270 ? 'Carrello in atrio alle ' + fmtOra(270) : 'Carrello in atrio'; if (c.finito) return 'Riporta il carrello in atrio'; return c.serviti.size + '/' + c.daServire.size + ' letti · Tocca per il foglio'; }
     case 'extra': return 'Letto ' + t.letto + ' · ' + (G.inv.vassoio && G.inv.vassoio.task === t ? 'Portalo in camera' : 'Ritira in atrio');
     case 'spar': return t.ritirate.size < nOcc() ? t.ritirate.size + '/' + nOcc() + ' camere' : 'Riporta il carrello in atrio';
@@ -1195,7 +1204,7 @@ function salvaTurno() {
     const tid = t => t ? t.id : null, inv = G.inv;
     const dati = {
       v: 1, quando: Date.now(), pg: prefs.pg,
-      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, occ: G.occ, liv: G.liv, inizio: G.inizio, mattino: G.mattino, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi, chiamate: G.chiamate || [], parcheggio: G.parcheggio || null, allena: !!G.allena, errTesti: G.errTesti || [], ritTitoli: G.ritTitoli || [], ariRichiami: G.ariRichiami || 0 },
+      g: { min: G.min, seq: G.seq, dist: G.dist, kmExtra: G.kmExtra || 0, punti: G.punti, simpatia: G.simpatia, errori: G.errori, ritardi: G.ritardi, modKm: G.modKm || {}, modRit: G.modRit || {}, riserva: G.riserva, bonusTot: G.bonusTot, busy: G.busy, altri: G.altri, collega: G.collega, occ: G.occ, liv: G.liv, inizio: G.inizio, mattino: G.mattino, badge: G.badge, gentile: G.gentile, npc: G.npc, eventi: G.eventi, chiamate: G.chiamate || [], parcheggio: G.parcheggio || null, allena: !!G.allena, errTesti: G.errTesti || [], ritTitoli: G.ritTitoli || [], ariRichiami: G.ariRichiami || 0 },
       p: { loc: G.p.loc, pos: G.p.pos, dir: G.p.dir, libero: !!G.p.libero, verso: G.p.path ? G.p.path.to : null },
       tasks: G.tasks.map(t => { const o = Object.assign({}, t); SET_TASK.forEach(k => { if (t[k] instanceof Set) o[k] = { set: [...t[k]] }; }); return o; }),
       cena: G.cena ? Object.assign({}, G.cena, Object.fromEntries(SET_CENA.map(k => [k, [...G.cena[k]]]))) : null,
@@ -1265,6 +1274,12 @@ function consiglioArianna(incompleti, stelle, tantiKm) {
   if (tantiKm) return 'Hai camminato tanto: prendi biancheria e monouso per tutte le camere in un giro solo, così risparmi strada.';
   return stelle === 3 ? 'Turno perfetto. Prova il livello dopo, o la Sfida Colazione.' : 'Buon passo: la prossima volta prova a chiudere prima i giri lunghi.';
 }
+function rigaModuli() {   // in quale modulo hai fatto più strada e più ritardi
+  const km = G.modKm || {}, rit = G.modRit || {}, r = [], max = o => Object.keys(o).sort((a, b) => o[b] - o[a])[0];
+  const mk = max(km); if (mk && km[mk] > 0) r.push(['Più strada', 'Modulo ' + mk + ' · ' + fmtKm(km[mk] * M_PER_U / 1000)]);
+  const mr = max(rit); if (mr) r.push(['Più ritardi', 'Modulo ' + mr + ' · ' + rit[mr]]);
+  return r;
+}
 function fineTurno() {
   if (G.finito) return; G.finito = true; FB.flushAll(); cancellaTurno();
   const incompleti = taskAperti().length;
@@ -1299,7 +1314,7 @@ function fineTurno() {
   $('fTit').textContent = G.allena ? 'Fine allenamento' : stelle === 3 ? 'Turno perfetto!' : 'Fine turno · ' + fmtOra(360);
   $('fClass').style.display = G.allena ? 'none' : ''; $('fAllena').style.display = G.allena ? '' : 'none';
   $('fStelle').textContent = '★'.repeat(stelle) + '☆'.repeat(3 - stelle);
-  $('fRis').innerHTML = [['Punti', G.punti + (nuovo ? ' · Record' : '')], ['Errori', G.errori], ['Ritardi', G.ritardi], ['Compiti non finiti', incompleti], ['Simpatia', G.simpatia], ['Km percorsi', fmtKm(k)], ['Bonus tempo', G.bonusTot + ' s']].map(r => '<span>' + r[0] + '</span><b>' + r[1] + '</b>').join('');
+  $('fRis').innerHTML = [['Punti', G.punti + (nuovo ? ' · Record' : '')], ['Errori', G.errori], ['Ritardi', G.ritardi], ['Compiti non finiti', incompleti], ['Simpatia', G.simpatia], ['Km percorsi', fmtKm(k)], ['Bonus tempo', G.bonusTot + ' s']].concat(rigaModuli()).map(r => '<span>' + r[0] + '</span><b>' + r[1] + '</b>').join('');
   vistaCl = 'tel'; mostraClassifica(G.liv || 1, null); $('fNome').value = prefs.nome || ''; $('fSalva').disabled = false; $('fSalva').textContent = 'Salva';
   G.salvato = false; nomeFisso(); if (!G.allena && prefs.nome) salvaRisultato(prefs.nome);
   $('fSfida').innerHTML = G.allena ? '' : htmlSfida('turno', G.liv || 1, G.punti);
@@ -1707,7 +1722,7 @@ function sceltaCamera(lista, toccata) {
   // come in reparto: dalla lobby 1-2 in basso a sinistra, sali fino a 11-12, angolo 13, in alto fino alla 36, a destra 37-48 fino in fondo
   const [[, alto], [, sx], [, dx]] = gruppiCamere(), g = document.createElement('div'); g.className = 'scMappa'; box.appendChild(g);
   const bottone = (L, r, c) => {
-    const b = document.createElement('button'); b.className = 'scB'; b.dataset.id = L.id; b.style.gridRow = r; b.style.gridColumn = c;
+    const b = document.createElement('button'); b.className = 'scB'; b.dataset.id = L.id; b.style.gridRow = r; b.style.gridColumn = c; b.style.setProperty('--mod', MOD_COL[modulo(L.letti[0])]);
     b.innerHTML = '<b>' + Math.max(...L.letti) + '</b><b>' + Math.min(...L.letti) + '</b>';
     let tLungo = 0, lungo = false;
     b.addEventListener('pointerdown', () => { lungo = false; clearTimeout(tLungo); tLungo = setTimeout(() => { lungo = true; infoCamera(L.id); }, 450); });
@@ -1735,7 +1750,7 @@ function sceltaCamera(lista, toccata) {
   if (orizSchermo()) { servizio('bian', 'Biancheria', 7, '2/4'); servizio('atl', 'ATL', 7, '5/7'); servizio('atrio', 'Atrio', 7, '7/9'); servizio('pc', 'Computer', 7, '9/11'); servizio('mono', 'Monouso', 7, '12/14'); }
   else { servizio('bian', 'Biancheria', 9, '1/3'); servizio('atrio', 'Atrio', 9, '3/5'); servizio('mono', 'Monouso', 9, '5/7'); }
   const info = document.createElement('div'); info.className = 'scInfo'; info.id = 'scInfo'; info.style.cssText = orizSchermo() ? 'grid-row:2/7;grid-column:2/14' : 'grid-row:3/9;grid-column:2/6';
-  info.innerHTML = '<span>Tocca: vai alla camera</span><span>Tieni premuto: cosa serve</span><span class="scMod">Moduli: A 1-12 · B 13-26 · C 27-36 · D 37-48</span>'; g.appendChild(info);
+  info.innerHTML = '<span>Tocca: vai alla camera</span><span>Tieni premuto: cosa serve</span><span class="scMod">' + ['A 1-12', 'B 13-26', 'C 27-36', 'D 37-48'].map(x => '<i style="color:' + MOD_COL[x[0]] + '">' + x + '</i>').join(' · ') + '</span>'; g.appendChild(info);
   box.style.display = 'flex'; if (!giaAperto) Suono.play('tocco');
   aggiornaSceltaCamera();
   clearInterval(scTimer); scTimer = setInterval(() => { if (box.style.display !== 'flex' || !G) { clearInterval(scTimer); return; } aggiornaSceltaCamera(); }, 600);
