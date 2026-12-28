@@ -14,6 +14,12 @@
      "titolo": "OSS di Persona",
      "testo": "Le OSS ti chiedono monouso e biancheria di persona, non al telefono.",
      "dove": "Turni"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "Max, Joy e Joe",
+     "testo": "I tre personaggi ora si chiamano Max, Joy e Joe.",
+     "dove": "Menu"
     }
    ]
   },

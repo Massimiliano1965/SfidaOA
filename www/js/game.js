@@ -11,7 +11,7 @@ const VISTE = ['mappa', 'schede', 'tre'],   // corridoio tolto (il codice resta 
 function vista() { return VISTE.includes(prefs.vista) ? prefs.vista : 'mappa'; }
 function salvaPrefs() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(prefs)); } catch (e) { } }
 
-const PG = { massimiliano: 'Massimiliano', gioia: 'Gioia', giuseppe: 'Giuseppe' };
+const PG = { massimiliano: 'Max', gioia: 'Joy', giuseppe: 'Joe' };
 const POSE = ['fermo', 'cammina_dx_a', 'cammina_dx_b', 'verso_di_noi', 'di_spalle', 'corre', 'spinge_carrello', 'vassoi', 'lenzuola', 'consegna', 'riceve', 'saluta', 'pollice_su', 'orologio', 'cartellina', 'festa', 'servizio', 'cammina_sx', 'tende', 'tiene_pacco', 'cart_cammina', 'cart_porge', 'cart_tiene', 'acqua_carrello',
   'passo_1', 'passo_2', 'passo_3', 'passo_4', 'porta_pacco', 'porta_posta', 'porta_cartella', 'porta_sacchetto'];   // righe 7-8: di lato, guardano a destra
 const CW = 140, CH = 120;
