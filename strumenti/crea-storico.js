@@ -2,7 +2,7 @@
 // Uso: node strumenti/crea-storico.js   (prima di ogni push)
 // RISERVATO: cose che non devono MAI comparire (gesti nascosti, sblocchi, segreti, firme, prove tecniche).
 const { execSync } = require('child_process'), fs = require('fs'), path = require('path');
-const RISERVATO = /tocch|segret|sblocc|riservat|nascost|chiave|keystore|password|firma|secret|bot\b|prova tecnica|apk di prova|merge|workflow|actions|build\.yml|pages|sw\.js|cache|arianna|stupefac/i;
+const RISERVATO = /tocch|segret|sblocc|riservat|nascost|chiave|keystore|password|firma|secret|bot\b|prova tecnica|apk di prova|merge|workflow|actions|build\.yml|pages|sw\.js|cache|arianna|silvia|stupefac/i;
 const log = execSync('git log --date=short --pretty=format:%ad%x09%s', { cwd: path.join(__dirname, '..') }).toString().trim().split('\n');
 const giorni = {};
 log.forEach(r => {

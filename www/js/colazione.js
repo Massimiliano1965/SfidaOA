@@ -82,7 +82,7 @@ const Colaz = (() => {
     S.lista = h; $('czElenco').innerHTML = h;
     ariFoglio(); disegnaGriglia();
   }
-  function ariFoglio() { const el = $('czAri'); if (el && ASSETS.ari) el.innerHTML = '<img src="' + ASSETS.ari.foglio + '" alt=""><div><b>Silvia</b><span>Ecco il foglio di oggi: segna digiuni e diabetici' + (S.L.dis ? ' e disfagici' : '') + '.</span></div>'; }
+  function ariFoglio() { const el = $('czAri'); if (el && ASSETS.ari) el.innerHTML = '<img src="' + ASSETS.ari.foglio + '" alt=""><div><b>Caposala</b><span>Ecco il foglio di oggi: segna digiuni e diabetici' + (S.L.dis ? ' e disfagici' : '') + '.</span></div>'; }
   function disegnaGriglia() {
     const g = $('czGriglia'); g.innerHTML = '';
     S.letti.forEach(b => {
@@ -265,7 +265,7 @@ const Colaz = (() => {
       '<div class="riga"><span>Punti</span><b>' + tot + (nuovoR ? ' · Record!' : '') + '</b></div>' +
       (S.log.length ? '<div class="czLog">' + S.log.slice(-8).join('<br>') + '</div>' : '') +
       '<div id="czWeb" class="clMini"></div>' + htmlSfida('colaz', S.liv, tot) +
-      (S.err === 0 && S.errSegni === 0 && ASSETS.ari ? '<div class="ariBox"><img src="' + ASSETS.ari.applaude + '" alt=""><div><b>Silvia</b><span>Colazione perfetta, brava squadra!</span></div></div>' : '');
+      (S.err === 0 && S.errSegni === 0 && ASSETS.ari ? '<div class="ariBox"><img src="' + ASSETS.ari.applaude + '" alt=""><div><b>Caposala</b><span>Colazione perfetta, brava squadra!</span></div></div>' : '');
     segnaStat('cz_' + S.liv, tot, S.err === 0 && S.errSegni === 0 ? 1 : 0);
     Suono.play('giro'); fase('czFine'); classificaMini($('czWeb'), S.liv, tot); controllaMedaglie();
   }

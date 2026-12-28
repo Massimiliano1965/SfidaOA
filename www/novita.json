@@ -6,7 +6,7 @@
     {
      "tipo": "miglioramento",
      "titolo": "Gioco di Fantasia",
-     "testo": "La caposala ora si chiama Silvia, i farmaci della farmacia interna sono «farmaci speciali» e nel menu c'è l'avviso che il gioco è di fantasia.",
+     "testo": "La caposala non ha più un nome, i farmaci della farmacia interna sono «farmaci speciali» e nel menu c'è l'avviso che il gioco è di fantasia.",
      "dove": "Menu e Come si gioca"
     },
     {
@@ -29,7 +29,7 @@
     {
      "tipo": "novita",
      "titolo": "Chi Chiama",
-     "testo": "Ogni modulo ha la sua infermiera e la sua OSS col nome: al telefono e nei messaggi sai chi ti cerca.",
+     "testo": "Ogni modulo ha la sua infermiera e la sua OSS: al telefono e nei messaggi sai chi ti cerca.",
      "dove": "Turni"
     },
     {
@@ -68,8 +68,8 @@
     },
     {
      "tipo": "novita",
-     "titolo": "Consiglio di Silvia",
-     "testo": "A fine turno tocca Silvia: ti dà un consiglio sul turno appena fatto.",
+     "titolo": "Consiglio della Caposala",
+     "testo": "A fine turno tocca la caposala: ti dà un consiglio sul turno appena fatto.",
      "dove": "Fine turno"
     },
     {
@@ -142,8 +142,8 @@
    "voci": [
     {
      "tipo": "novita",
-     "titolo": "Silvia in reparto",
-     "testo": "Se lasci un carrello in corridoio per più di un quarto d'ora, Silvia passa e te lo fa notare. A fine turno ti dice com'è andata, e nella Sfida Colazione ti consegna il foglio del giorno. Con «Riprendo subito il carrello» ci vai al volo. Se la colazione è perfetta, Silvia applaude.",
+     "titolo": "La Caposala in Reparto",
+     "testo": "Se lasci un carrello in corridoio per più di un quarto d'ora, la caposala passa e te lo fa notare. A fine turno ti dice com'è andata, e nella Sfida Colazione ti consegna il foglio del giorno. Con «Riprendo subito il carrello» ci vai al volo. Se la colazione è perfetta, la caposala applaude.",
      "dove": "Turno e Sfida Colazione"
     }
    ]
@@ -159,14 +159,14 @@
     },
     {
      "tipo": "novita",
-     "titolo": "Silvia, la caposala",
-     "testo": "Nel Master Silvia ti dà la richiesta dei farmaci speciali e riceve farmaci speciali e farmaci della farmacia: la trovi accanto all'angolare.",
+     "titolo": "La Caposala",
+     "testo": "Nel Master la caposala ti dà la richiesta dei farmaci speciali e riceve farmaci speciali e farmaci della farmacia: la trovi accanto all'angolare.",
      "dove": "Master"
     },
     {
      "tipo": "novita",
-     "titolo": "Silvia ti chiama",
-     "testo": "Nei turni del mattino più difficili Silvia telefona: documenti urgenti da prendere da lei e portare in un altro reparto. La trovi anche nella vista 3D.",
+     "titolo": "La Caposala ti Chiama",
+     "testo": "Nei turni del mattino più difficili la caposala telefona: documenti urgenti da prendere da lei e portare in un altro reparto. La trovi anche nella vista 3D.",
      "dove": "Livelli 4 e 5"
     }
    ]

@@ -562,7 +562,7 @@ function disegnaTre() {
     if (tn && T3.npc.material.map !== tn) { T3.npc.material.map = tn; T3.npc.material.needsUpdate = true; }
     T3.npc.position.set(nx, 0, nz); T3.npcOmbra.position.set(nx, 0.03, nz); T3.npc.visible = T3.npcOmbra.visible = true;
   } else T3.npc.visible = T3.npcOmbra.visible = false;
-  const ari = typeof dovSilvia === 'function' ? dovSilvia() : null;
+  const ari = typeof dovCaposala === 'function' ? dovCaposala() : null;
   if (ari) {
     if (!T3.ari) { T3.ari = nuovoPersonaggio(2.0); T3.ariOmbra = ombra(0.4); }
     const L = LOC[ari.loc], [ax, az] = ari.pos ? w3(ari.pos[0] - 18, ari.pos[1]) : w3(ari.loc === 'angP' ? L.rect[0] + L.rect[2] + 4 : L.rect[0] - 4, L.rect[1] + L.rect[3]), ta = texPosa('arianna', ari.pose, ari.loc === 'angP');
