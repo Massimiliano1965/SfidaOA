@@ -1646,7 +1646,7 @@ function sceltaCamera(lista, toccata) {
   scLista = lista; if (!giaAperto) scScelta = null;
   box.innerHTML = '<div class="scTesta"><div class="scT">Tutte le Camere</div><button class="scX">✕</button></div>';
   box.querySelector('.scX').onclick = ev => { ev.stopPropagation(); chiudiSceltaCamera(); };
-  // disposte come sulla mappa: fila in alto 13-36, a sinistra 1-12 (11-12 in alto), a destra 37-48
+  // fila in alto 13-36, a sinistra 1-12 (1-2 in alto), a destra 37-48 (37-38 in alto)
   const [[, alto], [, sx], [, dx]] = gruppiCamere(), g = document.createElement('div'); g.className = 'scMappa'; box.appendChild(g);
   const bottone = (L, r, c) => {
     const b = document.createElement('button'); b.className = 'scB'; b.dataset.id = L.id; b.style.gridRow = r; b.style.gridColumn = c;
@@ -1659,7 +1659,7 @@ function sceltaCamera(lista, toccata) {
     g.appendChild(b);
   };
   alto.forEach((L, i) => bottone(L, 1 + Math.floor(i / 6), 1 + i % 6));
-  sx.slice().reverse().forEach((L, i) => bottone(L, 3 + i, 1));
+  sx.forEach((L, i) => bottone(L, 3 + i, 1));   // 1-2 in alto
   dx.forEach((L, i) => bottone(L, 3 + i, 6));
   const info = document.createElement('div'); info.className = 'scInfo'; info.id = 'scInfo'; info.style.cssText = 'grid-row:3/9;grid-column:2/6';
   info.innerHTML = '<span>Tocca: vai alla camera</span><span>Tieni premuto: cosa serve</span>'; g.appendChild(info);

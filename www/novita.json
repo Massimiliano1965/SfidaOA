@@ -5,8 +5,8 @@
    "voci": [
     {
      "tipo": "miglioramento",
-     "titolo": "Camere come sulla mappa",
-     "testo": "Nel riquadro di tutte le camere ognuna sta al suo posto, come in reparto: 13-36 in alto, 1-12 a sinistra, 37-48 a destra.",
+     "titolo": "Camere in ordine",
+     "testo": "Nel riquadro di tutte le camere: 13-36 in alto, 1-12 a sinistra con la 1 in alto, 37-48 a destra.",
      "dove": "Vista Mappa e 3D"
     }
    ]
