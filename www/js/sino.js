@@ -17,7 +17,7 @@ const Sino = (() => {
     ['Biscotti e fette biscottate sullo stesso vassoio?', false, 'O biscotti o fette, mai insieme'],
     ['Giorno pari: la colazione parte dal letto 1?', false, 'Giorni pari si parte dall\'ultimo letto'],
     ['Giorno dispari: la colazione parte dal letto 1?', true, 'Dispari dal letto 1, pari dall\'ultimo'],
-    ['Le diete stampate si confermano con le infermiere?', true, 'Moduli A-B gastro, C-D pneumo'],
+    ['Le diete stampate si confermano con le infermiere?', true, 'Una per modulo, con l\'infermiera del modulo'],
     ['I farmaci speciali si ritirano senza la richiesta del coordinatore?', false, 'Prima la richiesta dal coordinatore'],
     ['Nuovo ingresso dopo la stampa: serve un vassoio extra?', true, 'Si chiede il vassoio in più'],
     ['Alle 20 si porta tè o camomilla e si sparecchia?', true, 'Tè, camomilla e ritiro vassoi'],

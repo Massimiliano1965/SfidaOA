@@ -262,7 +262,7 @@ const EV = {
   caffe: () => { G.gentile.push({ tipo: 'caffe', loc: 'tis', fino: 180, fatto: false }); },
   biancExtra: () => { const c = rnd(camereOcc()); nuovoTask({ tipo: 'lenz', titolo: 'Biancheria extra', dove: 'bian', targets: new Set([c.id]), tot: 1, scad: G.min + 35, mod: modulo(c.letti[0]), avviso: 'OSS ' + modulo(c.letti[0]) + ' ti chiede: biancheria in ' + c.corto }); },
   arianna: () => { const [rep, piano] = rnd([['Torre 2', 'Piano 1'], ['Cardiologia', 'Piano 2'], ['Direzione sanitaria', 'Piano 0'], ['Radiologia', 'Piano -1']]);
-    nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Documenti', rep, piano, da: 'angG', chiama: 'arianna', titolo: 'Documenti della caposala', dove: 'angG', fase: 0, scad: G.min + 45, avviso: 'Caposala: porta subito questi documenti in ' + rep, urg: true }); },
+    nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Documenti', rep, piano, da: 'angG', chiama: 'arianna', titolo: 'Documenti caposala', dove: 'angG', fase: 0, scad: G.min + 45, avviso: 'Caposala: documenti urgenti per ' + rep, urg: true }); },
   cardiologia: () => nuovoTask({ tipo: 'rep', verso: 'porta', cosa: 'Farmaco', rep: 'Cardiologia', piano: 'Piano 2', titolo: 'Farmaco in Cardiologia', dove: 'angG', fase: 0, scad: 225, avviso: 'Farmaco da portare in Cardiologia' }),
   // pomeriggio: si va a ritirare la cartella al CAD (centro diabetici) e la si porta all'angolare
   cad: () => { const l = rnd(lettiOcc()), ang = cameraDelLetto(l).lato === 'P' ? 'angP' : 'angG'; nuovoTask({ tipo: 'rep', verso: 'ritira', cosa: 'Cartella', rep: 'CAD', piano: 'Centro diabetici', letto: l, a: ang, titolo: 'Cartella dal CAD', dove: 'atrio', fase: 0, scad: 130, avviso: 'Cartella letto ' + l + ' pronta al CAD' }); },
@@ -1491,6 +1491,7 @@ function applicaVista() {
   $('gioco').classList.toggle('v3', v === 'tre');
   orizzontale(v === 'tre' && $('gioco').classList.contains('on'));
   if (v === 'tre' && typeof ridimensionaTre === 'function') ridimensionaTre();
+  { const sc = $('sceltaCam'); if (sc && sc.style.display === 'flex') { sceltaCamera(scLista); aggiornaSceltaCamera(); } }
   segnaUI();
 }
 // 3D in orizzontale a schermo intero (solo telefono/tablet); le altre viste restano in verticale
@@ -1742,7 +1743,7 @@ function sceltaCamera(lista, toccata) {
   }
   // in basso, come in reparto: biancheria a sinistra, atrio con ATL e computer, monouso a destra
   const servizio = (id, testo, r, c) => {
-    const b = document.createElement('button'); b.className = 'scB S'; b.dataset.id = id; b.style.gridRow = r; b.style.gridColumn = c; b.innerHTML = testo;
+    const b = document.createElement('button'); b.className = 'scB S'; b.dataset.id = id; b.style.gridRow = r; b.style.gridColumn = c; b.innerHTML = '<span>' + testo + '</span>';
     b.onclick = ev => { ev.stopPropagation(); scScelta = id; Suono.play('tocco'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(12); vaiA(id); aggiornaSceltaCamera(); };
     g.appendChild(b);
   };

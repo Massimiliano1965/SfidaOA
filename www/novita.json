@@ -1,6 +1,35 @@
 {
  "versioni": [
   {
+   "build": 67,
+   "voci": [
+    {
+     "tipo": "correzione",
+     "titolo": "Domande Intere",
+     "testo": "In Vassoio Giusto? le domande lunghe si leggono tutte, non vengono più tagliate.",
+     "dove": "Vassoio Giusto?"
+    },
+    {
+     "tipo": "correzione",
+     "titolo": "Riquadro Camere Intero",
+     "testo": "Il riquadro delle camere sta tutto nello schermo, anche la fila con biancheria, atrio e monouso, su ogni telefono.",
+     "dove": "Mappa e 3D"
+    },
+    {
+     "tipo": "correzione",
+     "titolo": "Colazione senza Scorrere",
+     "testo": "Nel giro della colazione i pulsanti Svuota, Digiuno e Servi si vedono sempre, senza scorrere. I letti di digiuni e diabetici vanno a capo invece di sparire.",
+     "dove": "Sfida Colazione"
+    },
+    {
+     "tipo": "correzione",
+     "titolo": "Messaggi su Due Righe",
+     "testo": "I messaggi lunghi in reparto vanno a capo invece di finire coi puntini, e i punti negativi non coprono più la simpatia.",
+     "dove": "Turni"
+    }
+   ]
+  },
+  {
    "build": 65,
    "voci": [
     {
