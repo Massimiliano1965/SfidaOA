@@ -670,6 +670,11 @@ function tick(now) {
   const dt = Math.min(0.1, (now - lastT) / 1000 || 0); lastT = now; animT += dt;
   if (!G || !$('gioco').classList.contains('on')) return;
   if (!G.pausa && !G.finito) passo(dt);
+  // 3D in pausa: due disegni al secondo bastano, il telefono non scalda per niente
+  if ((G.pausa || G.finito) && vista() === 'tre' && T3.ok && !T3.dita.size) {
+    if (T3.fermoT && now - T3.fermoT < 500) return;
+    T3.fermoT = now;
+  } else if (typeof T3 !== 'undefined') T3.fermoT = 0;
   disegna();
   if (uiSporca) { aggiornaUI(); uiSporca = false; }
   aggiornaBolle();

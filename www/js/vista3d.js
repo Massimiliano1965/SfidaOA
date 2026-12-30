@@ -101,6 +101,7 @@ function initTre() {
   r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   r.setClearColor(C3.cielo, 1);
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.shadowMap.autoUpdate = false; T3.ombreT = 0;   // le ombre si ricalcolano solo quando serve (vedi aggiornaOmbre): sono più di metà del lavoro
   $('tre').appendChild(r.domElement);
   T3.renderer = r;
   // Android può togliere la grafica 3D quando l'app va in secondo piano: al ritorno si ricostruisce
@@ -484,7 +485,7 @@ function rilasciaJoy() {
 function ridimensionaTre() {
   if (!T3.ok) return;
   const r = $('stage').getBoundingClientRect();
-  T3.renderer.setSize(r.width, r.height); T3.cam.aspect = r.width / Math.max(1, r.height); T3.cam.updateProjectionMatrix();
+  T3.fermoT = 0; T3.renderer.setSize(r.width, r.height); T3.cam.aspect = r.width / Math.max(1, r.height); T3.cam.updateProjectionMatrix();
 }
 function riavviaTre() {
   try { if (T3.renderer) { T3.renderer.domElement.remove(); T3.renderer.dispose(); } } catch (e) { }
@@ -523,6 +524,12 @@ function mostraCarrelli(px, pz, mx, mz) {
   const te = taskAperti('te')[0];
   if (te && c !== 'te' && !(G.parcheggio && G.parcheggio.c === 'te')) { const [x, z] = w3(LOC.tis.door[0], LOC.tis.door[1]), m = T3.cv.posto[G.mattino ? 'pasti' : 'caffe']; m.visible = true; m.position.set(x + 2, 0, z - 0.4); m.rotation.y = 0; }
   else if (G.cena && !G.cena.preso && G.min >= 270 && c !== 'cena') { const [x, z] = w3(LOC.atrio.door[0], LOC.atrio.door[1]), m = T3.cv.posto.pasti; m.visible = true; m.position.set(x + 2.2, 0, z + 0.6); m.rotation.y = 0; }
+}
+// Ombre: 4 volte al secondo; 15 mentre si spinge un carrello, così la sua ombra non resta indietro
+function aggiornaOmbre(simuove) {
+  const ora = performance.now(), ogni = simuove && G.inv.carrello ? 66 : 250;
+  if (T3.ombreT && ora - T3.ombreT < ogni) return;
+  T3.ombreT = ora; T3.renderer.shadowMap.needsUpdate = true;
 }
 function disegnaTre() {
   if (T3.perso) return;
@@ -595,6 +602,7 @@ function disegnaTre() {
   T3.camPos.x += (cx - T3.camPos.x) * 0.2; T3.camPos.y += (cy - T3.camPos.y) * 0.2; T3.camPos.z += (cz - T3.camPos.z) * 0.2;
   T3.cam.position.copy(T3.camPos); T3.cam.lookAt(T3.tx, 0.6, T3.tz);
   aggiornaLuce3();
+  aggiornaOmbre(Math.hypot(mx, mz) > 0.002);
   T3.renderer.render(T3.scene, T3.cam);
   disegnaMini3();
 }
