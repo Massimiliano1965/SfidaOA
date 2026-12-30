@@ -31,6 +31,9 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 #splash{align-items:center;justify-content:center;text-align:center;gap:10px}
 #splash .logo{font-size:46px;font-weight:800;letter-spacing:1px}
 #splash .logo b{color:var(--lil)}
+#splash .opLogo{width:150px;height:150px;margin-top:18px}#splash .opNome{font-size:20px;font-weight:800;letter-spacing:3px;color:#e8c56a;text-transform:uppercase}
+.opTitolo{display:flex;align-items:center;justify-content:center;gap:10px}.opTitolo img{width:52px;height:52px}
+.opFine{display:flex;align-items:center;gap:12px;background:#2a2410;border:2px solid #d9b45a;border-radius:14px;padding:8px 12px}.opFine img{width:64px;height:64px;flex:none}.opFine div{display:flex;flex-direction:column}.opFine b{color:#e8c56a;letter-spacing:2px;text-transform:uppercase;font-size:15px}.opFine span{font-size:16px}
 #splash .firma{position:absolute;bottom:34px;left:0;right:0;font-size:15px;color:var(--mut)}
 #splash .firma b{color:var(--txt);font-size:17px;display:block;margin-bottom:2px}
 /* scelta */
@@ -147,8 +150,8 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 #snGioco{display:none;flex-direction:column;height:100%;gap:8px;padding:8px;box-sizing:border-box;position:relative}
 .snBar{display:flex;align-items:center;height:40px;font-size:22px;font-variant-numeric:tabular-nums}.snBar b:first-child{width:80px}.snBar span{flex:1;text-align:center;color:#f2c230;font-weight:800;font-size:17px}.snBar b:last-child{width:80px;text-align:right}
 #snCv{width:100%;height:auto;aspect-ratio:360/250;border-radius:14px;flex:none}
-.snCard{background:#f4efe3;color:#26323a;border-radius:14px;padding:12px 14px;min-height:150px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;flex:1 1 0}
-#snTesta{display:flex;align-items:center;gap:6px;font-size:18px;height:26px}#snTesto{font-size:18px;font-weight:700;line-height:1.3;flex:1;overflow:hidden}#snDom{font-size:15px;color:#5b6a72;height:20px}
+.snCard{background:#f4efe3;color:#26323a;border-radius:14px;padding:12px 14px;min-height:150px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;flex:1 1 auto}
+#snTesta{display:flex;align-items:center;gap:6px;font-size:18px;height:26px}#snTesto{font-size:22px;font-weight:700;line-height:1.3;flex:1 1 0;min-height:0;overflow:hidden}#snDom{font-size:15px;color:#5b6a72;height:20px}
 .snTasti{display:flex;gap:10px;flex:none}.snTasti button{flex:1;height:86px;border-radius:16px;font-size:30px;font-weight:800;color:#fff}#snSi{background:#34a847}#snNo{background:#c0563f}
 #snToast{position:absolute;left:12px;right:12px;top:56px;background:#1b4556;color:#fff;border-radius:12px;padding:10px 12px;font-size:17px;font-weight:700;text-align:center;display:none;z-index:5}
 #snFine{overflow:auto}.clMini{display:flex;flex-direction:column;gap:4px}.clMini input{flex:1;height:48px;border-radius:12px;border:2px solid var(--lil);background:#0f2a35;color:#fff;font-size:17px;padding:0 12px;min-width:0}
@@ -324,12 +327,14 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 <div id="splash" class="scr on">
   <div class="logo">Sfida <b>OA</b></div>
   <div class="mut" style="font-size:18px">Gastro · Pneumo</div>
+  <img class="opLogo" src="operators.webp" alt="">
+  <div class="opNome">The Operators</div>
   <div class="firma"><b>Made by Max</b>trovareparti@gmail.com</div>
 </div>
 
 <div id="menu" class="scr" style="overflow:auto">
   <div class="col" style="margin-top:auto;margin-bottom:auto">
-    <h1>Sfida <span style="color:var(--lil)">OA</span></h1>
+    <h1 class="opTitolo"><img src="operators.webp" alt="">Sfida <span style="color:var(--lil)">OA</span></h1>
     <div class="mut" style="margin-bottom:10px">Reparto Gastro e Pneumo</div>
     <div style="font-size:16px;font-weight:700;text-align:center">Scegli il personaggio</div>
     <div id="menuPg"></div>
@@ -605,6 +610,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 <div id="fine" class="scr">
   <div class="col">
     <h2 id="fTit">Fine turno</h2>
+    <div id="fOp" class="opFine" style="display:none"><img src="operators.webp" alt=""><div><b>The Operators</b><span>Turno perfetto: benvenuto in squadra!</span></div></div>
     <div id="fAri" class="ariBox"></div>
     <div class="stelle" id="fStelle"></div>
     <div class="ris" id="fRis"></div>

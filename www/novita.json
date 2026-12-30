@@ -1,6 +1,23 @@
 {
  "versioni": [
   {
+   "build": 69,
+   "voci": [
+    {
+     "tipo": "correzione",
+     "titolo": "Domande Sempre Intere",
+     "testo": "In Vassoio Giusto? la domanda è più grande e, se è lunga, il carattere si rimpicciolisce da solo: non viene mai tagliata.",
+     "dove": "Vassoio Giusto?"
+    },
+    {
+     "tipo": "novita",
+     "titolo": "The Operators",
+     "testo": "Il logo della squadra all'avvio, nel menu e a fine turno quando il turno è perfetto.",
+     "dove": "Avvio, menu e fine turno"
+    }
+   ]
+  },
+  {
    "build": 67,
    "voci": [
     {

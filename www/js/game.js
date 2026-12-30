@@ -1287,6 +1287,7 @@ function fineTurno() {
   if (incompleti === 0 && G.errori === 0 && G.ritardi === 0) stelle = 3;
   else if (incompleti === 0 && G.errori + G.ritardi <= 2) stelle = 2;
   else if (incompleti <= 2) stelle = 1;
+  $('fOp').style.display = stelle === 3 && !G.allena ? '' : 'none';
   const badge = [];
   if (G.simpatia > 0) badge.push('Collega d\'oro');
   if (G.badge.prelieviTot && G.badge.prelieviOk === G.badge.prelieviTot) badge.push('Prelievi puntuali');

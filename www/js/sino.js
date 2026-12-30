@@ -73,8 +73,15 @@ const Sino = (() => {
       $('snTesta').innerHTML = '<b>Letto ' + q.letto + '</b>' + (q.tag ? '<span class="czM ' + ({ Diabetico: 'd', Digiuno: 'g', Disfagico: 'f' }[q.tag]) + '">' + q.tag + '</span>' : '');
       $('snTesto').textContent = q.testo; $('snDom').textContent = 'Il vassoio va bene?';
     }
+    adatta();
     scena(q.regola ? null : q.letto);
   }
+  // il testo deve stare sempre tutto nel riquadro: parte grande e si rimpicciolisce solo se serve
+  function adatta() {
+    const t = $('snTesto'); let fs = 22; t.style.fontSize = fs + 'px';
+    while (fs > 13 && t.scrollHeight > t.clientHeight + 1) { fs--; t.style.fontSize = fs + 'px'; }
+  }
+  window.addEventListener('resize', () => { if (S && S.q && $('snGioco').style.display !== 'none') adatta(); });
   // scena: porta della camera e il personaggio col vassoio in mano
   function scena(letto) {
     const c = $('snCv'), g = c.getContext('2d'), W = c.width, H = c.height, fy = H - 18;
