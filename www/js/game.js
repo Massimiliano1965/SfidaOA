@@ -276,9 +276,9 @@ const EV = {
     Suono.play('ascensore');
   }
 };
-const PARI = new Date().getDate() % 2 === 0;
+const giornoPari = () => new Date().getDate() % 2 === 0;
 Object.assign(EV, {
-  colazione: () => { nuovoTask({ tipo: 'te', cosa: 'colazione', titolo: 'Colazione', dove: 'tis', servite: new Set(), scad: 60, avviso: 'Colazione: oggi si parte da ' + (PARI ? 'pneumo (letto 48)' : 'gastro (letto 1)') }); G.gentile.push({ tipo: 'latte', loc: 'tis', fino: 60, fatto: false }); },
+  colazione: () => { nuovoTask({ tipo: 'te', cosa: 'colazione', titolo: 'Colazione', dove: 'tis', servite: new Set(), scad: 60, avviso: 'Colazione: oggi si parte da ' + (giornoPari() ? 'pneumo (letto 48)' : 'gastro (letto 1)') }); G.gentile.push({ tipo: 'latte', loc: 'tis', fino: 60, fatto: false }); },
   carrelloMattino: () => nuovoTask({ tipo: 'merce', titolo: 'Carrello magazzino', dove: 'atrio', carrelli: [{ n: 'Carrello magazzino', to: 'mono' }], fatti: 0, scad: 130, avviso: 'Carrello magazzino in atrio' }),
   giroMono: () => { const tutte = camereOcc().map(c => c.id), n = tutte.length; nuovoTask({ tipo: 'mono', titolo: 'Giro monouso e pappagalli', dove: 'mono', targets: new Set(tutte), tot: n, scad: 165, bonus: 15, avviso: 'Giro monouso e pappagalli: tutte le camere' }); },
   caffeMattino: () => { G.gentile.push({ tipo: 'caffe', loc: 'tis', fino: 150, fatto: false }); },
@@ -481,8 +481,8 @@ function arrivo(id) {
     if (inv.carrello === 'te') {
       const t = taskAperti('te')[0];
       if (t && occupata(id) && !t.servite.has(id) && t.cosa === 'colazione' && t.servite.size === 0) {
-        const giusto = loc.lato === (PARI ? 'P' : 'G');
-        if (giusto) { G.punti += 20; FB.say('Bravo: oggi si parte da ' + (PARI ? 'pneumo' : 'gastro'), id); } else FB.say('Oggi si partiva da ' + (PARI ? 'pneumo' : 'gastro'), id);
+        const giusto = loc.lato === (giornoPari() ? 'P' : 'G');
+        if (giusto) { G.punti += 20; FB.say('Bravo: oggi si parte da ' + (giornoPari() ? 'pneumo' : 'gastro'), id); } else FB.say('Oggi si partiva da ' + (giornoPari() ? 'pneumo' : 'gastro'), id);
       }
       if (t && occupata(id) && !t.servite.has(id)) { t.servite.add(id); t0 += 0.3; fp = 'servizio'; FB.add('te', 1, n => (t.cosa === 'colazione' ? 'Colazione servita in ' : 'Merenda servita in ') + plur(n, 'camera', 'camere'), id, { suono: 'consegna' }); if (t.servite.size >= nOcc()) { FB.flush('te'); FB.say('Riporta il carrello in tisaneria', 'tis'); } }
     }

@@ -3,7 +3,7 @@
    - Il foglio colazione ha numero letto e ingredienti; prima del giro si segnano digiuni e diabetici.
    - Diabetico: al posto dello zucchero va il dolcificante. Alcuni lo sono solo per qualche giorno (terapia).
    - Mai biscotti e fette biscottate insieme: o uno o l'altro.
-   - Giorni pari si parte dall'ultimo letto, dispari dal letto 1.
+   - Giorni pari si parte sempre dal letto 48 (pneumo), dispari dal letto 1 (gastro). Nel livello Facile si fa mezzo giro: pari 48-25, dispari 1-24.
    - Disfagico: bevanda con l'addensante; niente fette né biscotti (crema di biscotti), frutta e fruttino diventano mousse di frutta.
    - Durante il giro: visita saltata (il digiuno fa colazione) e rientro dalla visita (porta la colazione).
 */
@@ -26,7 +26,7 @@ const Colaz = (() => {
   let S = null, timer = 0, toastT = 0, serviti = 0, servitiT = 0;
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   const mischia = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const oggi = new Date(), gg = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+  let oggi = new Date(); const gg = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
   const hhmm = m => { m = Math.floor(m); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 
   function ordine(L) {
@@ -43,8 +43,8 @@ const Colaz = (() => {
   }
 
   function nuovo(livKey) {
-    const L = LIV[livKey], n = L.letti, letti = [];
-    for (let i = 1; i <= n; i++) letti.push({ n: i, ord: ordine(L), dig: false, diab: false, dis: false, temp: null, segno: '', fatto: false, ok: null });
+    oggi = new Date(); const L = LIV[livKey], pari = oggi.getDate() % 2 === 0, da = pari ? 49 - L.letti : 1, letti = [];
+    for (let i = da; i < da + L.letti; i++) letti.push({ n: i, ord: ordine(L), dig: false, diab: false, dis: false, temp: null, segno: '', fatto: false, ok: null });
     const pool = mischia(letti.slice());
     pool.slice(0, L.dig).forEach(b => b.dig = true);
     pool.slice(L.dig, L.dig + L.diab).forEach(b => b.diab = true);
@@ -52,7 +52,7 @@ const Colaz = (() => {
     pool.slice(L.dig + L.diab, L.dig + L.diab + L.temp).forEach(b => b.diab = true);
     const k0 = L.dig + L.diab + L.temp; pool.slice(k0, k0 + (L.dis || 0)).forEach(b => b.dis = true);
     letti.forEach(b => { b.digIniz = b.dig; b.diabIniz = b.diab; });
-    const pari = oggi.getDate() % 2 === 0, giro = letti.map(b => b.n); if (pari) giro.reverse();
+    const giro = letti.map(b => b.n); if (pari) giro.reverse();
     S = { liv: livKey, L, letti, giro, pos: 0, min: INIZIO, punti: 0, err: 0, giusti: 0, errSegni: 0, attesa: [], vassoio: [], eventi: [], fase: 'foglio', pausa: false, qui: giro[0], log: [], pari };
     // eventi durante il giro: a che punto del giro scattano
     const quando = [0.3, 0.55, 0.8, 1.01].slice(0, L.eventi);
@@ -66,7 +66,7 @@ const Colaz = (() => {
     const rec = prefs.recordColaz || {};
     Object.keys(LIV).forEach((k, i) => {
       const v = LIV[k], b = document.createElement('button'); b.className = 'liv';
-      b.innerHTML = '<div class="n">' + (i + 1) + '</div><div><div class="t">' + v.nome + '</div><div class="s">' + (v.letti === 24 ? 'Solo gastro, 24 letti' : '48 letti') + (v.eventi > 2 ? ' · Più chiamate' : '') + (rec[k] ? ' · Record ' + rec[k] : '') + '</div></div>';
+      b.innerHTML = '<div class="n">' + (i + 1) + '</div><div><div class="t">' + v.nome + '</div><div class="s">' + (v.letti === 24 ? 'Mezzo giro, ' + (new Date().getDate() % 2 === 0 ? 'letti 48-25' : 'letti 1-24') : '48 letti') + (v.eventi > 2 ? ' · Più chiamate' : '') + (rec[k] ? ' · Record ' + rec[k] : '') + '</div></div>';
       b.onclick = () => { Suono.sblocca(); nuovo(k); mostraFoglio(); };
       L.appendChild(b);
     });
@@ -78,7 +78,7 @@ const Colaz = (() => {
     const dig = S.letti.filter(b => b.dig).map(b => b.n), diab = S.letti.filter(b => b.diab).map(b => b.n);
     let h = '<div class="czLista"><div><b>Digiuni:</b> ' + dig.join(', ') + '</div><div><b>Diabetici:</b> ' + diab.join(', ') + '</div>';
     const dis = S.letti.filter(b => b.dis).map(b => b.n); if (dis.length) h += '<div><b>Disfagici:</b> ' + dis.join(', ') + '</div>';
-    h += '<div class="mut">Oggi è ' + gg(oggi) + ' · Giorno ' + (S.pari ? 'pari: parti dal letto ' + S.L.letti : 'dispari: parti dal letto 1') + '</div></div>';
+    h += '<div class="mut">Oggi è ' + gg(oggi) + ' · Giorno ' + (S.pari ? 'pari: parti dal letto 48, pneumo' : 'dispari: parti dal letto 1, gastro') + '</div></div>';
     S.lista = h; $('czElenco').innerHTML = h;
     ariFoglio(); disegnaGriglia();
   }

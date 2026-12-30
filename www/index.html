@@ -169,8 +169,8 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 .med b{font-size:14px}.med span{font-size:12px;color:var(--mut);line-height:1.2}.med.off b{color:var(--mut)}
 #medToast{position:fixed;left:50%;top:14px;transform:translateX(-50%);display:none;align-items:center;gap:10px;background:#1b4556;border:2px solid #f2c230;color:#fff;border-radius:14px;padding:8px 14px;z-index:99;font-size:16px;max-width:90%}
 #medToast.on{display:flex}#snToast.err{background:#a8402d}
-@media (max-height:790px){#czCard{height:122px}#czVass{height:52px;margin:5px 8px}#czAttesa{height:36px}.czT{font-size:13.5px}}
-@media (max-height:700px){#czCard{height:110px}#czOrd{height:72px}#czVass{height:46px;margin:4px 8px}#czAttesa{height:34px}}
+@media (max-height:790px){#czCard{height:138px}#czOrd{height:74px}#czVass{height:52px;margin:5px 8px}#czAttesa{height:36px}.czT{font-size:13px;gap:3px;padding:0 4px}.czT i{font-size:16px}}
+@media (max-height:700px){#czCard{height:132px}#czOrd{height:72px}#czVass{height:46px;margin:4px 8px}#czAttesa{height:34px}}
 #czGiro{overflow:auto}
 .czT.on{border-color:#fff;filter:brightness(1.35)}
 .czAz{display:flex;gap:6px;padding:8px;flex:none}
@@ -236,9 +236,9 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
   #czGiro:not([style*="none"]){display:grid !important;grid-template-columns:44% minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "bar bar" "strip vass" "att tasti" "card tasti" "card az";overflow:hidden}
   #czGiro .czTop{grid-area:top;height:42px}#czGiro .czBar{grid-area:bar}
   #czStrip{grid-area:strip;height:auto;min-height:44px;margin:4px 4px 0 8px}#czAttesa{grid-area:att;height:34px}
-  #czCard{grid-area:card;height:auto;margin:0 4px 6px 8px}#czVass{grid-area:vass;margin:4px 8px 4px 4px;height:auto;min-height:56px}
+  #czCard{grid-area:card;height:auto;margin:0 4px 6px 8px}#czOrd{height:96px}#czVass{grid-area:vass;margin:4px 8px 4px 4px;height:auto;min-height:56px}
   #czTasti{grid-area:tasti;padding:0 8px 0 4px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:3px}
-  #czTasti .czT{font-size:12px;padding:0 4px;gap:3px;border-width:2px}#czTasti .czT i{font-size:15px}
+  #czTasti .czT{font-size:11.5px;padding:0 4px;gap:3px;border-width:2px}#czTasti .czT i{font-size:13px}
   #czGiro .czAz{grid-area:az;padding:6px 8px 6px 4px}#czGiro .czAz .btn{min-height:44px;height:44px}
   #czFoglio:not([style*="none"]){max-width:none;padding:10px 14px;display:grid !important;grid-template-columns:1fr 1.25fr;column-gap:12px;align-content:start}
   #czFoglio>*{grid-column:1}#czFoglio>.mut,#czFoglio>#czGriglia,#czFoglio>#czVia{grid-column:2}
@@ -528,7 +528,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <div>Durante pranzo e cena non esci dal reparto finché non hai servito.</div>
     <h3 class="cmH">Pasti e mattino</h3>
     <div>Pranzo e cena: leggi il Foglio variazioni prima di distribuire. Un vassoio a chi è a digiuno è un errore.</div>
-    <div>Colazione: nei giorni pari si parte da pneumo, nei dispari da gastro. Diete: stampale al Computer, un foglio per modulo, e verificale con l'infermiera di ogni modulo.</div>
+    <div>Colazione: nei giorni pari si parte da pneumo, letto 48; nei dispari da gastro, letto 1. Diete: stampale al Computer, un foglio per modulo, e verificale con l'infermiera di ogni modulo.</div>
     <div>Pulsante Camere: apre tutte le camere in grande. Scegli e si chiude; con Resta aperto rimane.</div>
     <div>Moduli: A letti 1-12, B 13-26, C 27-36, D 37-48. Ogni modulo ha un'infermiera (prelievi, LAB, MICRO) e un'OSS (monouso e biancheria), ognuno col suo colore. Le diete si consegnano una per modulo.</div>
     <div>Farmacia e posta: in atrio dividi in G blu per gastro e P viola per pneumo, poi porta agli angolari.</div>

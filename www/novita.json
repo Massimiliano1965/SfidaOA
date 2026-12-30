@@ -1,6 +1,17 @@
 {
  "versioni": [
   {
+   "build": 77,
+   "voci": [
+    {
+     "tipo": "correzione",
+     "titolo": "Giorni Pari dal Letto 48",
+     "testo": "In Sfida Colazione anche nel livello Facile i giorni pari si parte dal letto 48, pneumo. Nei dispari dal letto 1, gastro.",
+     "dove": "Sfida Colazione"
+    }
+   ]
+  },
+  {
    "build": 75,
    "voci": [
     {
