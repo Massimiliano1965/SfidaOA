@@ -1,5 +1,5 @@
-const C='sfidaoa-v9';
-const FILES=['./','index.html','js/game.js','js/assets.js','js/three.min.js','js/vista3d.js','js/colazione.js','js/sino.js','js/aggiornamenti.js','novita.json','storico.json','js/thumbs.js','manifest.json','icon-192.png','icon-512.png','icon-180.png','operators.webp','operators-natale.webp'];
+const C='sfidaoa-v10';
+const FILES=['./','index.html','js/game.js','js/assets.js','js/three.min.js','js/vista3d.js','js/colazione.js','js/sino.js','js/aggiornamenti.js','novita.json','storico.json','js/thumbs.js','manifest.json','icon-192.png','icon-512.png','icon-180.png','operators.webp','operators-natale.webp','avatar-massimiliano.webp','avatar-gioia.webp','avatar-giuseppe.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r;}).catch(()=>caches.match(e.request,{ignoreSearch:true})));});

@@ -8,6 +8,12 @@
      "titolo": "Icona Nuova",
      "testo": "L'icona dell'app sul telefono è il logo The Operators.",
      "dove": "Telefono"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "Volti Nuovi",
+     "testo": "Nella scelta del personaggio Max, Joy e Joe hanno i volti nuovi.",
+     "dove": "Menu"
     }
    ]
   },

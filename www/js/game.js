@@ -1371,7 +1371,7 @@ function costruisciMenuPg() {
   const box = $('menuPg'); box.innerHTML = '';
   Object.keys(PG).forEach(k => {
     const b = document.createElement('button'); b.className = 'mpg' + (k === prefs.pg ? ' sel' : '');
-    b.innerHTML = '<img src="' + ASSETS.avatar[k] + '" alt="">' + PG[k];
+    b.innerHTML = '<img src="avatar-' + k + '.webp" alt="">' + PG[k];
     b.onclick = () => { if (prefs.pg === k) return; prefs.pg = k; salvaPrefs(); Suono.sblocca(); Suono.play('tocco'); costruisciMenuPg(); };
     box.appendChild(b);
   });
@@ -1380,7 +1380,7 @@ function costruisciScelta() {
   const box = $('pgs'); box.innerHTML = '';
   Object.keys(PG).forEach(k => {
     const b = document.createElement('button'); b.className = 'pg' + (prefs.pg === k ? ' sel' : '');
-    b.innerHTML = '<img src="' + ASSETS.avatar[k] + '" alt="">' + PG[k];
+    b.innerHTML = '<img src="avatar-' + k + '.webp" alt="">' + PG[k];
     b.onclick = () => { prefs.pg = k; Suono.sblocca(); Suono.play('tocco'); costruisciScelta(); };
     box.appendChild(b);
   });
