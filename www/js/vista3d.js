@@ -93,6 +93,15 @@ function ombra(r) {
 }
 
 /* ===== Avvio ===== */
+// Il motore 3D (600 KB) si carica solo la prima volta che si apre la vista 3D: si parte sempre dalla mappa
+function caricaMotore3() {
+  if (window.THREE || T3.carico || T3.fallito) return;
+  T3.carico = true;
+  const s = document.createElement('script'); s.src = 'js/three.min.js';
+  s.onload = () => { T3.carico = false; };
+  s.onerror = () => { T3.carico = false; T3.fallito = true; };
+  document.head.appendChild(s);
+}
 function initTre() {
   if (T3.ok) return true;
   if (T3.fallito || !window.THREE) return false;
@@ -533,6 +542,7 @@ function aggiornaOmbre(simuove) {
 }
 function disegnaTre() {
   if (T3.perso) return;
+  if (!window.THREE && !T3.fallito) { caricaMotore3(); return; }
   if (!initTre()) { prefs.vista = 'mappa'; applicaVista(); FB.say('3D non disponibile su questo telefono', null, { urg: true }); return; }
   const r = $('stage').getBoundingClientRect();
   if (T3.renderer.domElement.width !== Math.round(r.width * T3.renderer.getPixelRatio())) ridimensionaTre();
