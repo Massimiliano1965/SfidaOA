@@ -1,6 +1,17 @@
 {
  "versioni": [
   {
+   "build": 73,
+   "voci": [
+    {
+     "tipo": "miglioramento",
+     "titolo": "Icona Nuova",
+     "testo": "L'icona dell'app sul telefono è il logo The Operators.",
+     "dove": "Telefono"
+    }
+   ]
+  },
+  {
    "build": 71,
    "voci": [
     {
