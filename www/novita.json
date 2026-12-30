@@ -1,6 +1,17 @@
 {
  "versioni": [
   {
+   "build": 79,
+   "voci": [
+    {
+     "tipo": "miglioramento",
+     "titolo": "Si Parte dalla Mappa",
+     "testo": "Quando apri il gioco la vista è sempre la mappa. 3D e schede li scegli tu, e valgono finché il gioco resta aperto.",
+     "dove": "Menu e turni"
+    }
+   ]
+  },
+  {
    "build": 77,
    "voci": [
     {

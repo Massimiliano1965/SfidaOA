@@ -5,7 +5,8 @@
 const SAVE_KEY = 'sfidaoa_v1';
 function caricaPrefs() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } }
 const prefs = Object.assign({ pg: 'massimiliano', vista: 'mappa', muto: false, vibra: true, record: {} }, caricaPrefs());
-if (prefs.schede) { prefs.vista = 'schede'; delete prefs.schede; }
+delete prefs.schede;
+prefs.vista = 'mappa';   // a ogni apertura si parte dalla mappa: 3D e schede solo se scelti, e valgono finché l'app resta aperta
 const VISTE = ['mappa', 'schede', 'tre'],   // corridoio tolto (il codice resta per un altro gioco)
       NOMI_VISTA = { mappa: 'Mappa', corridoio: 'Corridoio', schede: 'Schede', tre: '3D' };
 function vista() { return VISTE.includes(prefs.vista) ? prefs.vista : 'mappa'; }
