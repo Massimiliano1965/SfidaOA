@@ -1819,3 +1819,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { na
 if (window.cordova) { document.addEventListener('deviceready', avvio, false); setTimeout(avvio, 3000); } else avvio();
 // numero di versione sotto la firma dello splash
 (function () { const v = document.getElementById('splVer'); if (v) v.textContent = window.SFIDA_BUILD ? 'Versione ' + window.SFIDA_BUILD : 'Versione web'; })();
+// logo della squadra: quello di Natale dall'8 dicembre al 6 gennaio, poi quello di sempre
+(function () {
+  const d = new Date(), m = d.getMonth() + 1, g = d.getDate();
+  if ((m === 12 && g >= 8) || (m === 1 && g <= 6)) document.querySelectorAll('img[src="operators.webp"]').forEach(i => { i.src = 'operators-natale.webp'; });
+})();
