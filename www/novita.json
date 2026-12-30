@@ -1,6 +1,23 @@
 {
  "versioni": [
   {
+   "build": 75,
+   "voci": [
+    {
+     "tipo": "miglioramento",
+     "titolo": "Pulsante Camere",
+     "testo": "Il riquadro delle camere non si apre più da solo: lo apri tu col pulsante Camere, e si chiude appena scegli dove andare. Con Resta aperto rimane, comodo nei giri.",
+     "dove": "Mappa e 3D"
+    },
+    {
+     "tipo": "correzione",
+     "titolo": "Vassoio Giusto? Girato",
+     "testo": "Sul sito, col telefono girato, la domanda e i pulsanti si vedono sempre.",
+     "dove": "Vassoio Giusto?"
+    }
+   ]
+  },
+  {
    "build": 73,
    "voci": [
     {

@@ -232,7 +232,6 @@ function prossimoCollega() {
 function nuovoTask(o) {
   const t = Object.assign({ id: ++G.seq, stato: 'attivo', start: G.min }, o);
   G.tasks.push(t);
-  if (['lenz', 'mono', 'te', 'spar'].includes(o.tipo) && (vista() === 'mappa' || vista() === 'tre') && $('sceltaCam') && $('sceltaCam').style.display !== 'flex') setTimeout(() => { if (G && !G.finito && t.stato === 'attivo') sceltaCamera(CAMERE); }, 1200);
   if (o.urg) { Suono.play('urgenza'); Vibra.go(o.tipo + t.id, [200, 100, 200]); FB.say(o.avviso || o.titolo, o.dove, { urg: true }); }
   else if (o.avviso) { Suono.play('tocco'); FB.say(o.avviso, o.dove); }
   segnaUI();
@@ -1716,10 +1715,13 @@ function gruppiCamere() {
 function sceltaCamera(lista, toccata) {
   const box = $('sceltaCam'), giaAperto = box.style.display === 'flex';
   scLista = lista; if (!giaAperto) scScelta = null;
-  box.innerHTML = '<div class="scTesta"><div class="scT">Tutte le Camere</div><button class="scF">Solo da fare</button><button class="scX">✕</button></div>';
+  box.innerHTML = '<div class="scTesta"><div class="scT">Camere</div><button class="scF">Solo da fare</button><button class="scF scR">Resta aperto</button><button class="scX">✕</button></div>';
   box.querySelector('.scX').onclick = ev => { ev.stopPropagation(); chiudiSceltaCamera(); };
   const filtro = box.querySelector('.scF'), segnaFiltro = () => { filtro.classList.toggle('on', !!prefs.soloFare); box.classList.toggle('solo', !!prefs.soloFare); };
   filtro.onclick = ev => { ev.stopPropagation(); prefs.soloFare = !prefs.soloFare; salvaPrefs(); segnaFiltro(); Suono.play('tocco'); }; segnaFiltro();
+  // di partenza il riquadro si chiude appena scegli la camera; con «Resta aperto» no (comodo nei giri)
+  const resta = box.querySelector('.scR'); resta.classList.toggle('on', !!prefs.camereAperte);
+  resta.onclick = ev => { ev.stopPropagation(); prefs.camereAperte = !prefs.camereAperte; salvaPrefs(); resta.classList.toggle('on', prefs.camereAperte); Suono.play('tocco'); };
   // come in reparto: dalla lobby 1-2 in basso a sinistra, sali fino a 11-12, angolo 13, in alto fino alla 36, a destra 37-48 fino in fondo
   const [[, alto], [, sx], [, dx]] = gruppiCamere(), g = document.createElement('div'); g.className = 'scMappa'; box.appendChild(g);
   const bottone = (L, r, c) => {
@@ -1729,7 +1731,7 @@ function sceltaCamera(lista, toccata) {
     b.addEventListener('pointerdown', () => { lungo = false; clearTimeout(tLungo); tLungo = setTimeout(() => { lungo = true; infoCamera(L.id); }, 450); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => b.addEventListener(e, () => clearTimeout(tLungo)));
     b.addEventListener('contextmenu', e => e.preventDefault());
-    b.onclick = ev => { ev.stopPropagation(); if (lungo) { lungo = false; return; } scScelta = L.id; Suono.play('tocco'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(12); vaiA(L.id); aggiornaSceltaCamera(); };
+    b.onclick = ev => { ev.stopPropagation(); if (lungo) { lungo = false; return; } scScelta = L.id; Suono.play('tocco'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(12); vaiA(L.id); dopoScelta(); };
     g.appendChild(b);
   };
   if (orizSchermo()) {   // telefono in orizzontale (3D): una fila sola in alto, tutto in una schermata senza scorrere
@@ -1745,7 +1747,7 @@ function sceltaCamera(lista, toccata) {
   // in basso, come in reparto: biancheria a sinistra, atrio con ATL e computer, monouso a destra
   const servizio = (id, testo, r, c) => {
     const b = document.createElement('button'); b.className = 'scB S'; b.dataset.id = id; b.style.gridRow = r; b.style.gridColumn = c; b.innerHTML = '<span>' + testo + '</span>';
-    b.onclick = ev => { ev.stopPropagation(); scScelta = id; Suono.play('tocco'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(12); vaiA(id); aggiornaSceltaCamera(); };
+    b.onclick = ev => { ev.stopPropagation(); scScelta = id; Suono.play('tocco'); if (prefs.vibra && navigator.vibrate) navigator.vibrate(12); vaiA(id); dopoScelta(); };
     g.appendChild(b);
   };
   if (orizSchermo()) { servizio('bian', 'Biancheria', 7, '2/4'); servizio('atl', 'ATL', 7, '5/7'); servizio('atrio', 'Atrio', 7, '7/9'); servizio('pc', 'Computer', 7, '9/11'); servizio('mono', 'Monouso', 7, '12/14'); }
@@ -1784,6 +1786,7 @@ function aggiornaSceltaCamera() {
     b.className = 'scB ' + L.lato + (ob.has(L.id) ? ' ob' : '') + (giroFatto(L.id) || !occupata(L.id) ? ' spento' : '') + (L.id === scScelta || (!scScelta && L.id === qui) ? ' qui' : '') + (L.id === qui && !G.p.path ? ' io' : '');
   });
 }
+function dopoScelta() { if (prefs.camereAperte) aggiornaSceltaCamera(); else chiudiSceltaCamera(); }
 function chiudiSceltaCamera() { const b = $('sceltaCam'); if (b) b.style.display = 'none'; clearInterval(scTimer); scScelta = null; }
 window.addEventListener('resize', () => { if ($('gioco').classList.contains('on')) { const sc = $('sceltaCam'); if (sc && sc.style.display === 'flex' && !!sc.querySelector('.scMappa.oriz') !== orizSchermo()) { sceltaCamera(scLista); aggiornaSceltaCamera(); } ridimensiona(); if (typeof ridimensionaTre === 'function') ridimensionaTre(); } });
 
@@ -1824,3 +1827,5 @@ if (window.cordova) { document.addEventListener('deviceready', avvio, false); se
   const d = new Date(), m = d.getMonth() + 1, g = d.getDate();
   if ((m === 12 && g >= 8) || (m === 1 && g <= 6)) document.querySelectorAll('img[src="operators.webp"]').forEach(i => { i.src = 'operators-natale.webp'; });
 })();
+// pulsante «Camere»: il riquadro si apre solo da qui (o toccando la fila stretta in alto)
+$('bCamere').onclick = ev => { ev.stopPropagation(); if (!G || G.finito) return; if ($('sceltaCam').style.display === 'flex') { chiudiSceltaCamera(); Suono.play('tocco'); } else sceltaCamera(CAMERE); };
