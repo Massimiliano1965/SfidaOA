@@ -8,6 +8,13 @@
     <allow-intent href="https://*/*" />
     <allow-intent href="http://*/*" />
     <icon src="res/icon.png" />
+    <platform name="android">
+        <icon density="mdpi" src="res/icon.png" background="res/adattiva/bg-mdpi.png" foreground="res/adattiva/fg-mdpi.png" />
+        <icon density="hdpi" src="res/icon.png" background="res/adattiva/bg-hdpi.png" foreground="res/adattiva/fg-hdpi.png" />
+        <icon density="xhdpi" src="res/icon.png" background="res/adattiva/bg-xhdpi.png" foreground="res/adattiva/fg-xhdpi.png" />
+        <icon density="xxhdpi" src="res/icon.png" background="res/adattiva/bg-xxhdpi.png" foreground="res/adattiva/fg-xxhdpi.png" />
+        <icon density="xxxhdpi" src="res/icon.png" background="res/adattiva/bg-xxxhdpi.png" foreground="res/adattiva/fg-xxxhdpi.png" />
+    </platform>
     <preference name="Orientation" value="portrait" />
     <preference name="BackgroundColor" value="0xff0d2530" />
     <preference name="AndroidWindowSplashScreenBackground" value="#0d2530" />
