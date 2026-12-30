@@ -1,0 +1,226 @@
+/* ===== Corsa di Reparto =====
+   Idea di Max: un percorso di lato, da inizio a fine turno, con i compiti da fare lungo la strada.
+   Il personaggio corre da solo. Tocco sullo schermo = salto; pulsante verde = prendi / consegna.
+   Tre vite = tre provette. Si perde una provetta se il tempo del compito scade o se si passa oltre senza farlo:
+   si riparte da poco prima di quel compito. Inciampare negli ostacoli fa perdere tempo.
+*/
+const Corsa = (() => {
+  const LIV = {
+    pomeriggio: { nome: 'Pomeriggio', sotto: '14:30-20:30 · Per cominciare', da: 870, vel: 185, compiti: 7, margine: 3.4, fin: 95, ost: 1, bel: 1 },
+    mattino: { nome: 'Mattino', sotto: '7:45-13:45 · Più veloce', da: 465, vel: 225, compiti: 9, margine: 2.6, fin: 95, ost: 1.5, bel: 1.5 },
+    master: { nome: 'Master', sotto: '14:30-20:30 · Niente respiro', da: 870, vel: 270, compiti: 11, margine: 1.9, fin: 100, ost: 2, bel: 2 }
+  };
+  const TIPI = {
+    prov: { nome: 'Provetta', ic: '🧪', da: 'Angolare', prendi: 'Prendi provetta', dai: 'Spedisci', n: 1, col: '#e8735a' },
+    te: { nome: 'Tè', ic: '🍵', da: 'Tisaneria', prendi: 'Prendi il tè', dai: 'Servi il tè', n: 3, col: '#5b9f4a' },
+    caffe: { nome: 'Caffè', ic: '☕', da: 'Tisaneria', prendi: 'Prendi il caffè', dai: 'Servi il caffè', n: 2, col: '#8a5a2b' },
+    bian: { nome: 'Biancheria', ic: '🧺', da: 'Biancheria', prendi: 'Prendi biancheria', dai: 'Consegna', n: 2, col: '#6f5fb8' }
+  };
+  const H = 360, SUOLO = 312, ALT = 138, G1 = 1500, SALTO = 545;   // misure del mondo: altezza 360, il resto segue lo schermo
+  let S = null, raf = 0, t0 = 0, W = 640, k = 1, cv = null, c = null;
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
+
+  /* ---- percorso ---- */
+  function percorso(key) {
+    const L = LIV[key], v = L.vel, T = [], O = []; let x = 520, ult = '';
+    const ost = (a, b, n) => {   // ostacoli tra a e b, lontani dai punti dove si prende e si consegna
+      a += L.fin + v * 0.75; b -= L.fin + v * 0.75; if (b <= a) return;
+      n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); n = Math.max(1, Math.min(n, Math.floor((b - a) / (v * 1.2)))); const passo = (b - a) / n;
+      for (let i = 0; i < n; i++) O.push({ x: a + passo * (i + 0.36 + Math.random() * 0.28), t: rnd(['bagnato', 'scatola', 'carrello']), preso: false });
+    };
+    for (let i = 0; i < L.compiti; i++) {
+      let tp; do tp = rnd(Object.keys(TIPI)); while (tp === ult); ult = tp;
+      if (i === 0) { tp = 'prov'; ult = tp; }
+      const t = { tipo: tp, px: x, dest: [], fatto: 0, fase: 0, tempo: 0, tot: 0 }; let y = x;
+      for (let j = 0; j < TIPI[tp].n; j++) { const d = v * (tp === 'prov' ? 4.2 : 2.9 + Math.random() * 0.6); ost(y, y + d, L.ost * (tp === 'prov' ? 1.5 : 1)); y += d; t.dest.push({ x: y }); }
+      t.tot = (y - x) / v + L.margine; T.push(t);
+      const pausa = v * 2.9; ost(y, y + pausa, L.ost); x = y + pausa;
+    }
+    const fine = x + 60, pari = new Date().getDate() % 2 === 0;
+    T.forEach(t => t.dest.forEach(d => { let n = 1 + Math.floor(d.x / fine * 24); n = Math.max(1, Math.min(24, n)); if (pari) n = 25 - n; d.lab = t.tipo === 'prov' ? 'ATL' : (n * 2 - 1) + '-' + n * 2; }));
+    return { T, O, fine };
+  }
+
+  /* ---- partita ---- */
+  function inizia(key) {
+    Suono.sblocca(); orizzontale(true);
+    const p = percorso(key), L = LIV[key];
+    S = { key, L, T: p.T, O: p.O, fine: p.fine, x: 60, y: 0, vy: 0, i: 0, vite: 3, punti: 0, consegne: 0, inciampi: 0, lento: 0, salvo: 0, flash: 0, stop: 0, msg: '', msgT: 0, pausa: false, finito: false, an: 0, salta: 0 };
+    prefs.corsaLiv = key; salvaPrefs();
+    ['coInizio', 'coFine', 'coPausa'].forEach(i => $(i).style.display = 'none'); $('coGioco').style.display = 'block';
+    misura(); hud(); dire('Inizio Turno', 1.4);
+    cancelAnimationFrame(raf); t0 = performance.now(); raf = requestAnimationFrame(giro);
+  }
+  function dire(t, s, err) { S.msg = t; S.msgT = s || 1; S.msgErr = !!err; }
+  const compito = () => S.T[S.i];
+  const punto = t => t.fase === 0 ? t.px : t.dest[t.fatto].x;
+  const vicino = () => { const t = compito(); return t && Math.abs(S.x - punto(t)) <= S.L.fin; };
+  function salta() { if (!S || S.pausa || S.finito || S.stop > 0) return; S.salta = 0.13; }
+  function agisci() {
+    if (!S || S.pausa || S.finito || S.stop > 0 || !vicino()) return;
+    const t = compito(), k0 = TIPI[t.tipo];
+    if (t.fase === 0) { t.fase = 1; t.tempo = t.tot; Suono.play('presa'); }
+    else {
+      t.fatto++; S.consegne++; S.punti += 20; S.flash = 0.28;
+      if (t.fatto >= t.dest.length) { const b = Math.round(t.tempo * 5); S.punti += b; S.i++; Suono.play(t.tipo === 'prov' ? 'atlParte' : 'consegna'); dire(k0.nome + ' fatto · +' + (20 + b), 1); }
+      else Suono.play('dieta');
+    }
+    if (prefs.vibra && navigator.vibrate) navigator.vibrate(12);
+    hud();
+  }
+  function perdiVita(perche) {
+    S.vite--; S.stop = 1.5; Suono.play('errore'); if (prefs.vibra && navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    dire(perche, 1.5, true); hud();
+  }
+  function riparti() {   // da poco prima del compito non riuscito
+    if (S.vite <= 0) { fine(false); return; }
+    const t = compito(); t.fase = 0; S.punti = Math.max(0, S.punti - 20 * t.fatto); S.consegne -= t.fatto; t.fatto = 0; t.tempo = 0;
+    S.x = t.px - S.L.fin - S.L.vel * 1.1; S.y = 0; S.vy = 0; S.lento = 0; S.salvo = 1; S.O.forEach(o => { if (o.x > S.x) o.preso = false; }); hud();
+  }
+  function passo(dt) {
+    S.msgT = Math.max(0, S.msgT - dt); S.flash = Math.max(0, S.flash - dt);
+    if (S.stop > 0) { S.stop -= dt; if (S.stop <= 0) riparti(); return; }
+    S.an += dt; S.lento = Math.max(0, S.lento - dt); S.salvo = Math.max(0, S.salvo - dt); S.salta = Math.max(0, S.salta - dt);
+    if (S.salta > 0 && S.y <= 0) { S.vy = SALTO; S.y = 0.01; S.salta = 0; Suono.play('tocco'); }
+    if (S.y > 0) { S.y += S.vy * dt; S.vy -= G1 * dt; if (S.y <= 0) { S.y = 0; S.vy = 0; } }
+    S.x += S.L.vel * (S.lento > 0 ? 0.3 : 1) * dt;
+    if (S.salvo <= 0) for (const o of S.O) if (!o.preso && Math.abs(o.x - S.x) < (o.t === 'bagnato' ? 24 : 27) && S.y < (o.t === 'bagnato' ? 14 : 30)) {
+      o.preso = true; S.lento = 1.15; S.salvo = 1.5; S.inciampi++; S.punti = Math.max(0, S.punti - 5); Suono.play('atlLibera'); dire(o.t === 'bagnato' ? 'Pavimento bagnato!' : 'Attento!', 0.9, true); break;
+    }
+    const t = compito();
+    if (t) {
+      if (t.fase > 0) { t.tempo -= dt; if (t.tempo <= 0) { t.tempo = 0; perdiVita('Tempo scaduto: ' + TIPI[t.tipo].nome.toLowerCase()); return; } }
+      if (S.x > punto(t) + S.L.fin) perdiVita(t.fase === 0 ? 'Hai dimenticato: ' + TIPI[t.tipo].nome.toLowerCase() : 'Hai saltato ' + (t.dest[t.fatto].lab === 'ATL' ? "l'ATL" : 'la ' + t.dest[t.fatto].lab));
+    }
+    if (S.x >= S.fine) fine(true);
+  }
+  function giro(t) {
+    if (!S || S.finito) return;
+    const dt = Math.min(0.05, (t - t0) / 1000); t0 = t;
+    if (!S.pausa) { passo(dt); if (!S || S.finito) return; disegna(); hudVivo(); }
+    raf = requestAnimationFrame(giro);
+  }
+  function fine(ok) {
+    S.finito = true; cancelAnimationFrame(raf);
+    if (ok) S.punti += S.vite * 50;
+    const rc = prefs.recordCorsa = prefs.recordCorsa || {}, nuovo = S.punti > (rc[S.key] || 0); if (nuovo) rc[S.key] = S.punti; salvaPrefs();
+    Suono.play(ok ? 'giro' : 'errore');
+    $('coGioco').style.display = 'none'; $('coFine').style.display = 'flex';
+    $('coTit').textContent = ok ? 'Fine Turno!' : 'Turno Finito Prima';
+    $('coSott').textContent = ok ? (S.vite === 3 ? 'Tutte e tre le provette salve: perfetto' : S.vite === 1 ? 'Ce l\'hai fatta con una provetta sola' : 'Ce l\'hai fatta con due provette') : 'Sei arrivato alle ' + hhmm(ora()) + ', al ' + Math.round(S.x / S.fine * 100) + '% del turno';
+    $('coRis').innerHTML = '<span>Punti</span><b>' + S.punti + (nuovo ? ' · Record' : '') + '</b><span>Consegne</span><b>' + S.consegne + '</b><span>Inciampi</span><b>' + S.inciampi + '</b><span>Record</span><b>' + (rc[S.key] || 0) + '</b>';
+    const f = $('coFig').getContext('2d'); f.clearRect(0, 0, 200, 170); sprite(prefs.pg, ok ? 'festa' : 'orologio', 100, 168, 160, false, f);
+  }
+  const ora = () => S.L.da + 360 * Math.min(1, Math.max(0, (S.x - 60) / (S.fine - 60)));
+
+  /* ---- schermo ---- */
+  function misura() {
+    cv = $('coCv'); c = cv.getContext('2d'); const b = $('corsa').getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+    k = Math.min(b.height / H, b.width / 520); W = b.width / k;   // in verticale si vede comunque abbastanza strada
+    cv.width = Math.round(b.width * d); cv.height = Math.round(H * k * d); cv.style.height = H * k + 'px'; cv.style.top = Math.round((b.height - H * k) / 2) + 'px'; cv.sc = k * d;
+  }
+  function hud() {
+    const p = '<svg viewBox="0 0 14 30" width="14" height="30"><path d="M3 6v17a4 4 0 0 0 8 0V6z" fill="#e8f1f4" fill-opacity=".18" stroke="#e8f1f4" stroke-width="1.3"/>[LIQ]<rect x="1.5" y="1" width="11" height="6" rx="1.6" fill="[TAP]"/></svg>';
+    $('coVite').innerHTML = [0, 1, 2].map(i => p.replace('[LIQ]', i < S.vite ? '<path d="M3.8 12v11a3.2 3.2 0 0 0 6.4 0V12z" fill="#c8323c"/>' : '').replace('[TAP]', i < S.vite ? '#a998e0' : '#4b626c')).join('');
+    $('coPunti').textContent = S.punti;
+    const t = compito();
+    $('coComp').textContent = !t ? 'Corri a Fine Turno' : t.fase === 0 ? TIPI[t.tipo].prendi : TIPI[t.tipo].nome + ' → ' + (t.dest[t.fatto].lab === 'ATL' ? 'ATL' : 'Camera ' + t.dest[t.fatto].lab) + (t.dest.length > 1 ? ' · ' + (t.fatto + 1) + '/' + t.dest.length : '');
+    hudVivo();
+  }
+  function hudVivo() {
+    const t = compito(), z = $('coAz'), v = !!vicino() && S.stop <= 0, r = t && t.fase > 0 ? t.tempo / t.tot : 1;
+    $('coOra').textContent = hhmm(ora());
+    $('coTempo').style.width = Math.round(r * 100) + '%'; $('coTempo').style.background = r < 0.25 ? '#e8735a' : r < 0.5 ? '#f2b84b' : '#34a847';
+    $('coStrada').style.width = Math.min(100, S.x / S.fine * 100) + '%';
+    z.classList.toggle('on', v); const l = !t ? 'Corri!' : t.fase === 0 ? 'Prendi' : TIPI[t.tipo].dai; if (z.textContent !== l) z.textContent = l;
+    if ($('coPunti').textContent !== String(S.punti)) $('coPunti').textContent = S.punti;
+  }
+  function tondo(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function cielo() {   // il colore fuori dalle finestre segue l'ora
+    const o = ora() / 60, m = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
+    const P = [[7, [255, 206, 160]], [9, [160, 208, 235]], [16, [150, 200, 232]], [17.5, [240, 160, 100]], [19, [52, 58, 105]], [24, [22, 28, 62]]];
+    for (let i = 1; i < P.length; i++) if (o <= P[i][0]) { const f = Math.max(0, (o - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return 'rgb(' + m(P[i - 1][1], P[i][1], f) + ')'; }
+    return 'rgb(22,28,62)';
+  }
+  function porta(x, lab, col) {
+    c.fillStyle = '#6d4a33'; c.fillRect(x - 40, SUOLO - 172, 80, 172); c.fillStyle = '#8a6145'; c.fillRect(x - 35, SUOLO - 167, 70, 167);
+    c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(x + 6, SUOLO - 145, 16, 62); c.fillStyle = '#dfe6e8'; c.beginPath(); c.arc(x - 25, SUOLO - 78, 4, 0, 7); c.fill();
+    if (lab) { c.font = '700 15px system-ui,sans-serif'; const w = Math.max(64, c.measureText(lab).width + 18); c.fillStyle = col || '#1b4556'; tondo(x - w / 2, SUOLO - 200, w, 24, 6); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(lab, x, SUOLO - 187.5); }
+  }
+  function atl(x) {   // sportello della posta pneumatica
+    c.fillStyle = '#b9c6cc'; c.fillRect(x - 12, 40, 24, SUOLO - 172); c.fillStyle = '#93a5ad'; c.fillRect(x + 5, 40, 7, SUOLO - 172);
+    c.fillStyle = '#d6dfe3'; tondo(x - 42, SUOLO - 138, 84, 96, 8); c.fill(); c.fillStyle = '#20333c'; tondo(x - 30, SUOLO - 126, 60, 30, 5); c.fill();
+    c.fillStyle = '#7fe0a0'; c.font = '700 18px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ATL', x, SUOLO - 110); c.fillStyle = '#7d9099'; c.fillRect(x - 26, SUOLO - 84, 52, 30);
+  }
+  function ostacolo(o) {
+    const x = o.x;
+    if (o.t === 'bagnato') {
+      c.fillStyle = 'rgba(120,180,215,.55)'; c.beginPath(); c.ellipse(x, SUOLO + 9, 40, 7, 0, 0, 7); c.fill();
+      c.fillStyle = '#f2c230'; c.beginPath(); c.moveTo(x - 8, SUOLO - 36); c.lineTo(x + 8, SUOLO - 36); c.lineTo(x + 17, SUOLO + 8); c.lineTo(x - 17, SUOLO + 8); c.closePath(); c.fill();
+      c.fillStyle = '#26323a'; c.font = '800 20px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', x, SUOLO - 11);
+    } else if (o.t === 'scatola') {
+      c.fillStyle = '#b98a55'; c.fillRect(x - 21, SUOLO - 28, 42, 36); c.fillStyle = '#cfa270'; c.fillRect(x - 21, SUOLO - 28, 42, 8); c.fillStyle = '#e6d3b3'; c.fillRect(x - 4, SUOLO - 28, 8, 36);
+    } else {
+      c.fillStyle = '#8fa1aa'; c.fillRect(x - 25, SUOLO - 30, 50, 5); c.fillRect(x - 25, SUOLO - 6, 50, 5); c.fillRect(x - 25, SUOLO - 30, 4, 32); c.fillRect(x + 21, SUOLO - 30, 4, 32);
+      c.fillStyle = '#eef3f5'; c.fillRect(x - 17, SUOLO - 25, 34, 8); c.fillRect(x - 17, SUOLO - 16, 34, 8); c.fillStyle = '#26323a'; c.beginPath(); c.arc(x - 19, SUOLO + 5, 5, 0, 7); c.arc(x + 19, SUOLO + 5, 5, 0, 7); c.fill();
+    }
+  }
+  function segno(x, ic, col, vivo) {   // fumetto sul punto dove prendere o consegnare
+    const y = SUOLO - 226 + (vivo ? Math.sin(S.an * 6) * 4 : 0);
+    if (vivo) { c.fillStyle = Math.abs(S.x - x) <= S.L.fin ? 'rgba(52,168,71,.55)' : 'rgba(52,168,71,.25)'; c.beginPath(); c.ellipse(x, SUOLO + 9, S.L.fin, 9, 0, 0, 7); c.fill(); }
+    c.fillStyle = vivo ? '#fff' : 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(x, y, 21, 0, 7); c.fill(); c.strokeStyle = vivo ? '#34a847' : col; c.lineWidth = 3; c.stroke();
+    c.font = '22px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#26323a'; c.fillText(ic, x, y + 1);
+  }
+  function traguardo(x, t1, t2) { c.fillStyle = '#34a847'; c.fillRect(x - 5, SUOLO - 190, 10, 198); tondo(x - 5, SUOLO - 214, 132, 46, 8); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 17px system-ui,sans-serif'; c.fillText(t1, x + 61, SUOLO - 199); c.font = '600 14px system-ui,sans-serif'; c.fillText(t2, x + 61, SUOLO - 181); }
+  function disegna() {
+    c.setTransform(cv.sc, 0, 0, cv.sc, 0, 0); const px = W * 0.27, cam = S.x - px, vede = (x, m) => x > cam - m && x < cam + W + m;
+    // muro, zoccolo in legno, corrimano, pavimento
+    c.fillStyle = '#efe8da'; c.fillRect(0, 0, W, SUOLO); c.fillStyle = '#e2d8c5'; c.fillRect(0, 0, W, 52); c.fillStyle = '#c9a77f'; c.fillRect(0, SUOLO - 58, W, 58); c.fillStyle = '#a57f58'; c.fillRect(0, SUOLO - 62, W, 6);
+    c.fillStyle = '#b9c4c9'; c.fillRect(0, SUOLO, W, H - SUOLO); c.fillStyle = '#a9b6bc'; for (let x = -(cam % 90); x < W + 90; x += 90) c.fillRect(x, SUOLO, 2, H - SUOLO); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(0, SUOLO, W, 3);
+    c.save(); c.translate(-cam, 0);
+    const occ = []; S.T.forEach(t => { occ.push(t.px); t.dest.forEach(d => occ.push(d.x)); });
+    const ci = cielo(), a = Math.floor((cam - 200) / 210) * 210;
+    for (let x = a; x < cam + W + 200; x += 210) if (x > 150 && x < S.fine - 120 && !occ.some(o => Math.abs(o - x) < 118)) {   // finestre
+      c.fillStyle = '#fbf8f1'; c.fillRect(x - 52, 78, 104, 132); c.fillStyle = ci; c.fillRect(x - 45, 85, 90, 118); c.fillStyle = 'rgba(60,85,75,.55)'; c.beginPath(); c.moveTo(x - 45, 203); c.lineTo(x - 45, 178); c.quadraticCurveTo(x - 18, 158, x + 8, 176); c.quadraticCurveTo(x + 28, 164, x + 45, 172); c.lineTo(x + 45, 203); c.closePath(); c.fill(); c.fillStyle = '#fbf8f1'; c.fillRect(x - 3, 85, 6, 118);
+    }
+    S.T.forEach((t, i) => {
+      const T0 = TIPI[t.tipo], ora1 = i === S.i;
+      if (vede(t.px, 120)) { porta(t.px, T0.da, T0.col); if (i >= S.i && t.fase === 0) segno(t.px, T0.ic, T0.col, ora1); }
+      t.dest.forEach((d, j) => { if (!vede(d.x, 120)) return; if (t.tipo === 'prov') atl(d.x); else porta(d.x, d.lab); const f = i < S.i || j < t.fatto; if (!f) segno(d.x, T0.ic, T0.col, ora1 && t.fase > 0 && j === t.fatto); else { c.fillStyle = '#34a847'; c.font = '800 26px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('✓', d.x, SUOLO - 222); } });
+    });
+    if (vede(60, 200)) traguardo(60, 'Inizio Turno', hhmm(S.L.da)); if (vede(S.fine, 200)) traguardo(S.fine, 'Fine Turno', hhmm(S.L.da + 360));
+    S.O.forEach(o => { if (vede(o.x, 60)) ostacolo(o); });
+    // personaggio
+    const o = Math.max(0.35, 1 - S.y / 160); c.fillStyle = 'rgba(0,0,0,' + (0.22 * o).toFixed(2) + ')'; c.beginPath(); c.ellipse(S.x, SUOLO + 10, 26 * o, 5, 0, 0, 7); c.fill();
+    const pose = S.stop > 0 ? 'orologio' : S.flash > 0 && S.y <= 0 ? 'consegna' : S.y > 0 ? 'corre' : framePasso(S.an * (S.lento > 0 ? 0.6 : 1.5));
+    if (!(S.salvo > 0 && S.stop <= 0 && Math.floor(S.an * 12) % 2)) sprite(prefs.pg, pose, S.x, SUOLO + 12 - S.y, ALT, false, c);
+    const t = compito(); if (t && t.fase > 0 && S.stop <= 0) { c.font = '26px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#26323a'; c.fillText(TIPI[t.tipo].ic, S.x + 27, SUOLO - 48 - S.y); }
+    c.restore();
+    if (S.msgT > 0) { c.font = '800 24px system-ui,sans-serif'; const w = c.measureText(S.msg).width + 36, a1 = Math.min(1, S.msgT * 4); c.globalAlpha = a1; c.fillStyle = S.msgErr ? '#c2553f' : '#34a847'; tondo(W / 2 - w / 2, 92, w, 44, 12); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(S.msg, W / 2, 115); c.globalAlpha = 1; }
+  }
+
+  /* ---- comandi ---- */
+  function pausa(si) { if (!S || S.finito) return; S.pausa = si; $('coPausa').style.display = si ? 'flex' : 'none'; t0 = performance.now(); }
+  function apri() {
+    esci(); orizzontale(false); ['coGioco', 'coFine', 'coPausa'].forEach(i => $(i).style.display = 'none'); $('coInizio').style.display = 'flex';
+    const L = $('coLiv'), rc = prefs.recordCorsa || {}; L.innerHTML = '';
+    Object.keys(LIV).forEach((key, i) => { const b = document.createElement('button'); b.className = 'liv'; b.innerHTML = '<div class="n">' + (i + 1) + '</div><div><div class="t">' + LIV[key].nome + '</div><div class="s">' + LIV[key].sotto + (rc[key] ? ' · Record ' + rc[key] : '') + '</div></div>'; b.onclick = () => inizia(key); L.appendChild(b); });
+  }
+  function esci() { cancelAnimationFrame(raf); S = null; }
+  function indietro() {
+    if (!$('corsa').classList.contains('on')) return false;
+    if (S && !S.finito) { pausa(!S.pausa); return true; }
+    if ($('coFine').style.display !== 'none') { apri(); return true; }
+    return false;
+  }
+  $('coGioco').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); salta(); });
+  $('coAz').addEventListener('pointerdown', e => { e.preventDefault(); agisci(); });
+  $('coBp').onclick = () => pausa(true); $('coRipr').onclick = () => { orizzontale(true); pausa(false); }; $('coEsci').onclick = apri;
+  $('coAnc').onclick = () => inizia(prefs.corsaLiv || 'pomeriggio'); $('coAltri').onclick = apri;
+  window.addEventListener('resize', () => { if (S && !S.finito) { misura(); disegna(); } });
+  document.addEventListener('keydown', e => { if (!S || S.finito) return; if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); salta(); } if (e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); agisci(); } });
+  document.addEventListener('pause', () => pausa(true), false);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pausa(true); });
+  return { apri, esci, indietro, salta, agisci, vicino, get S() { return S; }, passo, disegna, hud };
+})();

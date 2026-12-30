@@ -1333,6 +1333,8 @@ function fineTurno() {
 const pila = [];
 function vai(id, sostituisci) {
   if (id !== 'gioco') orizzontale(false);
+  if (id === 'corsa' && typeof Corsa !== 'undefined') Corsa.apri();
+  if (id !== 'corsa' && typeof Corsa !== 'undefined') Corsa.esci();
   document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
   if (sostituisci && pila.length) pila[pila.length - 1] = id; else pila.push(id);
   if (id === 'menu') { costruisciMenuPg(); pila.length = 1; pila[0] = 'menu'; aggiornaRiprendi(); costruisciViste('visteMenu', true); }
@@ -1354,6 +1356,7 @@ function indietro() {
   if ($('sceltaCam') && $('sceltaCam').style.display === 'flex') { chiudiSceltaCamera(); return; }
   if (document.getElementById('agScheda') || document.getElementById('agFascia')) { if (window.ignoraAggiornamento) ignoraAggiornamento(); return; }
   if (typeof Colaz !== 'undefined' && Colaz.indietro()) return;
+  if (typeof Corsa !== 'undefined' && Corsa.indietro()) return;
   if (G && $('gioco').classList.contains('on')) {
     if ($('ovReg').classList.contains('on')) { mostraOv('ovReg', false); return; }
     if ($('ovFoglio').classList.contains('on')) { mostraOv('ovFoglio', false); FB.flush('scarta'); return; }

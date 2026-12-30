@@ -267,6 +267,16 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 }
 
 .avvisoLegale{font-size:12px;line-height:1.4;color:var(--mut);text-align:center;margin-top:6px}
+.coReg{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;background:var(--pan);border-radius:14px;padding:12px;font-size:15px;line-height:1.3}
+#coGioco{position:absolute;inset:0;background:#0d2530;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}#coCv{position:absolute;left:0;width:100%}
+#coTop{position:absolute;left:0;right:0;top:0;height:44px;padding:4px 8px;display:flex;align-items:center;gap:10px;background:rgba(13,37,48,.88);box-sizing:border-box}
+#coVite{display:flex;gap:5px;flex:none}#coMez{flex:1;min-width:0}#coComp{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;line-height:1.2}.coBar{height:7px;border-radius:4px;background:#0a1c24;overflow:hidden;margin-top:3px}.coBar i{display:block;height:100%;width:100%}
+#coOra{font-size:17px;font-weight:800;color:#f2c230;width:50px;text-align:right;flex:none}#coPunti{font-size:17px;font-weight:800;width:44px;text-align:right;flex:none}#coBp{width:40px;height:36px;border-radius:9px;background:#1b4556;flex:none;display:flex;align-items:center;justify-content:center}
+#coVia{position:absolute;left:0;right:0;top:44px;height:4px;background:#0a1c24}#coVia i{display:block;height:100%;background:var(--lil)}
+#coGira{display:none;position:absolute;left:0;right:0;top:64px;text-align:center;color:var(--mut);font-size:16px}@media (orientation:portrait){#coGira{display:block}#coAz{width:220px !important;height:110px !important}}
+#coAz{position:absolute;right:14px;bottom:14px;width:150px;height:76px;border-radius:18px;background:#4b626c;color:#c5d2d8;font-size:21px;font-weight:800;opacity:.8}#coAz.on{background:#34a847;color:#fff;opacity:1;box-shadow:0 0 0 4px #fff}
+.coVelo{position:absolute;inset:0;background:rgba(8,22,29,.88);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;z-index:5}.coVelo .btn{width:240px}
+#coFine{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:20px;padding:16px;flex-wrap:wrap;overflow:auto}.coFd{display:flex;flex-direction:column;gap:10px;width:320px}.coFd h2{margin:0}.coRisG{display:grid;grid-template-columns:1fr auto;gap:4px 14px;background:var(--pan);border-radius:14px;padding:10px 14px;font-size:17px}
 #menuCl{background:var(--pan);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
 .mcTesta{display:flex;align-items:center;gap:8px;text-align:center}.mcTesta>div{flex:1}.mcTesta b{font-size:16px}
 .mcF{width:44px;height:40px;border-radius:10px;background:#1b4556;color:#fff;font-size:24px;font-weight:800}
@@ -356,6 +366,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <button class="btn pri" data-go="livelli">Gioca</button>
     <button class="btn" data-go="colaz" style="background:#8a5a2b">Sfida Colazione</button>
     <button class="btn" data-go="sino" style="background:#2c6e57">Vassoio Giusto?</button>
+    <button class="btn" data-go="corsa" style="background:#6b5ecd">Corsa di Reparto</button>
     <button class="btn" data-go="stat">Le mie Statistiche</button>
     <button class="btn" data-go="impo">Impostazioni</button>
     <button class="btn" data-go="come">Come si gioca</button>
@@ -364,6 +375,24 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <button class="btn" id="bInstalla" style="display:none;background:var(--ok)">Installa come app</button>
     <div class="avvisoLegale">Gioco di fantasia. Nomi, luoghi e procedure sono inventati o semplificati e non rappresentano le procedure di nessuna struttura reale. Non è uno strumento di lavoro.</div>
   </div>
+</div>
+
+<div id="corsa" class="scr">
+  <div id="coInizio" class="col" style="overflow:auto">
+    <h2>Corsa di Reparto</h2>
+    <div class="mut" style="font-size:17px;line-height:1.4">Da inizio a fine turno, con i compiti lungo la strada. Il personaggio corre da solo.</div>
+    <div class="coReg"><b>Tocca lo schermo</b><span>Salti gli ostacoli</span><b>Pulsante verde</b><span>Prendi e consegni, quando si accende</span><b>3 provette</b><span>Sono le tue vite: ne perdi una se il tempo scade o se salti un compito</span></div>
+    <div id="coLiv" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+  <div id="coGioco" style="display:none">
+    <canvas id="coCv"></canvas>
+    <div id="coTop"><div id="coVite"></div><div id="coMez"><div id="coComp"></div><div class="coBar"><i id="coTempo"></i></div></div><div id="coOra">14:30</div><div id="coPunti">0</div><button id="coBp" aria-label="Pausa"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14M16 5v14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+    <div id="coVia"><i id="coStrada"></i></div>
+    <div id="coGira">Gira il telefono: vedi più strada</div>
+    <button id="coAz">Prendi</button>
+  </div>
+  <div id="coPausa" class="coVelo" style="display:none"><h2>Pausa</h2><button class="btn ok" id="coRipr">Riprendi</button><button class="btn" id="coEsci">Esci</button></div>
+  <div id="coFine" style="display:none"><canvas id="coFig" width="200" height="170"></canvas><div class="coFd"><h2 id="coTit"></h2><div class="mut" id="coSott"></div><div id="coRis" class="coRisG"></div><div style="display:flex;gap:10px"><button class="btn pri" id="coAnc" style="flex:1">Ancora</button><button class="btn" id="coAltri" style="flex:1">Livelli</button></div></div></div>
 </div>
 
 <div id="scelta" class="scr">
@@ -529,6 +558,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <h3 class="cmH">Pasti e mattino</h3>
     <div>Pranzo e cena: leggi il Foglio variazioni prima di distribuire. Un vassoio a chi è a digiuno è un errore.</div>
     <div>Colazione: nei giorni pari si parte da pneumo, letto 48; nei dispari da gastro, letto 1. Diete: stampale al Computer, un foglio per modulo, e verificale con l'infermiera di ogni modulo.</div>
+    <div>Corsa di Reparto: corri da inizio a fine turno. Tocca per saltare, pulsante verde per prendere e consegnare. Hai 3 provette.</div>
     <div>Pulsante Camere: apre tutte le camere in grande. Scegli e si chiude; con Resta aperto rimane.</div>
     <div>Moduli: A letti 1-12, B 13-26, C 27-36, D 37-48. Ogni modulo ha un'infermiera (prelievi, LAB, MICRO) e un'OSS (monouso e biancheria), ognuno col suo colore. Le diete si consegnano una per modulo.</div>
     <div>Farmacia e posta: in atrio dividi in G blu per gastro e P viola per pneumo, poi porta agli angolari.</div>
@@ -650,6 +680,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 <script src="js/vista3d.js"></script>
 <script src="js/colazione.js"></script>
 <script src="js/sino.js"></script>
+<script src="js/corsa.js"></script>
 <script src="js/aggiornamenti.js"></script>
 </body>
 </html>

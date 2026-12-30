@@ -1,6 +1,17 @@
 {
  "versioni": [
   {
+   "build": 81,
+   "voci": [
+    {
+     "tipo": "novita",
+     "titolo": "Corsa di Reparto",
+     "testo": "Gioco nuovo: corri da inizio a fine turno, salti gli ostacoli e fai i compiti lungo la strada, provette, tè, caffè e biancheria. Hai tre provette: se il tempo scade ne perdi una.",
+     "dove": "Menu"
+    }
+   ]
+  },
+  {
    "build": 79,
    "voci": [
     {
