@@ -1,6 +1,17 @@
 {
  "versioni": [
   {
+   "build": 71,
+   "voci": [
+    {
+     "tipo": "miglioramento",
+     "titolo": "Logo della Squadra",
+     "testo": "Il logo The Operators è quello vero, e sotto la firma dell'avvio c'è il numero della versione.",
+     "dove": "Avvio"
+    }
+   ]
+  },
+  {
    "build": 69,
    "voci": [
     {

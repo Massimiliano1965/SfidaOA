@@ -1817,3 +1817,5 @@ document.addEventListener('resume', () => { nascondiSplashNativo(); esciDalloSpl
 window.addEventListener('pageshow', () => esciDalloSplash(1800));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { nascondiSplashNativo(); esciDalloSplash(1800); lastT = performance.now(); } });
 if (window.cordova) { document.addEventListener('deviceready', avvio, false); setTimeout(avvio, 3000); } else avvio();
+// numero di versione sotto la firma dello splash
+(function () { const v = document.getElementById('splVer'); if (v) v.textContent = window.SFIDA_BUILD ? 'Versione ' + window.SFIDA_BUILD : 'Versione web'; })();
