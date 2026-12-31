@@ -1,12 +1,29 @@
 {
  "versioni": [
   {
+   "build": 87,
+   "voci": [
+    {
+     "tipo": "novita",
+     "titolo": "Icona nuova",
+     "testo": "La squadra di corsa fuori dal cronometro, con provetta, vassoio e cartella clinica.",
+     "dove": "Schermata del telefono"
+    },
+    {
+     "tipo": "miglioramento",
+     "titolo": "Corsa di Reparto più lunga",
+     "testo": "Ogni livello dura da due a quattro minuti e mezzo, con tre provette da prendere al volo lungo la strada. In verticale il compito si legge intero.",
+     "dove": "Menu"
+    }
+   ]
+  },
+  {
    "build": 85,
    "voci": [
     {
      "tipo": "novita",
      "titolo": "Corsa di Reparto",
-     "testo": "Gioco nuovo: corri da inizio a fine turno, salti gli ostacoli e fai i compiti lungo la strada: provette, tè, caffè, biancheria, posta, farmaci e il carrello dei pasti. Ogni livello dura da due a quattro minuti e mezzo. Hai tre provette: se il tempo scade ne perdi una, e lungo la strada ne trovi altre tre. C'è anche la classifica tra colleghi.",
+     "testo": "Gioco nuovo: corri da inizio a fine turno, salti gli ostacoli e fai i compiti lungo la strada: provette, tè, caffè, biancheria, posta, farmaci e il carrello dei pasti. Hai tre provette: se il tempo scade ne perdi una, e lungo la strada ne trovi una in più. C'è anche la classifica tra colleghi.",
      "dove": "Menu"
     }
    ]
