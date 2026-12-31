@@ -20,6 +20,14 @@ const Corsa = (() => {
     pasto: { nome: 'Pranzo', ic: '🍽️', da: 'Atrio', prendi: 'Prendi il carrello', dai: 'Servi', n: 4, col: '#8a5a2b', carrello: true }
   };
   const H = 360, SUOLO = 312, ALT = 138, G1 = 1500, SALTO = 545;   // misure del mondo: altezza 360, il resto segue lo schermo
+  /* ---- scenografia: immagini di Max, ritagliate con strumenti/scenografia-corsa.py ---- */
+  const FOGLIO = {traguardo:[0,0,308,519],porta_pomeriggio:[312,0,230,420],porta_mattino:[546,0,231,420],porta_master:[781,0,230,420],atl:[0,523,266,411],pianta:[270,523,195,334],fin_pomeriggio:[469,523,244,309],fin_mattino:[717,523,231,309],fin_master:[0,938,244,309],secchio:[248,938,182,262],sedia:[434,938,256,243],carrello:[694,938,250,237],bagnato:[0,1251,237,194],panca:[241,1251,501,156],scatola:[746,1251,170,156]};
+  const GIRO = { pomeriggio: { largo: 1010.9, campate: [305.6, 811.1] }, mattino: { largo: 1013.3, campate: [308.1, 817.8] }, master: { largo: 1521.1, campate: [306.9, 814.4, 1322.0] } };   // ogni quanto il corridoio si ripete e dove sta il centro di ogni parete tra due colonne
+  const IMG = {};
+  function carica(f) { return IMG[f] = IMG[f] || new Promise(ok => { const i = new Image(); i.onload = () => { IMG['_' + f] = i; ok(); }; i.onerror = () => { IMG[f] = null; ok(); }; i.src = 'corsa/' + f + '.webp'; }); }
+  function fig(n, x, y, h, w) {   // figura appoggiata in basso, centrata su x
+    const m = FOGLIO[n], i = IMG._oggetti; if (!i) return; w = w || h * m[2] / m[3]; c.drawImage(i, m[0], m[1], m[2], m[3], x - w / 2, y - h, w, h);
+  }
   let S = null, raf = 0, t0 = 0, W = 640, k = 1, cv = null, c = null;
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
@@ -30,7 +38,7 @@ const Corsa = (() => {
     const ost = (a, b, n) => {   // ostacoli tra a e b, lontani dai punti dove si prende e si consegna
       a += L.fin + v * 0.75; b -= L.fin + v * 0.75; if (b <= a) return;
       n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); n = Math.max(1, Math.min(n, Math.floor((b - a) / (v * 1.2)))); const passo = (b - a) / n;
-      for (let i = 0; i < n; i++) O.push({ x: a + passo * (i + 0.36 + Math.random() * 0.28), t: rnd(['bagnato', 'scatola', 'carrello']), preso: false });
+      for (let i = 0; i < n; i++) O.push({ x: a + passo * (i + 0.36 + Math.random() * 0.28), t: rnd(['bagnato', 'scatola', 'carrello', 'sedia', 'secchio']), preso: false });
     };
     for (let i = 0; i < L.compiti; i++) {
       let tp; do tp = rnd(Object.keys(TIPI)); while (tp === ult || tp === 'pasto' || (tp === 'posta' && T.filter(q => q.tipo === 'posta').length > 1)); ult = tp;
@@ -51,14 +59,19 @@ const Corsa = (() => {
       if (!b) { const k = O.findIndex(o => o.x > fine * da && o.x < fine * a && !(o.x > pasto.px && o.x < pasto.dest[3].x)); if (k >= 0) { b = O[k].x; O.splice(k, 1); } }
       if (b) bonus.push({ x: b, preso: false });
     }
-    return { T, O, fine, bonus };
+    const piante = []; T.forEach(t => [{ x: t.px, lab: '' }, ...t.dest].forEach(d => { if (d.lab !== 'ATL' && Math.random() < 0.4) { const p = d.x + 80; if (!O.some(o => Math.abs(o.x - p) < 90)) piante.push(p); } }));
+    return { T, O, fine, bonus, piante };
   }
 
   /* ---- partita ---- */
   function inizia(key) {
-    Suono.sblocca(); orizzontale(true);
+    Suono.sblocca(); orizzontale(true); const giro1 = ++attesa;
+    Promise.all([carica('oggetti'), carica(key)]).then(() => { if (giro1 === attesa && $('corsa').classList.contains('on')) avvia(key); });
+  }
+  let attesa = 0;
+  function avvia(key) {
     const p = percorso(key), L = LIV[key];
-    S = { key, L, T: p.T, O: p.O, fine: p.fine, bonus: p.bonus, x: 60, y: 0, vy: 0, i: 0, vite: 3, punti: 0, consegne: 0, inciampi: 0, lento: 0, salvo: 0, flash: 0, stop: 0, msg: '', msgT: 0, pausa: false, finito: false, an: 0, salta: 0 };
+    S = { key, L, T: p.T, O: p.O, fine: p.fine, bonus: p.bonus, piante: p.piante, x: 60, y: 0, vy: 0, i: 0, vite: 3, punti: 0, consegne: 0, inciampi: 0, lento: 0, salvo: 0, flash: 0, stop: 0, msg: '', msgT: 0, pausa: false, finito: false, an: 0, salta: 0 };
     prefs.corsaLiv = key; salvaPrefs();
     ['coInizio', 'coFine', 'coPausa'].forEach(i => $(i).style.display = 'none'); $('coGioco').style.display = 'block';
     misura(); hud(); dire('Via!', 1.2);
@@ -154,34 +167,24 @@ const Corsa = (() => {
     if ($('coPunti').textContent !== String(S.punti)) $('coPunti').textContent = S.punti;
   }
   function tondo(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-  function cielo() {   // il colore fuori dalle finestre segue l'ora
-    const o = ora() / 60, m = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
-    const P = [[7, [255, 206, 160]], [9, [160, 208, 235]], [16, [150, 200, 232]], [17.5, [240, 160, 100]], [19, [52, 58, 105]], [24, [22, 28, 62]]];
-    for (let i = 1; i < P.length; i++) if (o <= P[i][0]) { const f = Math.max(0, (o - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return 'rgb(' + m(P[i - 1][1], P[i][1], f) + ')'; }
-    return 'rgb(22,28,62)';
+  function cartello(x, lab, col) { c.font = '700 15px system-ui,sans-serif'; const w = Math.max(64, c.measureText(lab).width + 18); c.fillStyle = col || '#1b4556'; tondo(x - w / 2, SUOLO - 200, w, 24, 6); c.fill(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1; c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(lab, x, SUOLO - 187.5); }
+  function porta(x) { fig('porta_' + S.key, x, SUOLO + 4, 176); }
+  function atl(x) {   // sportello della posta pneumatica, col tubo fino al soffitto
+    const m = FOGLIO.atl, i = IMG._oggetti, q = 0.36, y = SUOLO - 52; if (!i) return;
+    c.drawImage(i, m[0], m[1] + 4, m[2], 120, x - m[2] * q / 2, 0, m[2] * q, y - m[3] * q + 6); fig('atl', x, y, m[3] * q);
+    c.fillStyle = '#7fe0a0'; c.font = '700 16px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ATL', x - 13, y - 57);
   }
-  function porta(x, lab, col) {
-    c.fillStyle = '#6d4a33'; c.fillRect(x - 40, SUOLO - 172, 80, 172); c.fillStyle = '#8a6145'; c.fillRect(x - 35, SUOLO - 167, 70, 167);
-    c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(x + 6, SUOLO - 145, 16, 62); c.fillStyle = '#dfe6e8'; c.beginPath(); c.arc(x - 25, SUOLO - 78, 4, 0, 7); c.fill();
-    if (lab) { c.font = '700 15px system-ui,sans-serif'; const w = Math.max(64, c.measureText(lab).width + 18); c.fillStyle = col || '#1b4556'; tondo(x - w / 2, SUOLO - 200, w, 24, 6); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(lab, x, SUOLO - 187.5); }
+  const ALTI = { bagnato: 48, scatola: 40, carrello: 50, sedia: 54, secchio: 52 };
+  function ostacolo(o) { if (S.key === 'master') { const g = c.createRadialGradient(o.x, SUOLO - 10, 4, o.x, SUOLO - 10, 46); g.addColorStop(0, 'rgba(255,226,160,.5)'); g.addColorStop(1, 'rgba(255,226,160,0)'); c.fillStyle = g; c.fillRect(o.x - 46, SUOLO - 56, 92, 92); } if (o.t !== 'bagnato') { c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(o.x, SUOLO + 11, 27, 4, 0, 0, 7); c.fill(); } fig(o.t, o.x, SUOLO + 13, ALTI[o.t]); }
+  function finestra(x, buio) {
+    const n = 'fin_' + S.key, y = 199, h = 128; fig(n, x, y, h);
+    if (buio) { c.fillStyle = buio; c.fillRect(x - 38, y - h + 11, 76, h - 23); }
   }
-  function atl(x) {   // sportello della posta pneumatica
-    c.fillStyle = '#b9c6cc'; c.fillRect(x - 12, 40, 24, SUOLO - 172); c.fillStyle = '#93a5ad'; c.fillRect(x + 5, 40, 7, SUOLO - 172);
-    c.fillStyle = '#d6dfe3'; tondo(x - 42, SUOLO - 138, 84, 96, 8); c.fill(); c.fillStyle = '#20333c'; tondo(x - 30, SUOLO - 126, 60, 30, 5); c.fill();
-    c.fillStyle = '#7fe0a0'; c.font = '700 18px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ATL', x, SUOLO - 110); c.fillStyle = '#7d9099'; c.fillRect(x - 26, SUOLO - 84, 52, 30);
-  }
-  function ostacolo(o) {
-    const x = o.x;
-    if (o.t === 'bagnato') {
-      c.fillStyle = 'rgba(120,180,215,.55)'; c.beginPath(); c.ellipse(x, SUOLO + 9, 40, 7, 0, 0, 7); c.fill();
-      c.fillStyle = '#f2c230'; c.beginPath(); c.moveTo(x - 8, SUOLO - 36); c.lineTo(x + 8, SUOLO - 36); c.lineTo(x + 17, SUOLO + 8); c.lineTo(x - 17, SUOLO + 8); c.closePath(); c.fill();
-      c.fillStyle = '#26323a'; c.font = '800 20px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', x, SUOLO - 11);
-    } else if (o.t === 'scatola') {
-      c.fillStyle = '#b98a55'; c.fillRect(x - 21, SUOLO - 28, 42, 36); c.fillStyle = '#cfa270'; c.fillRect(x - 21, SUOLO - 28, 42, 8); c.fillStyle = '#e6d3b3'; c.fillRect(x - 4, SUOLO - 28, 8, 36);
-    } else {
-      c.fillStyle = '#8fa1aa'; c.fillRect(x - 25, SUOLO - 30, 50, 5); c.fillRect(x - 25, SUOLO - 6, 50, 5); c.fillRect(x - 25, SUOLO - 30, 4, 32); c.fillRect(x + 21, SUOLO - 30, 4, 32);
-      c.fillStyle = '#eef3f5'; c.fillRect(x - 17, SUOLO - 25, 34, 8); c.fillRect(x - 17, SUOLO - 16, 34, 8); c.fillStyle = '#26323a'; c.beginPath(); c.arc(x - 19, SUOLO + 5, 5, 0, 7); c.arc(x + 19, SUOLO + 5, 5, 0, 7); c.fill();
-    }
+  function luce() {   // fuori la luce segue le ore del turno
+    const o = ora() / 60;
+    if (S.key === 'pomeriggio') return 'rgba(18,24,66,' + (0.74 * Math.min(1, Math.max(0, (o - 16) / 2.6))).toFixed(2) + ')';
+    if (S.key === 'mattino') return 'rgba(150,208,245,' + (0.5 * Math.min(1, Math.max(0, (o - 7.75) / 2))).toFixed(2) + ')';
+    return '';
   }
   function segno(x, ic, col, vivo) {   // fumetto sul punto dove prendere o consegnare
     const y = SUOLO - 226 + (vivo ? Math.sin(S.an * 6) * 4 : 0);
@@ -189,22 +192,20 @@ const Corsa = (() => {
     c.fillStyle = vivo ? '#fff' : 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(x, y, 21, 0, 7); c.fill(); c.strokeStyle = vivo ? '#34a847' : col; c.lineWidth = 3; c.stroke();
     c.font = '22px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#26323a'; c.fillText(ic, x, y + 1);
   }
-  function traguardo(x, t1, t2) { c.fillStyle = '#34a847'; c.fillRect(x - 5, SUOLO - 190, 10, 198); tondo(x - 5, SUOLO - 214, 132, 46, 8); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 17px system-ui,sans-serif'; c.fillText(t1, x + 61, SUOLO - 199); c.font = '600 14px system-ui,sans-serif'; c.fillText(t2, x + 61, SUOLO - 181); }
+  function traguardo(x, t1, t2) { const q = 0.43, m = FOGLIO.traguardo, w = m[2] * q; fig('traguardo', x + w / 2 - 4, SUOLO + 12, m[3] * q); const cx = x + w / 2 + 1, y = SUOLO + 12 - m[3] * q + 29; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 16px system-ui,sans-serif'; c.fillText(t1, cx, y - 8); c.font = '600 14px system-ui,sans-serif'; c.fillText(t2, cx, y + 10); }
   function disegna() {
     c.setTransform(cv.sc, 0, 0, cv.sc, 0, 0); const px = W * 0.27, cam = S.x - px, vede = (x, m) => x > cam - m && x < cam + W + m;
-    // muro, zoccolo in legno, corrimano, pavimento
-    c.fillStyle = '#efe8da'; c.fillRect(0, 0, W, SUOLO); c.fillStyle = '#e2d8c5'; c.fillRect(0, 0, W, 52); c.fillStyle = '#c9a77f'; c.fillRect(0, SUOLO - 58, W, 58); c.fillStyle = '#a57f58'; c.fillRect(0, SUOLO - 62, W, 6);
-    c.fillStyle = '#b9c4c9'; c.fillRect(0, SUOLO, W, H - SUOLO); c.fillStyle = '#a9b6bc'; for (let x = -(cam % 90); x < W + 90; x += 90) c.fillRect(x, SUOLO, 2, H - SUOLO); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(0, SUOLO, W, 3);
-    c.save(); c.translate(-cam, 0);
-    const occ = []; S.T.forEach(t => { occ.push(t.px); t.dest.forEach(d => occ.push(d.x)); });
-    const ci = cielo(), a = Math.floor((cam - 200) / 210) * 210;
-    for (let x = a; x < cam + W + 200; x += 210) if (x > 150 && x < S.fine - 120 && !occ.some(o => Math.abs(o - x) < 118)) {   // finestre
-      c.fillStyle = '#fbf8f1'; c.fillRect(x - 52, 78, 104, 132); c.fillStyle = ci; c.fillRect(x - 45, 85, 90, 118); c.fillStyle = 'rgba(60,85,75,.55)'; c.beginPath(); c.moveTo(x - 45, 203); c.lineTo(x - 45, 178); c.quadraticCurveTo(x - 18, 158, x + 8, 176); c.quadraticCurveTo(x + 28, 164, x + 45, 172); c.lineTo(x + 45, 203); c.closePath(); c.fill(); c.fillStyle = '#fbf8f1'; c.fillRect(x - 3, 85, 6, 118);
-    }
+    // corridoio che si ripete, finestre al centro delle pareti
+    const G = GIRO[S.key], muro = IMG['_' + S.key], primo = Math.floor(cam / G.largo) * G.largo, occ = [60, S.fine]; S.T.forEach(t => { occ.push(t.px); t.dest.forEach(d => occ.push(d.x)); });
+    c.fillStyle = '#20333c'; c.fillRect(0, 0, W, H);
+    if (muro) for (let x = primo; x < cam + W; x += G.largo) c.drawImage(muro, x - cam, 0, G.largo + 0.6, H);
+    c.save(); c.translate(-cam, 0); const lu = luce();
+    for (let x = primo; x < cam + W + 80; x += G.largo) for (const q of G.campate) for (const z of [-72, 72]) { const f = x + q + z; if (vede(f, 60) && !occ.some(o => Math.abs(o - f) < 108)) finestra(f, lu); }
+    S.piante.forEach(x => { if (vede(x, 50)) fig('pianta', x, SUOLO + 5, 84); });
     S.T.forEach((t, i) => {
       const T0 = TIPI[t.tipo], ora1 = i === S.i;
-      if (vede(t.px, 120)) { porta(t.px, T0.da, T0.col); if (i >= S.i && t.fase === 0) segno(t.px, T0.ic, T0.col, ora1); }
-      t.dest.forEach((d, j) => { if (!vede(d.x, 120)) return; if (t.tipo === 'prov') atl(d.x); else porta(d.x, d.lab); const f = i < S.i || j < t.fatto; if (!f) segno(d.x, T0.ic, T0.col, ora1 && t.fase > 0 && j === t.fatto); else { c.fillStyle = '#34a847'; c.font = '800 26px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('✓', d.x, SUOLO - 222); } });
+      if (vede(t.px, 120)) { porta(t.px); cartello(t.px, T0.da, T0.col); if (i >= S.i && t.fase === 0) segno(t.px, T0.ic, T0.col, ora1); }
+      t.dest.forEach((d, j) => { if (!vede(d.x, 120)) return; if (t.tipo === 'prov') atl(d.x); else { porta(d.x); cartello(d.x, d.lab); } const f = i < S.i || j < t.fatto; if (!f) segno(d.x, T0.ic, T0.col, ora1 && t.fase > 0 && j === t.fatto); else { c.fillStyle = '#34a847'; c.font = '800 26px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeStyle = '#fff'; c.lineWidth = 4; c.strokeText('✓', d.x, SUOLO - 218); c.fillText('✓', d.x, SUOLO - 218); } });
     });
     if (vede(60, 200)) traguardo(60, 'Inizio Turno', hhmm(S.L.da)); if (vede(S.fine, 200)) traguardo(S.fine, 'Fine Turno', hhmm(S.L.da + 360));
     S.O.forEach(o => { if (vede(o.x, 60)) ostacolo(o); });
@@ -224,11 +225,11 @@ const Corsa = (() => {
   /* ---- comandi ---- */
   function pausa(si) { if (!S || S.finito) return; S.pausa = si; $('coPausa').style.display = si ? 'flex' : 'none'; t0 = performance.now(); }
   function apri() {
-    esci(); orizzontale(false); ['coGioco', 'coFine', 'coPausa'].forEach(i => $(i).style.display = 'none'); $('coInizio').style.display = 'flex';
+    esci(); orizzontale(false); carica('oggetti'); ['coGioco', 'coFine', 'coPausa'].forEach(i => $(i).style.display = 'none'); $('coInizio').style.display = 'flex';
     const L = $('coLiv'), rc = prefs.recordCorsa || {}; L.innerHTML = '';
     Object.keys(LIV).forEach((key, i) => { const b = document.createElement('button'); b.className = 'liv'; b.innerHTML = '<div class="n">' + (i + 1) + '</div><div><div class="t">' + LIV[key].nome + '</div><div class="s">' + LIV[key].sotto + (rc[key] ? ' · Record ' + rc[key] : '') + '</div></div>'; b.onclick = () => inizia(key); L.appendChild(b); });
   }
-  function esci() { cancelAnimationFrame(raf); S = null; }
+  function esci() { attesa++; cancelAnimationFrame(raf); S = null; }
   function indietro() {
     if (!$('corsa').classList.contains('on')) return false;
     if (S && !S.finito) { pausa(!S.pausa); return true; }

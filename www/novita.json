@@ -1,6 +1,17 @@
 {
  "versioni": [
   {
+   "build": 89,
+   "voci": [
+    {
+     "tipo": "novita",
+     "titolo": "Corsa di Reparto: tre scenografie",
+     "testo": "Ogni livello ha il suo reparto: legno caldo il Pomeriggio, marmo chiaro il Mattino, temporale nel Master. La luce alle finestre cambia con le ore. Ostacoli nuovi: carrozzina e secchio.",
+     "dove": "Menu"
+    }
+   ]
+  },
+  {
    "build": 87,
    "voci": [
     {

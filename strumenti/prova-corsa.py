@@ -10,7 +10,7 @@ async def main():
         await pg.goto('file:///home/claude/sfidaoa/www/index.html'); await pg.wait_for_timeout(500); await pg.click('#splash'); await pg.evaluate("prefs.nome='Max'")
         for q in ('bravo','medio','fermo'):
             for l in range(3):
-                await pg.evaluate("vai('corsa')"); await pg.click(f'#coLiv .liv >> nth={l}'); print(await pg.evaluate(BOT,q))
+                await pg.evaluate("vai('corsa')"); await pg.click(f'#coLiv .liv >> nth={l}'); await pg.wait_for_function('!!Corsa.S'); print(await pg.evaluate(BOT,q))
         await pg.screenshot(path='co_perso.png')
         # foto in gioco
         await pg.evaluate("vai('corsa')"); await pg.click('#coLiv .liv >> nth=0'); await pg.wait_for_timeout(300)
