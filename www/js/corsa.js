@@ -14,7 +14,10 @@ const Corsa = (() => {
     prov: { nome: 'Provetta', ic: '🧪', da: 'Angolare', prendi: 'Prendi provetta', dai: 'Spedisci', n: 1, col: '#e8735a' },
     te: { nome: 'Tè', ic: '🍵', da: 'Tisaneria', prendi: 'Prendi il tè', dai: 'Servi il tè', n: 3, col: '#5b9f4a' },
     caffe: { nome: 'Caffè', ic: '☕', da: 'Tisaneria', prendi: 'Prendi il caffè', dai: 'Servi il caffè', n: 2, col: '#8a5a2b' },
-    bian: { nome: 'Biancheria', ic: '🧺', da: 'Biancheria', prendi: 'Prendi biancheria', dai: 'Consegna', n: 2, col: '#6f5fb8' }
+    bian: { nome: 'Biancheria', ic: '🧺', da: 'Biancheria', prendi: 'Prendi biancheria', dai: 'Consegna', n: 2, col: '#6f5fb8' },
+    posta: { nome: 'Posta', ic: '✉️', da: 'Atrio', prendi: 'Prendi la posta', dai: 'Lascia posta', n: 2, col: '#3f7fb0', a: ['Gastro', 'Pneumo'] },
+    farm: { nome: 'Farmaci', ic: '💊', da: 'Atrio', prendi: 'Prendi i farmaci', dai: 'Consegna', n: 1, col: '#c2553f', a: ['Caposala'] },
+    pasto: { nome: 'Pranzo', ic: '🍽️', da: 'Atrio', prendi: 'Prendi il carrello', dai: 'Servi', n: 4, col: '#8a5a2b', carrello: true }
   };
   const H = 360, SUOLO = 312, ALT = 138, G1 = 1500, SALTO = 545;   // misure del mondo: altezza 360, il resto segue lo schermo
   let S = null, raf = 0, t0 = 0, W = 640, k = 1, cv = null, c = null;
@@ -30,23 +33,29 @@ const Corsa = (() => {
       for (let i = 0; i < n; i++) O.push({ x: a + passo * (i + 0.36 + Math.random() * 0.28), t: rnd(['bagnato', 'scatola', 'carrello']), preso: false });
     };
     for (let i = 0; i < L.compiti; i++) {
-      let tp; do tp = rnd(Object.keys(TIPI)); while (tp === ult); ult = tp;
+      let tp; do tp = rnd(Object.keys(TIPI)); while (tp === ult || tp === 'pasto' || (tp === 'posta' && T.some(q => q.tipo === 'posta'))); ult = tp;
       if (i === 0) { tp = 'prov'; ult = tp; }
+      if (i === Math.round(L.compiti * 0.62)) { tp = 'pasto'; ult = tp; }   // pranzo o cena, una volta per turno, verso la fine come nella realtà
       const t = { tipo: tp, px: x, dest: [], fatto: 0, fase: 0, tempo: 0, tot: 0 }; let y = x;
-      for (let j = 0; j < TIPI[tp].n; j++) { const d = v * (tp === 'prov' ? 4.2 : 2.9 + Math.random() * 0.6); ost(y, y + d, L.ost * (tp === 'prov' ? 1.5 : 1)); y += d; t.dest.push({ x: y }); }
-      t.tot = (y - x) / v + L.margine; T.push(t);
+      for (let j = 0; j < TIPI[tp].n; j++) { const d = v * (tp === 'pasto' ? 2 : tp === 'prov' || tp === 'farm' ? 4.2 : 2.9 + Math.random() * 0.6); if (tp !== 'pasto') ost(y, y + d, L.ost * (tp === 'prov' || tp === 'farm' ? 1.5 : 1)); y += d; t.dest.push({ x: y }); }
+      t.tot = (y - x) / v + L.margine * (tp === 'pasto' ? 0.75 : 1); T.push(t);
       const pausa = v * 2.9; ost(y, y + pausa, L.ost); x = y + pausa;
     }
     const fine = x + 60, pari = new Date().getDate() % 2 === 0;
-    T.forEach(t => t.dest.forEach(d => { let n = 1 + Math.floor(d.x / fine * 24); n = Math.max(1, Math.min(24, n)); if (pari) n = 25 - n; d.lab = t.tipo === 'prov' ? 'ATL' : (n * 2 - 1) + '-' + n * 2; }));
-    return { T, O, fine };
+    const punti = []; T.forEach(t => { punti.push(t.px); t.dest.forEach(d => punti.push(d.x)); });
+    T.forEach(t => t.dest.forEach((d, j) => { let n = 1 + Math.floor(d.x / fine * 24); n = Math.max(1, Math.min(24, n)); if (pari) n = 25 - n; d.lab = t.tipo === 'prov' ? 'ATL' : TIPI[t.tipo].a ? TIPI[t.tipo].a[j] : (n * 2 - 1) + '-' + n * 2; }));
+    // provetta da prendere al volo: una per turno, dopo metà strada, lontana da ostacoli e consegne (mai mentre spingi il carrello)
+    let bonus = null; const pasto = T.find(t => t.tipo === 'pasto'), libero = b => !O.some(o => Math.abs(o.x - b) < v * 0.95) && !punti.some(q => Math.abs(q - b) < L.fin + v * 0.45) && !(b > pasto.px && b < pasto.dest[3].x);
+    for (let j = 0; j < 400 && !bonus; j++) { const b = fine * (0.4 + Math.random() * 0.4); if (libero(b)) bonus = { x: b, preso: false }; }
+    if (!bonus) { for (let i = 1; i < O.length && !bonus; i++) if (O[i].x > fine * 0.4 && !(O[i].x > pasto.px && O[i].x < pasto.dest[3].x)) { bonus = { x: O[i].x, preso: false }; O.splice(i, 1); } }
+    return { T, O, fine, bonus };
   }
 
   /* ---- partita ---- */
   function inizia(key) {
     Suono.sblocca(); orizzontale(true);
     const p = percorso(key), L = LIV[key];
-    S = { key, L, T: p.T, O: p.O, fine: p.fine, x: 60, y: 0, vy: 0, i: 0, vite: 3, punti: 0, consegne: 0, inciampi: 0, lento: 0, salvo: 0, flash: 0, stop: 0, msg: '', msgT: 0, pausa: false, finito: false, an: 0, salta: 0 };
+    S = { key, L, T: p.T, O: p.O, fine: p.fine, bonus: p.bonus, x: 60, y: 0, vy: 0, i: 0, vite: 3, punti: 0, consegne: 0, inciampi: 0, lento: 0, salvo: 0, flash: 0, stop: 0, msg: '', msgT: 0, pausa: false, finito: false, an: 0, salta: 0 };
     prefs.corsaLiv = key; salvaPrefs();
     ['coInizio', 'coFine', 'coPausa'].forEach(i => $(i).style.display = 'none'); $('coGioco').style.display = 'block';
     misura(); hud(); dire('Inizio Turno', 1.4);
@@ -55,15 +64,18 @@ const Corsa = (() => {
   function dire(t, s, err) { S.msg = t; S.msgT = s || 1; S.msgErr = !!err; }
   const compito = () => S.T[S.i];
   const punto = t => t.fase === 0 ? t.px : t.dest[t.fatto].x;
+  const nomeT = t => t.tipo === 'pasto' && S.key !== 'mattino' ? 'Cena' : TIPI[t.tipo].nome;
+  const dove = d => /^\d/.test(d.lab) ? 'Camera ' + d.lab : d.lab;
+  const spinge = () => { const t = compito(); return !!(t && t.fase > 0 && TIPI[t.tipo].carrello); };
   const vicino = () => { const t = compito(); return t && Math.abs(S.x - punto(t)) <= S.L.fin; };
-  function salta() { if (!S || S.pausa || S.finito || S.stop > 0) return; S.salta = 0.13; }
+  function salta() { if (!S || S.pausa || S.finito || S.stop > 0 || spinge()) return; S.salta = 0.13; }
   function agisci() {
     if (!S || S.pausa || S.finito || S.stop > 0 || !vicino()) return;
     const t = compito(), k0 = TIPI[t.tipo];
     if (t.fase === 0) { t.fase = 1; t.tempo = t.tot; Suono.play('presa'); }
     else {
       t.fatto++; S.consegne++; S.punti += 20; S.flash = 0.28;
-      if (t.fatto >= t.dest.length) { const b = Math.round(t.tempo * 5); S.punti += b; S.i++; Suono.play(t.tipo === 'prov' ? 'atlParte' : 'consegna'); dire(k0.nome + ' fatto · +' + (20 + b), 1); }
+      if (t.fatto >= t.dest.length) { const b = Math.round(t.tempo * 5); S.punti += b; S.i++; Suono.play(t.tipo === 'prov' ? 'atlParte' : 'consegna'); dire(nomeT(t) + ' · +' + (20 + b), 1); }
       else Suono.play('dieta');
     }
     if (prefs.vibra && navigator.vibrate) navigator.vibrate(12);
@@ -88,10 +100,11 @@ const Corsa = (() => {
     if (S.salvo <= 0) for (const o of S.O) if (!o.preso && Math.abs(o.x - S.x) < (o.t === 'bagnato' ? 24 : 27) && S.y < (o.t === 'bagnato' ? 14 : 30)) {
       o.preso = true; S.lento = 1.15; S.salvo = 1.5; S.inciampi++; S.punti = Math.max(0, S.punti - 5); Suono.play('atlLibera'); dire(o.t === 'bagnato' ? 'Pavimento bagnato!' : 'Attento!', 0.9, true); break;
     }
+    const b = S.bonus; if (b && !b.preso && Math.abs(b.x - S.x) < 30 && S.y > 30) { b.preso = true; Suono.play('giro'); if (S.vite < 3) { S.vite++; dire('Una provetta in più!', 1.1); } else { S.punti += 40; dire('Provetta · +40', 1.1); } hud(); }
     const t = compito();
     if (t) {
-      if (t.fase > 0) { t.tempo -= dt; if (t.tempo <= 0) { t.tempo = 0; perdiVita('Tempo scaduto: ' + TIPI[t.tipo].nome.toLowerCase()); return; } }
-      if (S.x > punto(t) + S.L.fin) perdiVita(t.fase === 0 ? 'Hai dimenticato: ' + TIPI[t.tipo].nome.toLowerCase() : 'Hai saltato ' + (t.dest[t.fatto].lab === 'ATL' ? "l'ATL" : 'la ' + t.dest[t.fatto].lab));
+      if (t.fase > 0) { t.tempo -= dt; if (t.tempo <= 0) { t.tempo = 0; perdiVita('Tempo scaduto: ' + nomeT(t).toLowerCase()); return; } }
+      if (S.x > punto(t) + S.L.fin) perdiVita(t.fase === 0 ? 'Hai dimenticato: ' + nomeT(t).toLowerCase() : 'Saltato: ' + dove(t.dest[t.fatto]));
     }
     if (S.x >= S.fine) fine(true);
   }
@@ -110,6 +123,7 @@ const Corsa = (() => {
     $('coTit').textContent = ok ? 'Fine Turno!' : 'Turno Finito Prima';
     $('coSott').textContent = ok ? (S.vite === 3 ? 'Tutte e tre le provette salve: perfetto' : S.vite === 1 ? 'Ce l\'hai fatta con una provetta sola' : 'Ce l\'hai fatta con due provette') : 'Sei arrivato alle ' + hhmm(ora()) + ', al ' + Math.round(S.x / S.fine * 100) + '% del turno';
     $('coRis').innerHTML = '<span>Punti</span><b>' + S.punti + (nuovo ? ' · Record' : '') + '</b><span>Consegne</span><b>' + S.consegne + '</b><span>Inciampi</span><b>' + S.inciampi + '</b><span>Record</span><b>' + (rc[S.key] || 0) + '</b>';
+    classificaMini($('coWeb'), 'corsa_' + S.key, S.punti);
     const f = $('coFig').getContext('2d'); f.clearRect(0, 0, 200, 170); sprite(prefs.pg, ok ? 'festa' : 'orologio', 100, 168, 160, false, f);
   }
   const ora = () => S.L.da + 360 * Math.min(1, Math.max(0, (S.x - 60) / (S.fine - 60)));
@@ -125,7 +139,7 @@ const Corsa = (() => {
     $('coVite').innerHTML = [0, 1, 2].map(i => p.replace('[LIQ]', i < S.vite ? '<path d="M3.8 12v11a3.2 3.2 0 0 0 6.4 0V12z" fill="#c8323c"/>' : '').replace('[TAP]', i < S.vite ? '#a998e0' : '#4b626c')).join('');
     $('coPunti').textContent = S.punti;
     const t = compito();
-    $('coComp').textContent = !t ? 'Corri a Fine Turno' : t.fase === 0 ? TIPI[t.tipo].prendi : TIPI[t.tipo].nome + ' → ' + (t.dest[t.fatto].lab === 'ATL' ? 'ATL' : 'Camera ' + t.dest[t.fatto].lab) + (t.dest.length > 1 ? ' · ' + (t.fatto + 1) + '/' + t.dest.length : '');
+    $('coComp').textContent = !t ? 'Corri a Fine Turno' : t.fase === 0 ? TIPI[t.tipo].prendi : nomeT(t) + ' → ' + dove(t.dest[t.fatto]) + (t.dest.length > 1 ? ' · ' + (t.fatto + 1) + '/' + t.dest.length : '');
     hudVivo();
   }
   function hudVivo() {
@@ -191,11 +205,15 @@ const Corsa = (() => {
     });
     if (vede(60, 200)) traguardo(60, 'Inizio Turno', hhmm(S.L.da)); if (vede(S.fine, 200)) traguardo(S.fine, 'Fine Turno', hhmm(S.L.da + 360));
     S.O.forEach(o => { if (vede(o.x, 60)) ostacolo(o); });
+    if (S.bonus && !S.bonus.preso && vede(S.bonus.x, 60)) {
+      const x = S.bonus.x, y = SUOLO - 132 + Math.sin(S.an * 4) * 5; c.fillStyle = 'rgba(169,152,224,.35)'; c.beginPath(); c.arc(x, y, 27, 0, 7); c.fill();
+      c.fillStyle = '#fff'; tondo(x - 8, y - 14, 16, 34, 8); c.fill(); c.fillStyle = '#c8323c'; tondo(x - 5.5, y - 2, 11, 19, 5.5); c.fill(); c.fillStyle = '#a998e0'; tondo(x - 10, y - 21, 20, 10, 3); c.fill();
+    }
     // personaggio
     const o = Math.max(0.35, 1 - S.y / 160); c.fillStyle = 'rgba(0,0,0,' + (0.22 * o).toFixed(2) + ')'; c.beginPath(); c.ellipse(S.x, SUOLO + 10, 26 * o, 5, 0, 0, 7); c.fill();
-    const pose = S.stop > 0 ? 'orologio' : S.flash > 0 && S.y <= 0 ? 'consegna' : S.y > 0 ? 'corre' : framePasso(S.an * (S.lento > 0 ? 0.6 : 1.5));
-    if (!(S.salvo > 0 && S.stop <= 0 && Math.floor(S.an * 12) % 2)) sprite(prefs.pg, pose, S.x, SUOLO + 12 - S.y, ALT, false, c);
-    const t = compito(); if (t && t.fase > 0 && S.stop <= 0) { c.font = '26px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#26323a'; c.fillText(TIPI[t.tipo].ic, S.x + 27, SUOLO - 48 - S.y); }
+    const pose = S.stop > 0 ? 'orologio' : spinge() ? 'spinge_carrello' : S.flash > 0 && S.y <= 0 ? 'consegna' : S.y > 0 ? 'corre' : framePasso(S.an * (S.lento > 0 ? 0.6 : 1.5));
+    if (!(S.salvo > 0 && S.stop <= 0 && Math.floor(S.an * 12) % 2)) sprite(prefs.pg, pose, S.x + (spinge() ? 24 : 0), SUOLO + 12 - S.y - (spinge() ? Math.abs(Math.sin(S.an * 9)) * 2 : 0), ALT, false, c);
+    const t = compito(); if (t && t.fase > 0 && S.stop <= 0 && !spinge()) { c.font = '26px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#26323a'; c.fillText(TIPI[t.tipo].ic, S.x + 27, SUOLO - 48 - S.y); }
     c.restore();
     if (S.msgT > 0) { c.font = '800 24px system-ui,sans-serif'; const w = c.measureText(S.msg).width + 36, a1 = Math.min(1, S.msgT * 4); c.globalAlpha = a1; c.fillStyle = S.msgErr ? '#c2553f' : '#34a847'; tondo(W / 2 - w / 2, 92, w, 44, 12); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(S.msg, W / 2, 115); c.globalAlpha = 1; }
   }

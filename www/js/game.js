@@ -1591,7 +1591,7 @@ function salvaRisultato(nome) {
   nomeFisso();
 }
 /* classifica tra colleghi per Sfida Colazione (6, 7, 8) e Vassoio Giusto? (9) */
-const LIV_WEB = { facile: 6, normale: 7, difficile: 8, sino: 9 };
+const LIV_WEB = { facile: 6, normale: 7, difficile: 8, sino: 9, corsa_pomeriggio: 10, corsa_mattino: 11, corsa_master: 12 };
 function classificaMini(box, chiave, punti) {
   const liv = LIV_WEB[chiave]; if (!liv || !box) return; prefs.ultimoCl = liv;
   const nm = (prefs.nome || '').toLowerCase();
@@ -1637,7 +1637,7 @@ function htmlSfida(g, l, punti) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-sf]'); if (!b) return; const [g, l, p] = b.dataset.sf.split('|'); Suono.play('tocco'); sfidaCollega(g, l, +p); });
 /* ===== Classifica nel menu: primi 3 della settimana e premio al primo della settimana scorsa ===== */
-const NOMI_CL = [, 'Pomeriggio Tranquillo', 'Pomeriggio Pieno', 'Turno Mattutino', 'Mattino Pieno', 'Master', 'Colazione Facile', 'Colazione Normale', 'Colazione Difficile', 'Vassoio Giusto?'];
+const NOMI_CL = [, 'Pomeriggio Tranquillo', 'Pomeriggio Pieno', 'Turno Mattutino', 'Mattino Pieno', 'Master', 'Colazione Facile', 'Colazione Normale', 'Colazione Difficile', 'Vassoio Giusto?', 'Corsa · Pomeriggio', 'Corsa · Mattino', 'Corsa · Master'];
 let menuDati = null, menuOra = 0, menuGioco = 0;
 function menuClassifica(ridisegna) {
   const box = $('menuCl'); if (!box) return;

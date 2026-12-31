@@ -1,15 +1,19 @@
 {
- "creato": "2026-12-30",
+ "creato": "2026-12-31",
  "giorni": [
   {
    "data": "2026-12-31",
    "voci": [
-    "Corsa di Reparto: gioco nuovo, da inizio a fine turno con tre provette"
+    "Corsa di Reparto: posta, farmaci, carrello dei pasti, provetta in più e classifica tra colleghi",
+    "Corsa di Reparto: gioco nuovo, da inizio a fine turno con tre provette",
+    "Apertura più leggera: il motore 3D si carica solo quando apri la vista 3D",
+    "Vista 3D più leggera: ombre e pausa consumano meno"
    ]
   },
   {
    "data": "2026-12-30",
    "voci": [
+    "Icona adattiva: piena fino ai bordi, senza cornice del telefono",
     "All'apertura la vista è sempre la mappa",
     "Sfida Colazione: nei giorni pari si parte sempre dal letto 48, pneumo",
     "Riquadro camere: si apre solo col pulsante Camere e si chiude dopo la scelta",

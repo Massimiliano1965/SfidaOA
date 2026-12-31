@@ -276,7 +276,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
 #coGira{display:none;position:absolute;left:0;right:0;top:64px;text-align:center;color:var(--mut);font-size:16px}@media (orientation:portrait){#coGira{display:block}#coAz{width:220px !important;height:110px !important}}
 #coAz{position:absolute;right:14px;bottom:14px;width:150px;height:76px;border-radius:18px;background:#4b626c;color:#c5d2d8;font-size:21px;font-weight:800;opacity:.8}#coAz.on{background:#34a847;color:#fff;opacity:1;box-shadow:0 0 0 4px #fff}
 .coVelo{position:absolute;inset:0;background:rgba(8,22,29,.88);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;z-index:5}.coVelo .btn{width:240px}
-#coFine{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:20px;padding:16px;flex-wrap:wrap;overflow:auto}.coFd{display:flex;flex-direction:column;gap:10px;width:320px}.coFd h2{margin:0}.coRisG{display:grid;grid-template-columns:1fr auto;gap:4px 14px;background:var(--pan);border-radius:14px;padding:10px 14px;font-size:17px}
+#coFine{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:20px;padding:16px;flex-wrap:wrap;overflow:auto}.coFd{display:flex;flex-direction:column;gap:10px;width:320px}.coFd h2{margin:0}#coFig{width:150px;height:128px;flex:none}#coWeb{width:220px;background:var(--pan);border-radius:14px;padding:10px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}@media (orientation:portrait){#coWeb{width:320px}}.coRisG{display:grid;grid-template-columns:1fr auto;gap:4px 14px;background:var(--pan);border-radius:14px;padding:10px 14px;font-size:17px}
 #menuCl{background:var(--pan);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
 .mcTesta{display:flex;align-items:center;gap:8px;text-align:center}.mcTesta>div{flex:1}.mcTesta b{font-size:16px}
 .mcF{width:44px;height:40px;border-radius:10px;background:#1b4556;color:#fff;font-size:24px;font-weight:800}
@@ -392,7 +392,7 @@ h1{margin:0;font-size:34px}h2{margin:0 0 4px;font-size:24px}
     <button id="coAz">Prendi</button>
   </div>
   <div id="coPausa" class="coVelo" style="display:none"><h2>Pausa</h2><button class="btn ok" id="coRipr">Riprendi</button><button class="btn" id="coEsci">Esci</button></div>
-  <div id="coFine" style="display:none"><canvas id="coFig" width="200" height="170"></canvas><div class="coFd"><h2 id="coTit"></h2><div class="mut" id="coSott"></div><div id="coRis" class="coRisG"></div><div style="display:flex;gap:10px"><button class="btn pri" id="coAnc" style="flex:1">Ancora</button><button class="btn" id="coAltri" style="flex:1">Livelli</button></div></div></div>
+  <div id="coFine" style="display:none"><canvas id="coFig" width="200" height="170"></canvas><div class="coFd"><h2 id="coTit"></h2><div class="mut" id="coSott"></div><div id="coRis" class="coRisG"></div><div style="display:flex;gap:10px"><button class="btn pri" id="coAnc" style="flex:1">Ancora</button><button class="btn" id="coAltri" style="flex:1">Livelli</button></div></div><div id="coWeb"></div></div>
 </div>
 
 <div id="scelta" class="scr">
