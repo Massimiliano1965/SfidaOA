@@ -61,7 +61,7 @@ const Corsa = (() => {
     S = { key, L, T: p.T, O: p.O, fine: p.fine, bonus: p.bonus, x: 60, y: 0, vy: 0, i: 0, vite: 3, punti: 0, consegne: 0, inciampi: 0, lento: 0, salvo: 0, flash: 0, stop: 0, msg: '', msgT: 0, pausa: false, finito: false, an: 0, salta: 0 };
     prefs.corsaLiv = key; salvaPrefs();
     ['coInizio', 'coFine', 'coPausa'].forEach(i => $(i).style.display = 'none'); $('coGioco').style.display = 'block';
-    misura(); hud(); dire('Inizio Turno', 1.4);
+    misura(); hud(); dire('Via!', 1.2);
     cancelAnimationFrame(raf); t0 = performance.now(); raf = requestAnimationFrame(giro);
   }
   function dire(t, s, err) { S.msg = t; S.msgT = s || 1; S.msgErr = !!err; }
