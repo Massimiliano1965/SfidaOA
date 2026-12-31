@@ -6,9 +6,9 @@
 */
 const Corsa = (() => {
   const LIV = {
-    pomeriggio: { nome: 'Pomeriggio', sotto: '14:30-20:30 · Per cominciare', da: 870, vel: 185, compiti: 7, margine: 3.4, fin: 95, ost: 1, bel: 1 },
-    mattino: { nome: 'Mattino', sotto: '7:45-13:45 · Più veloce', da: 465, vel: 225, compiti: 9, margine: 2.6, fin: 95, ost: 1.5, bel: 1.5 },
-    master: { nome: 'Master', sotto: '14:30-20:30 · Niente respiro', da: 870, vel: 270, compiti: 11, margine: 1.9, fin: 100, ost: 2, bel: 2 }
+    pomeriggio: { nome: 'Pomeriggio', sotto: '14:30-20:30 · Circa 2 minuti', da: 870, vel: 185, compiti: 15, margine: 3.4, fin: 95, ost: 1, bel: 1 },
+    mattino: { nome: 'Mattino', sotto: '7:45-13:45 · Circa 3 minuti e mezzo, più veloce', da: 465, vel: 225, compiti: 22, margine: 2.6, fin: 95, ost: 1.5, bel: 1.5 },
+    master: { nome: 'Master', sotto: '14:30-20:30 · Circa 4 minuti e mezzo, niente respiro', da: 870, vel: 270, compiti: 30, margine: 1.9, fin: 100, ost: 2, bel: 2 }
   };
   const TIPI = {
     prov: { nome: 'Provetta', ic: '🧪', da: 'Angolare', prendi: 'Prendi provetta', dai: 'Spedisci', n: 1, col: '#e8735a' },
@@ -33,7 +33,7 @@ const Corsa = (() => {
       for (let i = 0; i < n; i++) O.push({ x: a + passo * (i + 0.36 + Math.random() * 0.28), t: rnd(['bagnato', 'scatola', 'carrello']), preso: false });
     };
     for (let i = 0; i < L.compiti; i++) {
-      let tp; do tp = rnd(Object.keys(TIPI)); while (tp === ult || tp === 'pasto' || (tp === 'posta' && T.some(q => q.tipo === 'posta'))); ult = tp;
+      let tp; do tp = rnd(Object.keys(TIPI)); while (tp === ult || tp === 'pasto' || (tp === 'posta' && T.filter(q => q.tipo === 'posta').length > 1)); ult = tp;
       if (i === 0) { tp = 'prov'; ult = tp; }
       if (i === Math.round(L.compiti * 0.62)) { tp = 'pasto'; ult = tp; }   // pranzo o cena, una volta per turno, verso la fine come nella realtà
       const t = { tipo: tp, px: x, dest: [], fatto: 0, fase: 0, tempo: 0, tot: 0 }; let y = x;
@@ -44,10 +44,13 @@ const Corsa = (() => {
     const fine = x + 60, pari = new Date().getDate() % 2 === 0;
     const punti = []; T.forEach(t => { punti.push(t.px); t.dest.forEach(d => punti.push(d.x)); });
     T.forEach(t => t.dest.forEach((d, j) => { let n = 1 + Math.floor(d.x / fine * 24); n = Math.max(1, Math.min(24, n)); if (pari) n = 25 - n; d.lab = t.tipo === 'prov' ? 'ATL' : TIPI[t.tipo].a ? TIPI[t.tipo].a[j] : (n * 2 - 1) + '-' + n * 2; }));
-    // provetta da prendere al volo: una per turno, dopo metà strada, lontana da ostacoli e consegne (mai mentre spingi il carrello)
-    let bonus = null; const pasto = T.find(t => t.tipo === 'pasto'), libero = b => !O.some(o => Math.abs(o.x - b) < v * 0.95) && !punti.some(q => Math.abs(q - b) < L.fin + v * 0.45) && !(b > pasto.px && b < pasto.dest[3].x);
-    for (let j = 0; j < 400 && !bonus; j++) { const b = fine * (0.4 + Math.random() * 0.4); if (libero(b)) bonus = { x: b, preso: false }; }
-    if (!bonus) { for (let i = 1; i < O.length && !bonus; i++) if (O[i].x > fine * 0.4 && !(O[i].x > pasto.px && O[i].x < pasto.dest[3].x)) { bonus = { x: O[i].x, preso: false }; O.splice(i, 1); } }
+    // provetta da prendere al volo: tre per turno, lontane da ostacoli e consegne (mai mentre spingi il carrello)
+    const bonus = []; const pasto = T.find(t => t.tipo === 'pasto'), libero = b => !O.some(o => Math.abs(o.x - b) < v * 0.95) && !punti.some(q => Math.abs(q - b) < L.fin + v * 0.45) && !(b > pasto.px && b < pasto.dest[3].x);
+    for (const [da, a] of [[0.2, 0.36], [0.44, 0.6], [0.76, 0.93]]) {   // tre lungo la strada
+      let b = 0; for (let j = 0; j < 300 && !b; j++) { const q = fine * (da + Math.random() * (a - da)); if (libero(q)) b = q; }
+      if (!b) { const k = O.findIndex(o => o.x > fine * da && o.x < fine * a && !(o.x > pasto.px && o.x < pasto.dest[3].x)); if (k >= 0) { b = O[k].x; O.splice(k, 1); } }
+      if (b) bonus.push({ x: b, preso: false });
+    }
     return { T, O, fine, bonus };
   }
 
@@ -100,7 +103,7 @@ const Corsa = (() => {
     if (S.salvo <= 0) for (const o of S.O) if (!o.preso && Math.abs(o.x - S.x) < (o.t === 'bagnato' ? 24 : 27) && S.y < (o.t === 'bagnato' ? 14 : 30)) {
       o.preso = true; S.lento = 1.15; S.salvo = 1.5; S.inciampi++; S.punti = Math.max(0, S.punti - 5); Suono.play('atlLibera'); dire(o.t === 'bagnato' ? 'Pavimento bagnato!' : 'Attento!', 0.9, true); break;
     }
-    const b = S.bonus; if (b && !b.preso && Math.abs(b.x - S.x) < 30 && S.y > 30) { b.preso = true; Suono.play('giro'); if (S.vite < 3) { S.vite++; dire('Una provetta in più!', 1.1); } else { S.punti += 40; dire('Provetta · +40', 1.1); } hud(); }
+    const b = S.y > 30 && S.bonus.find(q => !q.preso && Math.abs(q.x - S.x) < 30); if (b) { b.preso = true; Suono.play('giro'); if (S.vite < 3) { S.vite++; dire('Una provetta in più!', 1.1); } else { S.punti += 40; dire('Provetta · +40', 1.1); } hud(); }
     const t = compito();
     if (t) {
       if (t.fase > 0) { t.tempo -= dt; if (t.tempo <= 0) { t.tempo = 0; perdiVita('Tempo scaduto: ' + nomeT(t).toLowerCase()); return; } }
@@ -205,8 +208,8 @@ const Corsa = (() => {
     });
     if (vede(60, 200)) traguardo(60, 'Inizio Turno', hhmm(S.L.da)); if (vede(S.fine, 200)) traguardo(S.fine, 'Fine Turno', hhmm(S.L.da + 360));
     S.O.forEach(o => { if (vede(o.x, 60)) ostacolo(o); });
-    if (S.bonus && !S.bonus.preso && vede(S.bonus.x, 60)) {
-      const x = S.bonus.x, y = SUOLO - 132 + Math.sin(S.an * 4) * 5; c.fillStyle = 'rgba(169,152,224,.35)'; c.beginPath(); c.arc(x, y, 27, 0, 7); c.fill();
+    for (const bo of S.bonus) if (!bo.preso && vede(bo.x, 60)) {
+      const x = bo.x, y = SUOLO - 132 + Math.sin(S.an * 4) * 5; c.fillStyle = 'rgba(169,152,224,.35)'; c.beginPath(); c.arc(x, y, 27, 0, 7); c.fill();
       c.fillStyle = '#fff'; tondo(x - 8, y - 14, 16, 34, 8); c.fill(); c.fillStyle = '#c8323c'; tondo(x - 5.5, y - 2, 11, 19, 5.5); c.fill(); c.fillStyle = '#a998e0'; tondo(x - 10, y - 21, 20, 10, 3); c.fill();
     }
     // personaggio
